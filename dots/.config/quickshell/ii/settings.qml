@@ -178,13 +178,10 @@ ApplicationWindow {
                     FloatingActionButton {
                         id: fab
                         property bool justCopied: false
-                        iconText: justCopied ? "check" : "edit"
+                        iconText: justCopied ? "check" : "content_copy"
                         buttonText: justCopied ? Translation.tr("Path copied") : Translation.tr("Config file")
                         expanded: navRail.expanded
                         downAction: () => {
-                            Qt.openUrlExternally(`${Directories.config}/illogical-impulse/config.json`);
-                        }
-                        altAction: () => {
                             Quickshell.clipboardText = CF.FileUtils.trimFileProtocol(`${Directories.config}/illogical-impulse/config.json`);
                             fab.justCopied = true;
                             revertTextTimer.restart()

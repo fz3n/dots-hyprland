@@ -52,12 +52,6 @@ AppButton {
                 }
             },
             {
-                text: Translation.tr("File Explorer"),
-                action: () => {
-                    Qt.openUrlExternally(Directories.home);
-                }
-            },
-            {
                 text: Translation.tr("Search"),
                 action: () => {
                     Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "overview", "toggle"]);
