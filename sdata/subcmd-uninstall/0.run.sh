@@ -134,11 +134,7 @@ v sudo rm /etc/modules-load.d/i2c-dev.conf
 
 printf "${STY_CYAN}Undo install step 1...\n${STY_RST}"
 
-if test -f sdata/dist-$OS_GROUP_ID/uninstall-deps.sh; then
-  source sdata/dist-$OS_GROUP_ID/uninstall-deps.sh
-else
-  printf "${STY_YELLOW}Automatic depedencies uninstallation is not yet avaible for your distro. Skipping...${STY_RST}\n"
-fi
+source sdata/dist-arch/uninstall-deps.sh
 
 printf "${STY_CYAN}Uninstall script finished.\n${STY_RST}"
 printf "${STY_CYAN}Hint: If you had agreed to backup when you ran \"./setup install\", you should be able to find it under \"$BACKUP_DIR\".\n${STY_RST}"
