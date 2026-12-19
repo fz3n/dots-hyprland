@@ -6,21 +6,14 @@ if pgrep -f 'geoclue-2.0/demos/agent' > /dev/null; then
     exit 0
 fi
 
-# List of known possible GeoClue agent paths
-AGENT_PATHS=(
-  /usr/lib/geoclue-2.0/demos/agent
-)
+AGENT_PATH=/usr/lib/geoclue-2.0/demos/agent
 
-# Find the first valid agent path
-for path in "${AGENT_PATHS[@]}"; do
-    if [ -x "$path" ]; then
-        echo "Starting GeoClue agent from: $path"
-        "$path" & # starts in the background
-        exit 0
-    fi
-done
+if [ -x "$AGENT_PATH" ]; then
+    echo "Starting GeoClue agent from: $AGENT_PATH"
+    "$AGENT_PATH" & # starts in the background
+    exit 0
+fi
 
-# If we got here, none of the paths worked
-echo "GeoClue agent not found in known paths."
-echo "Please install GeoClue or update the script with the correct path."
+echo "GeoClue agent not found at $AGENT_PATH."
+echo "Please install GeoClue."
 exit 1
