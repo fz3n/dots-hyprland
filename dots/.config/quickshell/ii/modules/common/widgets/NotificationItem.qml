@@ -200,13 +200,6 @@ Item { // Notification item area
                         return `<style>img{max-width:${expandedContentColumn.width}px;}</style>` + 
                             `${NotificationUtils.processNotificationBody(notificationObject.body, notificationObject.appName || notificationObject.summary).replace(/\n/g, "<br/>")}`
                     }
-
-                    onLinkActivated: (link) => {
-                        Qt.openUrlExternally(link)
-                        GlobalStates.sidebarRightOpen = false
-                    }
-                    
-                    PointingHandLinkHover {}
                 }
 
                 Item {

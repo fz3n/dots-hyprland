@@ -41,13 +41,6 @@ DelegateChooser {
         }
     }
     DelegateChoice {
-        roleValue: "cloudflareWarp"
-        ActionCenterToggleButton {
-            toggleModel: CloudflareWarpToggle {}
-            icon: "cloudflare"
-        }
-    }
-    DelegateChoice {
         roleValue: "colorPicker"
         ActionCenterToggleButton {
             toggleModel: ColorPickerToggle {}
@@ -92,13 +85,6 @@ DelegateChooser {
                     output: false
                 }
             }
-        }
-    }
-    DelegateChoice {
-        roleValue: "musicRecognition"
-        ActionCenterToggleButton {
-            toggleModel: MusicRecognitionToggle {}
-            icon: "music-note-2"
         }
     }
     DelegateChoice {

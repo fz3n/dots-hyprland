@@ -28,8 +28,8 @@ Singleton {
         property bool isTransient: notification?.hints.transient ?? false
         property string appIcon: notification?.appIcon ?? ""
         property string appName: notification?.appName ?? ""
-        property string body: notification?.body ?? ""
-        property string image: notification?.image ?? ""
+        property string body: root.stripBodyImages(notification?.body ?? "")
+        property string image: root.localImage(notification?.image ?? "")
         property string summary: notification?.summary ?? ""
         property double time
         property string urgency: notification?.urgency.toString() ?? "normal"
@@ -40,6 +40,17 @@ Singleton {
                 root.discardNotification(notificationId);
             }
         }
+    }
+
+    // Never load notification images from the network: keep only local paths and file:// URLs
+    function localImage(image) {
+        const str = (image ?? "").toString();
+        if (/^[a-z][a-z0-9+.-]*:/i.test(str) && !/^(file|image):/i.test(str)) return "";
+        return str;
+    }
+    // Rich text bodies can embed <img> tags with remote URLs, which Qt would fetch
+    function stripBodyImages(body) {
+        return (body ?? "").toString().replace(/<img\b[^>]*>/gi, "");
     }
 
     function notifToJSON(notif) {
@@ -152,7 +163,7 @@ Singleton {
         // actionIconsSupported: true
         actionsSupported: true
         bodyHyperlinksSupported: true
-        bodyImagesSupported: true
+        bodyImagesSupported: false // Body images can point to remote URLs
         bodyMarkupSupported: true
         bodySupported: true
         imageSupported: true
@@ -275,8 +286,8 @@ Singleton {
                     "actions": [], // Notification actions are meaningless if they're not tracked by the server or the sender is dead
                     "appIcon": notif.appIcon,
                     "appName": notif.appName,
-                    "body": notif.body,
-                    "image": notif.image,
+                    "body": root.stripBodyImages(notif.body),
+                    "image": root.localImage(notif.image),
                     "summary": notif.summary,
                     "time": notif.time,
                     "urgency": notif.urgency,

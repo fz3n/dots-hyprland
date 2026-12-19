@@ -92,28 +92,6 @@ Rectangle {
                 text: root.activePlayer?.trackArtist || Translation.tr("Unknown Artist")
             }
         }
-
-        StyledImage {
-            id: artImage
-            Layout.preferredWidth: 58
-            Layout.preferredHeight: trackInfo.implicitHeight
-            source: MprisController.activeTrack?.artUrl || ""
-            fillMode: Image.PreserveAspectFit
-
-            layer.enabled: true
-            layer.effect: OpacityMask {
-                maskSource: Item {
-                    width: artImage.width
-                    height: artImage.height
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: artImage.paintedWidth
-                        height: artImage.paintedHeight
-                        radius: Looks.radius.medium
-                    }
-                }
-            }
-        }
     }
 
     component ControlButtonsRow: RowLayout {

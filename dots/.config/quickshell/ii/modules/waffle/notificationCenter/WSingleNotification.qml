@@ -212,10 +212,6 @@ MouseArea {
         }
         color: Looks.colors.subfg
         textFormat: root.expanded ? Text.RichText : Text.StyledText
-        onLinkActivated: link => {
-            Qt.openUrlExternally(link);
-            GlobalStates.sidebarRightOpen = false;
-        }
     }
 
     component ExpandButton: NotificationHeaderButton {
