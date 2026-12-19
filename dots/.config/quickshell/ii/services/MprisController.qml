@@ -82,33 +82,14 @@ Singleton {
 		function onPostTrackChanged() {
 			root.updateTrack();
 		}
-
-		function onTrackArtUrlChanged() {
-			// console.log("arturl:", activePlayer.trackArtUrl)
-			// root.updateTrack();
-			if (root.activePlayer.uniqueId == root.activeTrack.uniqueId && root.localArtUrl(root.activePlayer.trackArtUrl) != root.activeTrack.artUrl) {
-				// cantata likes to send cover updates *BEFORE* updating the track info.
-				// as such, art url changes shouldn't be able to break the reverse animation
-				const r = root.__reverse;
-				root.updateTrack();
-				root.__reverse = r;
-
-			}
-		}
 	}
 
 	onActivePlayerChanged: this.updateTrack();
-
-	// Only local cover art is used; remote art URLs would make the shell fetch from the network
-	function localArtUrl(url) {
-		return (url ?? "").toString().startsWith("file://") ? url.toString() : "";
-	}
 
 	function updateTrack() {
 		//console.log(`update: ${this.activePlayer?.trackTitle ?? ""} : ${this.activePlayer?.trackArtists}`)
 		this.activeTrack = {
 			uniqueId: this.activePlayer?.uniqueId ?? 0,
-			artUrl: root.localArtUrl(this.activePlayer?.trackArtUrl),
 			title: this.activePlayer?.trackTitle || Translation.tr("Unknown Title"),
 			artist: this.activePlayer?.trackArtist || Translation.tr("Unknown Artist"),
 			album: this.activePlayer?.trackAlbum || Translation.tr("Unknown Album"),
