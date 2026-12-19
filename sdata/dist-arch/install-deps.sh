@@ -38,11 +38,6 @@ implicitize_old_dependencies(){
 }
 
 #####################################################################################
-if ! command -v pacman >/dev/null 2>&1; then
-  printf "${STY_RED}[$0]: pacman not found, it seems that the system is not ArchLinux or Arch-based distros. Aborting...${STY_RST}\n"
-  exit 1
-fi
-
 # Keep makepkg from resetting sudo credentials
 if [[ -z "${PACMAN_AUTH:-}" ]]; then
   export PACMAN_AUTH="sudo"
