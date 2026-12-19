@@ -197,8 +197,6 @@ packages = [
   "hypridle",
   "hyprlock",
   "hyprpicker",
-  "songrec",
-  "translate-shell",
   "qalculate",
   "wlogout"
 ]
