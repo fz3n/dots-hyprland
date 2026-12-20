@@ -2,9 +2,9 @@
 hl.on("hyprland.start", function ()
 
     -- Bar, wallpaper
-    hl.exec_cmd("$HOME/.config/hypr/hyprland/scripts/start_geoclue_agent.sh")
-    hl.exec_cmd("/usr/bin/qs -c $qsConfig")
-    hl.exec_cmd("$HOME/.config/hypr/custom/scripts/__restore_video_wallpaper.sh")
+    hl.exec_cmd("/usr/share/illogical-impulse/hypr/start_geoclue_agent.sh")
+    hl.exec_cmd("/usr/bin/qs -p /usr/share/quickshell/ii")
+    hl.exec_cmd("/usr/share/quickshell/ii/scripts/colors/restore_video_wallpaper.sh")
 
     -- Core components (authentication, lock screen, notification daemon)
     hl.exec_cmd("/usr/bin/gnome-keyring-daemon --start --components=secrets")
@@ -17,8 +17,8 @@ hl.on("hyprland.start", function ()
 
     -- Clipboard: history
     --hl.exec_cmd("/usr/bin/wl-paste --watch /usr/bin/cliphist store")
-    hl.exec_cmd("/usr/bin/wl-paste --type text --watch /usr/bin/bash -c '/usr/bin/cliphist store && /usr/bin/qs -c $qsConfig ipc call cliphistService update'")
-    hl.exec_cmd("/usr/bin/wl-paste --type image --watch /usr/bin/bash -c '/usr/bin/cliphist store && /usr/bin/qs -c $qsConfig ipc call cliphistService update'")
+    hl.exec_cmd("/usr/bin/wl-paste --type text --watch /usr/bin/bash -c '/usr/bin/cliphist store && /usr/bin/qs -p /usr/share/quickshell/ii ipc call cliphistService update'")
+    hl.exec_cmd("/usr/bin/wl-paste --type image --watch /usr/bin/bash -c '/usr/bin/cliphist store && /usr/bin/qs -p /usr/share/quickshell/ii ipc call cliphistService update'")
 
     -- Cursor
     hl.exec_cmd("/usr/bin/hyprctl setcursor Bibata-Modern-Classic 24")

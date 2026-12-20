@@ -46,10 +46,10 @@ _Might not be necessary depending on what you change, but this is recommended._
 _Most stuff in the shell will work but not everything._
 
 - Install Hyprland (`sudo pacman -S hyprland`) and the pinned development version of Quickshell (`cd sdata/dist-arch/illogical-impulse-quickshell-git && makepkg -si`).
-- Copy `dots/.config/quickshell` folder to your home directory.
+- Run the shell straight from this repository (see Running below). The installer puts it root-owned under `/usr/share/quickshell/ii` with the `illogical-impulse-shell` package.
 
 ## Extra setup for Quickshell
-- Quickshell-specific LSP setup: Run `touch ~/.config/quickshell/ii/.qmlls.ini` for proper LSP support.
+- Quickshell-specific LSP setup: Run `touch dots-system/usr/share/quickshell/ii/.qmlls.ini` in your clone for proper LSP support.
 - Hint for VSCode: Get the official "Qt Qml" extension, go to its settings and change custom exe path to `/usr/bin/qmlls6`.
 
 ## Python
@@ -59,6 +59,7 @@ If your changes involves using python package or script, please use the virtual 
 
 - Launch Hyprland (not the "uwsm-managed" one)
 - For the shell:
-  - Open `~/.config/quickshell/ii` in your code editor.
-  - In a terminal run `pkill qs; qs -c ii` to start the shell in the terminal (for logs).
+  - Open `dots-system/usr/share/quickshell/ii` from your clone in your code editor.
+  - In a terminal run `pkill qs; qs -p dots-system/usr/share/quickshell/ii` to start the shell in the terminal (for logs).
   - Make edits in the opened folder. Changes are reloaded live.
+  - Keybinds that use `qs ipc` target `/usr/share/quickshell/ii`, so they don't reach a shell started from the clone. Run `./setup install-files` to install your changes.

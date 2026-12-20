@@ -170,6 +170,22 @@ function install_dir__sync_exclude(){
   fi
   v rsync_dir__sync_exclude $s $t "$@"
 }
+function install_shell_package(){
+  # The Quickshell config and the helper scripts are not copied into $HOME.
+  # They are built into a local package and installed root-owned under /usr/share,
+  # so they can only change through pacman. Settings and generated files stay in $HOME.
+  local flags=""
+  $ask || flags="--noconfirm"
+  x pushd ./sdata/dist-arch/illogical-impulse-shell
+  # No --needed: the version is fixed, so always reinstall to pick up changes
+  x makepkg -Afsi $flags
+  x popd
+  # Older installs copied the shell to ~/.config/quickshell/ii. Move that copy aside
+  # so it is not mistaken for the code that runs.
+  if [[ -d "$XDG_CONFIG_HOME/quickshell/ii" ]]; then
+    x mv "$XDG_CONFIG_HOME/quickshell/ii" "$XDG_CONFIG_HOME/quickshell/ii.old-$(date +%Y%m%d%H%M%S)"
+  fi
+}
 function install_google_sans_flex(){
   local font_name="Google Sans Flex"
   local src_name="google-sans-flex"
@@ -217,6 +233,14 @@ v auto_update_git_submodule
 
 # Backup
 if [[ ! "${SKIP_BACKUP}" == true ]]; then auto_backup_configs; fi
+
+case "${SKIP_QUICKSHELL}" in
+  true) true;;
+  *)
+    showfun install_shell_package
+    v install_shell_package
+    ;;
+esac
 
 case "${EXPERIMENTAL_FILES_SCRIPT}" in
   true)source sdata/subcmd-install/3.files-exp.sh;;
