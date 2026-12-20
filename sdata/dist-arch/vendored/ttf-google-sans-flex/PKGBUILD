@@ -1,0 +1,25 @@
+# Google Sans Flex, from the google/fonts repository at a pinned commit.
+# Replaces the installer's old step that cloned an unpinned copy into ~/.local/share/fonts.
+
+pkgname=ttf-google-sans-flex
+pkgver=20251220
+pkgrel=1
+_commit=ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9
+pkgdesc="Google Sans Flex variable font"
+arch=("any")
+url="https://github.com/googlefonts/googlesans-flex"
+license=("OFL-1.1")
+_raw="https://raw.githubusercontent.com/google/fonts/${_commit}/ofl/googlesansflex"
+# Local names keep the installed file from being called GoogleSansFlex%5B...%5D.ttf,
+# and keep OFL.txt from clashing with other packages in a shared SRCDEST
+source=(
+  "GoogleSansFlex[ROND,opsz,slnt,wdth,wght].ttf::${_raw}/GoogleSansFlex%5BROND,opsz,slnt,wdth,wght%5D.ttf"
+  "${pkgname}-OFL.txt::${_raw}/OFL.txt"
+)
+sha256sums=('a9ac770798857d5e8ac593ced42b22e40a7c08cec98319f92b0eccc2783a77ba'
+  'fc13d69f63e36d284b6e383d4d1463d8ad404f0aa065e57cf961252d51063137')
+
+package() {
+  install -Dm644 "$srcdir/GoogleSansFlex[ROND,opsz,slnt,wdth,wght].ttf" -t "${pkgdir}/usr/share/fonts/TTF/"
+  install -Dm644 "$srcdir/${pkgname}-OFL.txt" "${pkgdir}/usr/share/licenses/${pkgname}/OFL.txt"
+}

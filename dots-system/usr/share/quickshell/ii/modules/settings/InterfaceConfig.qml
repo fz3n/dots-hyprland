@@ -180,18 +180,6 @@ ContentPage {
                     text: "Remember that on most devices one can always hold the power button to force shutdown\nThis only makes it a tiny bit harder for accidents to happen"
                 }
             }
-
-            ConfigSwitch {
-                buttonIcon: "key_vertical"
-                text: 'Also unlock keyring'
-                checked: Config.options.lock.security.unlockKeyring
-                onCheckedChanged: {
-                    Config.options.lock.security.unlockKeyring = checked;
-                }
-                StyledToolTip {
-                    text: "This is usually safe and needed for your browser and AI sidebar anyway\nMostly useful for those who use lock on startup instead of a display manager that does it (GDM, SDDM, etc.)"
-                }
-            }
         }
 
         ContentSubsection {

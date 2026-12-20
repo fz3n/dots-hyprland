@@ -1,7 +1,7 @@
 groups=(illogical-impulse)
 pkgname=illogical-impulse-fonts-themes
 pkgver=1.0
-pkgrel=10
+pkgrel=11
 pkgdesc='Illogical Impulse Fonts and Theming Dependencies'
 arch=(any)
 license=(None)
@@ -12,6 +12,7 @@ depends=(
   darkly-bin
   fontconfig
   otf-space-grotesk
+  ttf-google-sans-flex
   ttf-jetbrains-mono-nerd
   ttf-material-symbols-variable
   ttf-readex-pro

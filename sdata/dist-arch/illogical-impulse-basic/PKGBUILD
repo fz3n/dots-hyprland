@@ -1,7 +1,7 @@
 groups=(illogical-impulse)
 pkgname=illogical-impulse-basic
 pkgver=1.0
-pkgrel=4
+pkgrel=5
 pkgdesc='Illogical Impulse Basic Dependencies'
 arch=(any)
 license=(None)
@@ -13,8 +13,6 @@ depends=(
   xdg-user-dirs
   xdg-utils
   libnotify # notify-send
-  libsecret # secret-tool
   # Used in install script
   rsync
-  go-yq # https://github.com/mikefarah/yq (only for --exp-files)
 )

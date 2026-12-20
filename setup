@@ -28,9 +28,6 @@ Subcommands:
   resetfirstrun  Reset firstrun state.
   uninstall      Uninstall illogical-impulse.
 
-  virtmon        (For dev only) Create virtual monitors for testing multi-monitors.
-  checkdeps      (For dev only) Check whether pkgs exist in the official repos of Arch.
-
   help           Show this help message.
 
 For each <subcommand>, use -h for details:
@@ -43,7 +40,7 @@ case $1 in
   # Global help
   ""|help|--help|-h)showhelp_global;exit;;
   # Correct subcommand
-  install|uninstall|resetfirstrun|checkdeps|virtmon)
+  install|uninstall|resetfirstrun)
     SUBCMD_NAME=$1
     SUBCMD_DIR=./sdata/subcmd-$1
     shift;;

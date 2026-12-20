@@ -57,11 +57,7 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
   - Provides `xdg-open`, used in Quickshell config.
 - `libnotify`
   - Provides `notify-send`, used in Hyprland and Quickshell scripts.
-- `libsecret`
-  - Provides `secret-tool`, used by the Quickshell keyring service.
 - `rsync`
-  - Used in install script.
-- `go-yq`
   - Used in install script.
 
 ## illogical-impulse-fonts-themes
