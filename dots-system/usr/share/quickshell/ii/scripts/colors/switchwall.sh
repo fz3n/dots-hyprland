@@ -91,7 +91,7 @@ is_video() {
 }
 
 kill_existing_mpvpaper() {
-    /usr/bin/pkill -f -9 mpvpaper || true
+    /usr/bin/pkill -x mpvpaper || true
 }
 
 set_video_wallpaper() {

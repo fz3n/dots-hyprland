@@ -1,29 +1,17 @@
 #!/usr/bin/bash
+# Prints the battery level for the hyprlock label, e.g. "(+) 80%" or "80% remaining".
+# Prints an empty line when there is no battery.
 
-############ Variables ############
-enable_battery=false
-battery_charging=false
-
-####### Check availability ########
-for battery in /sys/class/power_supply/*BAT*; do
-  if [[ -f "$battery/uevent" ]]; then
-    enable_battery=true
-    if [[ $(/usr/bin/cat /sys/class/power_supply/*/status | /usr/bin/head -1) == "Charging" ]]; then
-      battery_charging=true
+for battery in /sys/class/power_supply/BAT*; do
+    [[ -f "$battery/capacity" ]] || continue
+    read -r capacity < "$battery/capacity"
+    read -r status < "$battery/status"
+    if [[ "$status" == "Charging" ]]; then
+        echo "(+) ${capacity}%"
+    else
+        echo "${capacity}% remaining"
     fi
-    break
-  fi
+    exit 0
 done
 
-############# Output #############
-if [[ $enable_battery == true ]]; then
-  if [[ $battery_charging == true ]]; then
-    echo -n "(+) "
-  fi
-  echo -n "$(/usr/bin/cat /sys/class/power_supply/*/capacity | /usr/bin/head -1)"%
-  if [[ $battery_charging == false ]]; then
-    echo -n " remaining"
-  fi
-fi
-
-echo ''
+echo ""

@@ -10,7 +10,7 @@ VIDEO_OPTS="no-audio loop hwdec=auto scale=bilinear interpolation=no video-sync=
 video_path="$(/usr/bin/head -n 1 "$VIDEO_WALLPAPER_FILE")"
 [[ -f "$video_path" ]] || exit 0
 
-/usr/bin/pkill -f -9 mpvpaper
+/usr/bin/pkill -x mpvpaper
 
 for monitor in $(/usr/bin/hyprctl monitors -j | /usr/bin/jq -r '.[] | .name'); do
     /usr/bin/mpvpaper -o "$VIDEO_OPTS" "$monitor" "$video_path" &

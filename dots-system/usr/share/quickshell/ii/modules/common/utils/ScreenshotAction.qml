@@ -58,10 +58,10 @@ Singleton {
                 return ["/usr/bin/bash", "-c", `${cropInPlace} && /usr/bin/tesseract '${StringUtils.shellSingleQuoteEscape(screenshotPath)}' stdout -l $(/usr/bin/tesseract --list-langs | /usr/bin/awk 'NR>1{print $1}' | /usr/bin/tr '\\n' '+' | /usr/bin/sed 's/\\+$/\\n/') | /usr/bin/wl-copy && ${cleanup}`]
                 break;
             case ScreenshotAction.Action.Record:
-                return ["/usr/bin/bash", "-c", `${Directories.recordScriptPath} --region '${slurpRegion}'`]
+                return [Directories.recordScriptPath, "--region", slurpRegion]
                 break;
             case ScreenshotAction.Action.RecordWithSound:
-                return ["/usr/bin/bash", "-c", `${Directories.recordScriptPath} --region '${slurpRegion}' --sound`]
+                return [Directories.recordScriptPath, "--region", slurpRegion, "--sound"]
                 break;
             default:
                 console.warn("[Region Selector] Unknown snip action, skipping snip.");

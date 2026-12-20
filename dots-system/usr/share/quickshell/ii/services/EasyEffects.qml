@@ -20,7 +20,7 @@ Singleton {
 
     function disable() {
         root.active = false
-        Quickshell.execDetached(["/usr/bin/pkill", "/usr/bin/easyeffects"])
+        Quickshell.execDetached(["/usr/bin/pkill", "-x", "easyeffects"])
     }
 
     function enable() {

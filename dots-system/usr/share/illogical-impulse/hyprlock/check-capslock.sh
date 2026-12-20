@@ -1,8 +1,9 @@
-#!/bin/env bash
+#!/usr/bin/bash
+# Prints a warning while Caps Lock is on for the main keyboard (hyprlock label, polled).
 
-MAIN_KB_CAPS=$(/usr/bin/hyprctl devices | /usr/bin/grep -B 6 "main: yes" | /usr/bin/grep "capsLock" | /usr/bin/head -1 | /usr/bin/awk '{print $2}')
+caps=$(/usr/bin/hyprctl devices -j | /usr/bin/jq -r 'first(.keyboards[] | select(.main)) | .capsLock')
 
-if [ "$MAIN_KB_CAPS" = "yes" ]; then
+if [[ "$caps" == "true" ]]; then
     echo "Caps Lock active"
 else
     echo ""
