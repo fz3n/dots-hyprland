@@ -10,8 +10,6 @@ __pycache__/
 # exp-update
 /.update-lock
 
-# custom os-release
-/os-release
 
 # Emacs auto backup file
 *~

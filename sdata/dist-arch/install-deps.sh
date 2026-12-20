@@ -22,7 +22,6 @@ remove_deprecated_dependencies(){
   for i in ${list[@]};do try sudo pacman --noconfirm -Rdd $i;done
 }
 # NOTE: `implicitize_old_dependencies()` was for the old days when we just switch from dependencies.conf to local PKGBUILDs.
-# However, let's just keep it as references for other distros writing their `sdata/dist-<OS_GROUP_ID>/install-deps.sh`, if they need it.
 implicitize_old_dependencies(){
 # Convert old dependencies to non explicit dependencies so that they can be orphaned if not in meta packages
   remove_bashcomments_emptylines ./sdata/dist-arch/previous_dependencies.conf ./cache/old_deps_stripped.conf
@@ -39,11 +38,6 @@ implicitize_old_dependencies(){
 }
 
 #####################################################################################
-if ! command -v pacman >/dev/null 2>&1; then
-  printf "${STY_RED}[$0]: pacman not found, it seems that the system is not ArchLinux or Arch-based distros. Aborting...${STY_RST}\n"
-  exit 1
-fi
-
 # Keep makepkg from resetting sudo credentials
 if [[ -z "${PACMAN_AUTH:-}" ]]; then
   export PACMAN_AUTH="sudo"
@@ -101,28 +95,6 @@ for i in "${metapkgs[@]}"; do
   $ask && showfun install-local-pkgbuild || metainstallflags="$metainstallflags --noconfirm"
   v install-local-pkgbuild "$i" "$metainstallflags"
 done
-
-install-dinit-service-packages(){
-  local -a pkgs=()
-  local pkg
-
-  if ! command -v dinitctl >/dev/null 2>&1; then
-    return 0
-  fi
-
-  for pkg in userspawn-dinit bluez-dinit networkmanager-dinit pipewire-dinit pipewire-pulse-dinit wireplumber-dinit power-profiles-daemon-dinit; do
-    if pacman -Si "$pkg" >/dev/null 2>&1; then
-      pkgs+=("$pkg")
-    fi
-  done
-
-  if (( ${#pkgs[@]} > 0 )); then
-    printf "${STY_YELLOW}[$0]: Detected dinit init system, installing service packages: ${pkgs[*]}${STY_RST}\n"
-    x sudo pacman -S --needed --noconfirm "${pkgs[@]}"
-  fi
-}
-showfun install-dinit-service-packages
-v install-dinit-service-packages
 
 ## Optional dependencies
 if pacman -Qs ^plasma-browser-integration$ ;then SKIP_PLASMAINTG=true;fi
