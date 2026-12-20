@@ -1,0 +1,37 @@
+# Based on the AUR package qt6-avif-image-plugin (https://aur.archlinux.org/packages/qt6-avif-image-plugin)
+# AUR Maintainer: Marc ROGER de CAMPAGNOLLE <fora at mrdc dot fr>
+# The AUR version (pkgbase qt5-avif-image-plugin) also builds the Qt5 plugin;
+# only the Qt6 plugin is needed here (by illogical-impulse-quickshell-git).
+
+_pkgname=qt-avif-image-plugin
+pkgname=qt6-avif-image-plugin
+pkgver=0.10.1
+pkgrel=1
+pkgdesc='Qt6 plug-in to allow Qt6 and KDE 6 based applications to read/write AVIF images'
+arch=('x86_64')
+url="https://github.com/novomesk/$_pkgname"
+license=('BSD-2-Clause')
+depends=('libavif' 'glibc' 'gcc-libs' 'qt6-base')
+makedepends=('cmake' 'extra-cmake-modules')
+checkdepends=('appstream')
+source=("$url/archive/v$pkgver/$_pkgname-$pkgver.tar.gz")
+sha256sums=('233ff72a8a99300f87c6bef90db4f92d6c1704d6e6092839a47118379cbcea47')
+
+build() {
+  cmake -B build-qt6 -S "$_pkgname-$pkgver" \
+    -DCMAKE_BUILD_TYPE='None' \
+    -DCMAKE_INSTALL_PREFIX='/usr' \
+    -DCMAKE_SKIP_RPATH=YES \
+    -DQT_MAJOR_VERSION=6 \
+    -Wno-dev
+  cmake --build build-qt6
+}
+
+check() {
+  ctest --test-dir build-qt6 --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build-qt6
+  install -Dm644 "$_pkgname-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

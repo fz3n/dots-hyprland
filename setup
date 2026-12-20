@@ -34,7 +34,7 @@ Subcommands:
   exp-merge      (Experimental) Merge upstream changes with local configs using git rebase.
 
   virtmon        (For dev only) Create virtual monitors for testing multi-monitors.
-  checkdeps      (For dev only) Check whether pkgs exist in AUR or repos of Arch.
+  checkdeps      (For dev only) Check whether pkgs exist in the official repos of Arch.
 
   help           Show this help message.
 

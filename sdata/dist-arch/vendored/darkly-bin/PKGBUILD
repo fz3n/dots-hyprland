@@ -1,0 +1,43 @@
+# Based on the AUR package darkly-bin (https://aur.archlinux.org/packages/darkly-bin)
+# AUR Maintainer: DeltaCopy <7x0bb03yq@mozmail.com>
+# Uses the precompiled Arch Linux release asset from https://github.com/Bali10050/Darkly/releases
+
+pkgname="darkly-bin"
+pkgver=0.5.49
+pkgrel=1
+pkgdesc="Fork of Lightly (A modern style for Qt applications)"
+url="https://github.com/Bali10050/darkly"
+arch=('x86_64')
+license=("GPL-2.0-or-later")
+
+options=(!emptydirs !debug)
+
+source=(
+  "${url}/releases/download/v${pkgver}/darkly-${pkgver}-x86_64.pkg.zst"
+)
+
+sha256sums=(
+  '9019f7d0b0b071c64f4b05a939b8d99f436c3bd53c561c8bb4b5b23d805161b0'
+)
+
+depends=(
+  'kdecoration'
+  'qt6-declarative'
+  'kcoreaddons'
+  'kcmutils'
+  'kcolorscheme'
+  'kconfig'
+  'kguiaddons'
+  'kiconthemes'
+  'kwindowsystem'
+  'frameworkintegration'
+  'libplasma'
+)
+
+conflicts=(
+  darkly
+)
+
+package() (
+  cp -R "${srcdir}/usr/" "${pkgdir}/usr"
+)

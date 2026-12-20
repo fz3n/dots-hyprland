@@ -1,12 +1,12 @@
 groups=(illogical-impulse)
 pkgname=illogical-impulse-fonts-themes
 pkgver=1.0
-pkgrel=8
+pkgrel=9
 pkgdesc='Illogical Impulse Fonts and Theming Dependencies'
 arch=(any)
 license=(None)
 depends=(
-  adw-gtk-theme-git
+  adw-gtk-theme
   breeze
   breeze-plus
   darkly-bin
@@ -15,7 +15,7 @@ depends=(
   matugen
   otf-space-grotesk
   ttf-jetbrains-mono-nerd
-  ttf-material-symbols-variable-git
+  ttf-material-symbols-variable
   ttf-readex-pro
   ttf-rubik-vf
   ttf-twemoji

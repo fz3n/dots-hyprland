@@ -6,7 +6,7 @@ Tips:
 - The packages which name has prefix `illogical-impulse-` are defined with local files `PKGBUILD`. There're two types:
   - **Meta packages**, which do not have actual content but only include other packages specified in the array `depends`.
   - **Actual packages**, which not only install dependencies listed in `depends`, but also build packages which have actual content to be installed later.
-- For each package included in the local `PKGBUILD`s which name does **not** have prefix `illogical-impulse-`, for example `rsync`, it's either from [Arch Linux Packages](https://archlinux.org/packages) or the [AUR](https://aur.archlinux.org/packages). Search the package name on them to get the info (e.g. what executable(s) the package provides).
+- For each package included in the local `PKGBUILD`s which name does **not** have prefix `illogical-impulse-`, for example `rsync`, it's either from [Arch Linux Packages](https://archlinux.org/packages) or vendored under `sdata/dist-arch/vendored/` (a local copy of a package that is not in the official repos). Search the package name on Arch Linux Packages, or read the vendored `PKGBUILD`, to get the info (e.g. what executable(s) the package provides).
 
 # Meta packages
 ## illogical-impulse-audio
@@ -56,15 +56,15 @@ Tips:
   - Used in install script.
 
 ## illogical-impulse-fonts-themes
-- `adw-gtk-theme-git`
+- `adw-gtk-theme`
   - [source](https://github.com/lassekongo83/adw-gtk3)
   - Used in Quickshell config.
 - `breeze`
   - Used in kdeglobals config.
-- `breeze-plus`
+- `breeze-plus` (vendored)
   - [source](https://github.com/mjkim0727/breeze-plus)
   - Used in kde-material-you-colors config.
-- `darkly-bin`
+- `darkly-bin` (vendored)
   - `darkly` is supposed to be set as the theme for Qt apps, just have not figured out how to properly set it yet.
 - `fontconfig`
   - Basic component which is nearly a must.
@@ -72,22 +72,22 @@ Tips:
   - Used in fuzzel, Hyprland, kdeglobals and Quickshell config; kitty config is also included as dots.
 - `matugen-bin`
   - Used in Quickshell.
-- `otf-space-grotesk`
-  - [source](https://events.ccc.de/congress/2024/infos/styleguide.html)
+- `otf-space-grotesk` (vendored)
+  - [source](https://github.com/floriankarsten/space-grotesk)
   - Used in Quickshell and matugen config.
 - `ttf-jetbrains-mono-nerd`
   - Font name: `JetBrains Mono NF`, `JetBrainsMono Nerd Font`.
   - Used in kdeglobals, kitty, qt5ct, qt6ct and Quickshell config.
-- `ttf-material-symbols-variable-git`
+- `ttf-material-symbols-variable`
   - Font name: `Material Symbols Rounded`, `Material Symbols Outlined`
   - Used in Hyprland, matugen and Quickshell config.
-- `ttf-readex-pro`
+- `ttf-readex-pro` (vendored)
   - Font name: `Readex Pro`
   - Used in Quickshell config.
-- `ttf-rubik-vf`
+- `ttf-rubik-vf` (vendored)
   - Font name: `Rubik`, `Rubik Light`
   - Used in Hyprland, kdeglobals, matugen, qt5ct, qt6ct and Quickshell config.
-- `ttf-twemoji`
+- `ttf-twemoji` (vendored)
   - Not explicitly used, but it may help as fallback for displaying emoji characters.
 
 ## illogical-impulse-hyprland
@@ -191,7 +191,7 @@ Extra dependencies.
 - `qt6-base`
 - `qt6-declarative`
 - `qt6-5compat`
-- `qt6-avif-image-plugin`
+- `qt6-avif-image-plugin` (vendored)
 - `qt6-imageformats`
 - `qt6-multimedia`
 - `qt6-positioning`

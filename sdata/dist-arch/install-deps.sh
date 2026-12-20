@@ -1,17 +1,6 @@
 # This script is meant to be sourced.
 # It's not for directly running.
 
-install-yay(){
-  x sudo pacman -S --needed --noconfirm base-devel
-  x git clone https://aur.archlinux.org/yay-bin.git /tmp/buildyay
-  x cd /tmp/buildyay
-  x makepkg -o
-  x makepkg -se
-  x makepkg -i --noconfirm
-  x cd ${REPO_ROOT}
-  rm -rf /tmp/buildyay
-}
-
 remove_deprecated_dependencies(){
   printf "${STY_CYAN}[$0]: Removing deprecated dependencies:${STY_RST}\n"
   local list=()
@@ -19,6 +8,8 @@ remove_deprecated_dependencies(){
   list+=(hyprland-qtutils)
   list+=({quickshell,hyprutils,hyprpicker,hyprlang,hypridle,hyprland-qt-support,hyprland-qtutils,hyprlock,xdg-desktop-portal-hyprland,hyprcursor,hyprwayland-scanner,hyprland}-git)
   list+=(matugen-bin)
+  # Replaced by the official adw-gtk-theme and ttf-material-symbols-variable, which conflict with them
+  list+=(adw-gtk-theme-git ttf-material-symbols-variable-git)
   for i in ${list[@]};do try sudo pacman --noconfirm -Rdd $i;done
 }
 # NOTE: `implicitize_old_dependencies()` was for the old days when we just switch from dependencies.conf to local PKGBUILDs.
@@ -31,7 +22,7 @@ implicitize_old_dependencies(){
 
   echo "Attempting to set previously explicitly installed deps as implicit..."
   for i in "${explicitly_installed[@]}"; do for j in "${old_deps_list[@]}"; do
-    [ "$i" = "$j" ] && yay -D --asdeps "$i"
+    [ "$i" = "$j" ] && sudo pacman -D --asdeps "$i"
   done; done
 
   return 0
@@ -52,36 +43,41 @@ case $SKIP_SYSUPDATE in
   *) v sudo pacman -Syu;;
 esac
 
-# Use yay. Because paru does not support cleanbuild.
-# Also see https://wiki.hyprland.org/FAQ/#how-do-i-update
-if ! command -v yay >/dev/null 2>&1;then
-  echo -e "${STY_YELLOW}[$0]: \"yay\" not found.${STY_RST}"
-  showfun install-yay
-  v install-yay
-fi
+# makepkg needs base-devel
+v sudo pacman -S --needed --noconfirm base-devel
 
 showfun implicitize_old_dependencies
 v implicitize_old_dependencies
 
-# https://github.com/end-4/dots-hyprland/issues/581
-# yay -Bi is kinda hit or miss, instead cd into the relevant directory and manually source and install deps
+# Build and install a local PKGBUILD with makepkg.
+# All packages in depends/makedepends are either in the official repos (installed by `makepkg -s` through pacman)
+# or are vendored under ./sdata/dist-arch/vendored and installed before the meta-packages.
 install-local-pkgbuild() {
   local location=$1
   local installflags=$2
 
   x pushd $location
 
-  source ./PKGBUILD
-  x yay -S --sudoloop $installflags --asdeps "${depends[@]}"
   # man makepkg:
   # -A, --ignorearch: Ignore a missing or incomplete arch field in the build script.
   # -s, --syncdeps: Install missing dependencies using pacman. When build-time or run-time dependencies are not found, pacman will try to resolve them.
   # -f, --force: build a package even if it already exists in the PKGDEST
   # -i, --install: Install or upgrade the package after a successful build using pacman(8).
   # In https://github.com/end-4/dots-hyprland/issues/823#issuecomment-3394774645 it's suggested to use `sudo pacman -U --noconfirm *.pkg.tar.zst` instead of `makepkg -i`, however it's possible that multiple *.pkg.tar.zst exist, which makes this command not reliable.
-  x makepkg -Afsi --noconfirm
+  # Flags after the makepkg options (e.g. --needed, --noconfirm, --asdeps) are passed on to pacman.
+  x makepkg -Afsi $installflags
   x popd
 }
+
+# Vendored copies of packages that are not in the official repos.
+# They must be installed before the meta-packages that depend on them.
+vendoredpkgs=(./sdata/dist-arch/vendored/{breeze-plus,darkly-bin,gtksourceviewmm,otf-space-grotesk,qt6-avif-image-plugin,ttf-readex-pro,ttf-rubik-vf,ttf-twemoji})
+
+for i in "${vendoredpkgs[@]}"; do
+  vendorinstallflags="--needed --asdeps"
+  $ask && showfun install-local-pkgbuild || vendorinstallflags="$vendorinstallflags --noconfirm"
+  v install-local-pkgbuild "$i" "$vendorinstallflags"
+done
 
 # Install core dependencies from the meta-packages
 metapkgs=(./sdata/dist-arch/illogical-impulse-{audio,backlight,basic,fonts-themes,kde,portal,python,screencapture,toolkit,widgets})
