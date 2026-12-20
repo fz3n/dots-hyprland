@@ -61,18 +61,42 @@ AbstractWidget {
     function refreshPlacementIfNeeded() {
         if (!Config.ready) return;
         if (root.placementStrategy === "free" && !root.needsColText) return;
+        if (root.width <= 0 || root.height <= 0) return; // Runs again once the content has a size
+        root.placedWidth = root.width;
+        root.placedHeight = root.height;
         leastBusyRegionProc.wallpaperPath = root.wallpaperPath;
         leastBusyRegionProc.running = false;
         leastBusyRegionProc.running = true;
     }
+
+    // The widget's size when it was last placed. The time's digits change the width a
+    // little every minute; only a bigger change (font, layout, date or quote) places it again.
+    property real placedWidth: 0
+    property real placedHeight: 0
+    function sizeChangedMuch(size, placedSize) {
+        return Math.abs(size - placedSize) > placedSize * 0.15;
+    }
+    onWidthChanged: placementSizeTimer.restart()
+    onHeightChanged: placementSizeTimer.restart()
+    Timer {
+        id: placementSizeTimer
+        interval: 500 // Wait for settings sliders to stop moving
+        onTriggered: {
+            // Draggable widgets only need the first run, for the text color
+            if (root.placementStrategy === "free" && root.placedWidth > 0) return;
+            if (root.sizeChangedMuch(root.width, root.placedWidth) || root.sizeChangedMuch(root.height, root.placedHeight))
+                root.refreshPlacementIfNeeded();
+        }
+    }
+
     Process {
         id: leastBusyRegionProc
         property string wallpaperPath: root.wallpaperPath
-        // TODO: make these less arbitrary
-        property int contentWidth: 300
-        property int contentHeight: 300
-        property int horizontalPadding: 200
-        property int verticalPadding: 200
+        // Look for a quiet area the size of the widget, at least a tenth of the screen from each edge
+        property int contentWidth: Math.ceil(root.placedWidth / root.wallpaperScale)
+        property int contentHeight: Math.ceil(root.placedHeight / root.wallpaperScale)
+        property int horizontalPadding: Math.round(root.scaledScreenWidth * 0.1)
+        property int verticalPadding: Math.round(root.scaledScreenHeight * 0.1)
         command: [Quickshell.shellPath("scripts/images/least_busy_region.py") // Comments to force the formatter to break lines
             , "--screen-width", Math.round(root.scaledScreenWidth) //
             , "--screen-height", Math.round(root.scaledScreenHeight) //
