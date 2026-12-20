@@ -19,8 +19,8 @@ Item {
     implicitWidth: rowLayout.implicitWidth + rowLayout.spacing * 2
     implicitHeight: Appearance.sizes.barHeight
 
-    Timer {
-        running: activePlayer?.playbackState == MprisPlaybackState.Playing
+    Timer { // Refreshes the progress ring; only while shown (narrow screens hide it)
+        running: root.visible && activePlayer?.playbackState == MprisPlaybackState.Playing
         interval: Config.options.resources.updateInterval
         repeat: true
         onTriggered: activePlayer.positionChanged()

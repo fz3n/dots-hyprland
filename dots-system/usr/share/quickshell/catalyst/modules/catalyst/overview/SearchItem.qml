@@ -13,7 +13,7 @@ import Quickshell.Hyprland
 
 RippleButton {
     id: root
-    property LauncherSearchResult entry
+    property var entry // A LauncherSearch result object
     property string query
     property bool entryShown: entry?.shown ?? true
     property string itemType: entry?.type ?? "App"

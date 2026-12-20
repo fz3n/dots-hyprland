@@ -374,18 +374,6 @@ ContentPage {
         icon: "side_navigation"
         title: "Sidebars"
 
-        ConfigSwitch {
-            buttonIcon: "memory"
-            text: 'Keep right sidebar loaded'
-            checked: Config.options.sidebar.keepRightSidebarLoaded
-            onCheckedChanged: {
-                Config.options.sidebar.keepRightSidebarLoaded = checked;
-            }
-            StyledToolTip {
-                text: "When enabled keeps the content of the right sidebar loaded to reduce the delay when opening,\nat the cost of around 15MB of consistent RAM usage. Delay significance depends on your system's performance.\nUsing a custom kernel like linux-cachyos might help"
-            }
-        }
-
         ContentSubsection {
             title: "Quick toggles"
             

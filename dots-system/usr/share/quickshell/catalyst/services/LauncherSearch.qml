@@ -151,7 +151,8 @@ Singleton {
             const searchString = StringUtils.cleanPrefix(root.query, Config.options.search.prefix.clipboard);
             return Cliphist.fuzzyQuery(searchString).map((entry, index, array) => {
                 const type = `#${entry.match(/^\s*(\S+)/)?.[1] || ""}`;
-                return resultComp.createObject(null, {
+                return root.makeResult({
+                    key: `clipboard:${entry}`,
                     rawValue: entry,
                     name: StringUtils.cleanCliphistEntry(entry),
                     verb: "",
@@ -159,14 +160,14 @@ Singleton {
                     execute: () => {
                         Cliphist.copy(entry);
                     },
-                    actions: [resultComp.createObject(null, {
+                    actions: [root.makeResult({
                             name: "Copy",
                             iconName: "content_copy",
                             iconType: LauncherSearchResult.IconType.Material,
                             execute: () => {
                                 Cliphist.copy(entry);
                             }
-                        }), resultComp.createObject(null, {
+                        }), root.makeResult({
                             name: "Delete",
                             iconName: "delete",
                             iconType: LauncherSearchResult.IconType.Material,
@@ -181,7 +182,8 @@ Singleton {
             const searchString = StringUtils.cleanPrefix(root.query, Config.options.search.prefix.emojis);
             return Emojis.fuzzyQuery(searchString).map(entry => {
                 const emoji = entry.match(/^\s*(\S+)/)?.[1] || "";
-                return resultComp.createObject(null, {
+                return root.makeResult({
+                    key: `emoji:${entry}`,
                     rawValue: entry,
                     name: entry.replace(/^\s*\S+\s+/, ""),
                     iconName: emoji,
@@ -196,8 +198,14 @@ Singleton {
         }
 
         ////////////////// Init ///////////////////
-        nonAppResultsTimer.restart();
-        const mathResultObject = resultComp.createObject(null, {
+        // qalc only runs for the math prefix or queries with a digit, not for every app search
+        const wantsMath = root.query.startsWith(Config.options.search.prefix.math) || /\d/.test(root.query);
+        if (wantsMath)
+            nonAppResultsTimer.restart();
+        else
+            nonAppResultsTimer.stop();
+        const mathResultObject = root.makeResult({
+            key: `math:${root.mathResult}`,
             name: root.mathResult,
             verb: "Copy",
             type: "Math result",
@@ -209,7 +217,8 @@ Singleton {
             }
         });
         const appResultObjects = AppSearch.fuzzyQuery(StringUtils.cleanPrefix(root.query, Config.options.search.prefix.app)).map(entry => {
-            return resultComp.createObject(null, {
+            return root.makeResult({
+                key: `app:${entry.id}`,
                 type: "App",
                 id: entry.id,
                 name: entry.name,
@@ -229,7 +238,7 @@ Singleton {
                 genericName: entry.genericName,
                 keywords: entry.keywords,
                 actions: entry.actions.map(action => {
-                    return resultComp.createObject(null, {
+                    return root.makeResult({
                         name: action.name,
                         iconName: action.icon,
                         iconType: LauncherSearchResult.IconType.System,
@@ -244,8 +253,10 @@ Singleton {
                 })
             });
         });
-        const commandResultObject = resultComp.createObject(null, {
-            name: StringUtils.cleanPrefix(root.query, Config.options.search.prefix.shellCommand).replace("file://", ""),
+        const commandName = StringUtils.cleanPrefix(root.query, Config.options.search.prefix.shellCommand).replace("file://", "");
+        const commandResultObject = root.makeResult({
+            key: `command:${commandName}`,
+            name: commandName,
             verb: "Run",
             type: "Command",
             fontType: LauncherSearchResult.FontType.Monospace,
@@ -263,8 +274,10 @@ Singleton {
         const launcherActionObjects = root.allActions.map(action => {
             const actionString = `${Config.options.search.prefix.action}${action.action}`;
             if (actionString.startsWith(root.query) || root.query.startsWith(actionString)) {
-                return resultComp.createObject(null, {
-                    name: root.query.startsWith(actionString) ? root.query : actionString,
+                const actionName = root.query.startsWith(actionString) ? root.query : actionString;
+                return root.makeResult({
+                    key: `action:${actionName}`,
+                    name: actionName,
                     verb: "Run",
                     type: "Action",
                     iconName: 'settings_suggest',
@@ -298,15 +311,37 @@ Singleton {
         if (Config.options.search.prefix.showDefaultActionsWithoutPrefix) {
             if (!startsWithShellCommandPrefix)
                 result.push(commandResultObject);
-            if (!startsWithNumber && !startsWithMathPrefix)
+            if (wantsMath && !startsWithNumber && !startsWithMathPrefix)
                 result.push(mathResultObject);
         }
 
         return result;
     }
 
-    Component {
-        id: resultComp
-        LauncherSearchResult {}
+    // Results are plain JS objects with LauncherSearchResult's fields. They used to be
+    // LauncherSearchResult QObjects, created on every keystroke for every result
+    // (three per clipboard entry) and never freed. `key` identifies a result across
+    // keystrokes, so the result list keeps delegates for results that didn't change.
+    function makeResult(fields) {
+        return Object.assign({
+            "key": "",
+            "type": "",
+            "fontType": LauncherSearchResult.FontType.Normal,
+            "name": "",
+            "rawValue": "",
+            "iconName": "",
+            "iconType": LauncherSearchResult.IconType.None,
+            "verb": "",
+            "blurImage": false,
+            "execute": () => {},
+            "actions": [],
+            "id": "",
+            "shown": true,
+            "comment": "",
+            "runInTerminal": false,
+            "genericName": "",
+            "keywords": [],
+            "category": fields.type ?? ""
+        }, fields);
     }
 }

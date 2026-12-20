@@ -26,7 +26,6 @@ ShellRoot {
         MaterialThemeLoader.reapplyTheme()
         Hyprsunset.load()
         FirstRunExperience.load()
-        Wallpapers.load()
     }
 
 

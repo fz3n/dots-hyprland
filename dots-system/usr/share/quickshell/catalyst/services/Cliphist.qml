@@ -48,6 +48,7 @@ Singleton {
     }
 
     function refresh() {
+        root.stale = false
         readProc.buffer = []
         readProc.running = true
     }
@@ -71,6 +72,12 @@ Singleton {
     }
 
     function superpaste(count, isImage = false) {
+        if (root.stale) {
+            // Read the history first, then paste
+            root.pendingSuperpaste = { count, isImage };
+            root.refresh();
+            return;
+        }
         // Find entries
         const targetEntries = entries.filter(entry => {
             if (!isImage) return true;
@@ -111,15 +118,30 @@ Singleton {
         wipeProc.running = true;
     }
 
-    // The history is only read when a panel that shows it opens, so copying
-    // costs nothing beyond `cliphist store` in Hyprland's wl-paste watchers.
+    // The history is only read when it is about to be used: once per overview
+    // opening, when a clipboard search starts, and when the wallpaper selector
+    // opens (it pastes the newest entry). Copying costs nothing beyond
+    // `cliphist store` in Hyprland's wl-paste watchers.
+    property bool stale: true
+    property var pendingSuperpaste: null
     Connections {
         target: GlobalStates
         function onOverviewOpenChanged() {
-            if (GlobalStates.overviewOpen) root.refresh()
+            if (!GlobalStates.overviewOpen) return
+            root.stale = true
+            // Super+V sets the clipboard prefix before opening the overview
+            if (LauncherSearch.query.startsWith(Config.options.search.prefix.clipboard))
+                root.refresh()
         }
         function onWallpaperSelectorOpenChanged() {
             if (GlobalStates.wallpaperSelectorOpen) root.refresh()
+        }
+    }
+    Connections {
+        target: LauncherSearch
+        function onQueryChanged() {
+            if (root.stale && LauncherSearch.query.startsWith(Config.options.search.prefix.clipboard))
+                root.refresh()
         }
     }
 
@@ -138,6 +160,11 @@ Singleton {
         onExited: (exitCode, exitStatus) => {
             if (exitCode === 0) {
                 root.entries = readProc.buffer
+                if (root.pendingSuperpaste) {
+                    const request = root.pendingSuperpaste
+                    root.pendingSuperpaste = null
+                    root.superpaste(request.count, request.isImage)
+                }
             } else {
                 console.error("[Cliphist] Failed to refresh with code", exitCode, "and status", exitStatus)
             }

@@ -47,7 +47,11 @@ Scope {
 
         Loader {
             id: sidebarContentLoader
-            active: GlobalStates.sidebarRightOpen || Config?.options.sidebar.keepRightSidebarLoaded
+            // Created on first open, then kept, so login doesn't pay for it
+            // (quick toggles start processes) and later opens are instant
+            property bool openedOnce: false
+            active: GlobalStates.sidebarRightOpen || openedOnce
+            onLoaded: openedOnce = true
             anchors {
                 fill: parent
                 margins: Appearance.sizes.hyprlandGapsOut

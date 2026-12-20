@@ -411,7 +411,6 @@ Singleton {
             }
 
             property JsonObject sidebar: JsonObject {
-                property bool keepRightSidebarLoaded: true
                 property JsonObject cornerOpen: JsonObject {
                     property bool enable: true
                     property bool bottom: false

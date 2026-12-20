@@ -202,7 +202,9 @@ Item { // Wrapper
 
                 model: ScriptModel {
                     id: resultModel
+                    // Each result's key changes whenever what it shows changes
                     objectProp: "key"
+                    comparisonMode: ObjectComparison.Identity
                 }
 
                 delegate: SearchItem {
