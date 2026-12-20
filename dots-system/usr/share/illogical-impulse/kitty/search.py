@@ -1,12 +1,10 @@
 # Kitty search from https://github.com/trygveaa/kitty-kitten-search
 # License: GPLv3
 
-import json
 import re
 import subprocess
 from gettext import gettext as _
 from pathlib import Path
-from subprocess import PIPE, run
 
 from kittens.tui.handler import Handler
 from kittens.tui.line_edit import LineEdit
@@ -313,27 +311,13 @@ def main(args: list[str]) -> None:
         ["resize-window", "--self", "--axis=vertical", "--increment", "-100"]
     )
 
+    # args[1] is the window to search, from @active-kitty-window-id in kitty.conf
     error = ""
+    window_ids = []
     if len(args) < 2 or not args[1].isdigit():
         error = "Error: Window id must be provided as the first argument."
-
-    window_id = int(args[1])
-    window_ids = [window_id]
-    if len(args) > 2 and args[2] == "--all-windows":
-        ls_output = run(["kitty", "@", "ls"], stdout=PIPE)
-        ls_json = json.loads(ls_output.stdout.decode())
-        current_tab = None
-        for os_window in ls_json:
-            for tab in os_window["tabs"]:
-                for kitty_window in tab["windows"]:
-                    if kitty_window["id"] == window_id:
-                        current_tab = tab
-        if current_tab:
-            window_ids = [
-                w["id"] for w in current_tab["windows"] if not w["is_focused"]
-            ]
-        else:
-            error = "Error: Could not find the window id provided."
+    else:
+        window_ids = [int(args[1])]
 
     loop = Loop()
     with cached_values_for("search") as cached_values:
