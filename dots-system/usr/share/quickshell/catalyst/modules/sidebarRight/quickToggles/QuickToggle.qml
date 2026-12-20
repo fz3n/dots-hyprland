@@ -30,7 +30,6 @@ QuickToggleButton {
         "network": networkModel,
         "nightLight": nightLightModel,
         "notifications": notificationsModel,
-        "onScreenKeyboard": onScreenKeyboardModel,
         "powerProfile": powerProfileModel,
         "screenSnip": screenSnipModel
     })
@@ -47,7 +46,6 @@ QuickToggleButton {
     Component { id: networkModel; NetworkToggle {} }
     Component { id: nightLightModel; NightLightToggle {} }
     Component { id: notificationsModel; NotificationToggle {} }
-    Component { id: onScreenKeyboardModel; OnScreenKeyboardToggle {} }
     Component { id: powerProfileModel; PowerProfilesToggle {} }
     Component { id: screenSnipModel; ScreenSnipToggle {} }
 }

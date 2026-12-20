@@ -16,7 +16,6 @@ import qs.modules.lock
 import qs.modules.mediaControls
 import qs.modules.notificationPopup
 import qs.modules.onScreenDisplay
-import qs.modules.onScreenKeyboard
 import qs.modules.overlay
 import qs.modules.overview
 import qs.modules.polkit
@@ -51,7 +50,6 @@ ShellRoot {
             MediaControls {}
             NotificationPopup {}
             OnScreenDisplay {}
-            OnScreenKeyboard {}
             Overlay {}
             Overview {}
             Polkit {}

@@ -146,7 +146,7 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
 - `upower`
   - Used in Quickshell config.
 - `ydotool`
-  - Used in Quickshell config.
+  - Used in Quickshell config to press Ctrl+V when pasting clipboard history entries.
 
 ## catalyst-widgets
 - `matugen`

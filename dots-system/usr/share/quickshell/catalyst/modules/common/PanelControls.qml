@@ -7,10 +7,10 @@ import Quickshell.Hyprland
 /**
  * IPC and keybind plumbing for a panel whose open state is a GlobalStates flag.
  *
- *   PanelControls { name: "osk"; stateName: "oskOpen"; description: "on screen keyboard" }
+ *   PanelControls { name: "cheatsheet"; stateName: "cheatsheetOpen"; description: "cheatsheet" }
  *
- * gives `qs ipc call osk toggle|open|close` and the global shortcut
- * "quickshell:oskToggle" (bind it with hl.dsp.global("quickshell:oskToggle")).
+ * gives `qs ipc call cheatsheet toggle|open|close` and the global shortcut
+ * "quickshell:cheatsheetToggle" (bind it with hl.dsp.global("quickshell:cheatsheetToggle")).
  */
 Scope {
     id: root
