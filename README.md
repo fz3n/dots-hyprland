@@ -22,12 +22,16 @@ problems with this fork upstream.
   exchange rates, and the shell never opens URLs.
 - Removed the Hyprland keybind that sent selected text to a local Ollama model, and the
   GeoClue location agent (with `geoclue` and `qt6-positioning`).
+- Removed `./diagnose`, which offered to upload system info to a public pastebin, and
+  `./setup virtmon`, which ran a VNC server with no password.
 
 ### Arch only
 - Removed setup and config for Fedora, Gentoo and Nix, and removed distro detection. The
   installer assumes an Arch-based system.
 - No AUR helper: packages that aren't in the official repos are vendored as PKGBUILDs under
-  `sdata/dist-arch/vendored` and built with `makepkg`. These are fonts, themes,
+  `sdata/dist-arch/vendored` and built with `makepkg`, with pinned sources and checksums.
+  These are fonts (including Google Sans Flex, which the installer used to clone into
+  `~/.local/share/fonts`), themes,
   `qt6-avif-image-plugin`, `mpvpaper`, `python-materialyoucolor` and
   `kde-material-you-colors`.
 - Quickshell comes from the official `quickshell` package (0.3.2), not a self-built
@@ -36,7 +40,7 @@ problems with this fork upstream.
   and no pip downloads.
 - The meta packages list only what the dotfiles use. Removed MicroTeX, fuzzel, wtype,
   systemsettings, polkit-kde-agent, plasma-nm and unused Qt modules and build tools. Added
-  what was used but undeclared (grim, ffmpeg, easyeffects, mpvpaper, libnotify, libsecret,
+  what was used but undeclared (grim, ffmpeg, easyeffects, mpvpaper, libnotify,
   xdg-utils) and an `illogical-impulse-apps` package with firefox, vim, libreoffice and btop.
   Network settings open `nm-connection-editor`.
 
@@ -72,6 +76,10 @@ installs the `dots-system/usr/share` tree:
   in shared `/tmp`.
 - Removed `./setup exp-update` and `./setup exp-merge`, which pulled from git and merged a
   user-editable copy of the shell.
+- Removed `./setup checkdeps`, the experimental `--exp-files` installer (and `go-yq`), the
+  keyring storage and lock-screen keyring unlock, and the install steps that removed old
+  upstream packages with `pacman -Rdd` and marked previously installed packages as
+  dependencies.
 
 ## Installing
 

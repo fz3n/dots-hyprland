@@ -26,13 +26,7 @@ Options for install:
       --core                Alias of --skip-{plasmaintg,miscconf,fontconfig}
       --fontset <set>       Use a set of pre-defined font and config (currently only fontconfig).
                             Possible values of <set>: $(ls -A ${REPO_ROOT}/dots-extra/fontsets)
-${STY_CYAN}
-New features (experimental):
-      --exp-files             Use yaml-based config for the third step copying files.
-                              This feature is ${STY_YELLOW}still on early stage${STY_CYAN},
-                              feedback and contribution welcomed,
-                              see https://github.com/end-4/dots-hyprland/issues/2137 for details.
-${STY_RST}"
+"
 }
 
 cleancache(){
@@ -42,7 +36,7 @@ cleancache(){
 # `man getopt` to see more
 para=$(getopt \
   -o hfFk:cs \
-  -l help,force,firstrun,fontset:,clean,skip-allgreeting,skip-alldeps,skip-allsetups,skip-allfiles,skip-sysupdate,skip-plasmaintg,skip-backup,skip-quickshell,skip-hyprland,skip-hyprland-entry,skip-fontconfig,skip-miscconf,core,exp-files \
+  -l help,force,firstrun,fontset:,clean,skip-allgreeting,skip-alldeps,skip-allsetups,skip-allfiles,skip-sysupdate,skip-plasmaintg,skip-backup,skip-quickshell,skip-hyprland,skip-hyprland-entry,skip-fontconfig,skip-miscconf,core \
   -n "$0" -- "$@")
 [ $? != 0 ] && echo "$0: Error when getopt, please recheck parameters." && exit 1
 #####################################################################################
@@ -81,7 +75,6 @@ while true ; do
     --skip-fontconfig) SKIP_FONTCONFIG=true;shift;;
     --skip-miscconf) SKIP_MISCCONF=true;shift;;
     --core) SKIP_PLASMAINTG=true;SKIP_FONTCONFIG=true;SKIP_MISCCONF=true;shift;;
-    --exp-files) EXPERIMENTAL_FILES_SCRIPT=true;shift;;
     
     ## Ones with parameter
     --fontset)

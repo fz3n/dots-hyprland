@@ -317,7 +317,6 @@ Singleton {
                 property bool centerClock: true
                 property bool showLockedText: true
                 property JsonObject security: JsonObject {
-                    property bool unlockKeyring: true
                     property bool requirePasswordToPower: false
                 }
                 property bool materialShapeChars: true

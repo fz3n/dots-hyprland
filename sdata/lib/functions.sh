@@ -68,13 +68,6 @@ function pause(){
     printf "${STY_RST}"
   fi
 }
-function remove_bashcomments_emptylines(){
-  echo "pwd=$(pwd)"
-  echo "input=$1"
-  echo "output=$2"
-  mkdir -p "$(dirname "$2")"
-  cat "$1" | sed -e 's/#.*//' -e '/^[[:space:]]*$/d' > "$2"
-}
 function prevent_sudo_or_root(){
   case $(whoami) in
     root) echo -e "${STY_RED}[$0]: This script is NOT to be executed with sudo or as root. Aborting...${STY_RST}";exit 1;;
@@ -201,32 +194,6 @@ function backup_clashing_targets(){
 
   x mkdir -p $backup_dir
   x rsync -av --progress "${args_includes[@]}" "$target_dir/" "$backup_dir/"
-}
-
-function install_cmds(){
-  local pkgs=()
-  for cmd in "$@";do
-    # For package name which is not cmd name, use "case" syntax to replace
-    case $cmd in
-      ip) pkgs+=(iproute2);;
-      *) pkgs+=($cmd) ;;
-    esac
-  done
-  v sudo pacman -Syu
-  v sudo pacman -S --noconfirm --needed "${pkgs[@]}"
-}
-
-function ensure_cmds(){
-  local not_found_cmds=()
-  for cmd in "$@"; do
-    if ! command -v $cmd >/dev/null 2>&1;then
-      not_found_cmds+=($cmd)
-    fi
-  done
-  if [[ ${#not_found_cmds[@]} -gt 0 ]]; then
-    echo -e "${STY_YELLOW}[$0]: Not found: ${not_found_cmds[*]}.${STY_RST}"
-    install_cmds "${not_found_cmds[@]}"
-  fi
 }
 
 function dedup_and_sort_listfile(){

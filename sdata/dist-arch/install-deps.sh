@@ -1,43 +1,11 @@
 # This script is meant to be sourced.
 # It's not for directly running.
 
-remove_deprecated_dependencies(){
-  printf "${STY_CYAN}[$0]: Removing deprecated dependencies:${STY_RST}\n"
-  local list=()
-  list+=(illogical-impulse-{microtex,microtex-git,pymyc-aur,oneui4-icons-git})
-  list+=(hyprland-qtutils)
-  list+=({quickshell,hyprutils,hyprpicker,hyprlang,hypridle,hyprland-qt-support,hyprland-qtutils,hyprlock,xdg-desktop-portal-hyprland,hyprcursor,hyprwayland-scanner,hyprland}-git)
-  list+=(matugen-bin)
-  # Replaced by illogical-impulse-quickshell, which uses the official quickshell package
-  list+=(illogical-impulse-quickshell-git)
-  # Replaced by the official adw-gtk-theme and ttf-material-symbols-variable, which conflict with them
-  list+=(adw-gtk-theme-git ttf-material-symbols-variable-git)
-  for i in ${list[@]};do try sudo pacman --noconfirm -Rdd $i;done
-}
-# NOTE: `implicitize_old_dependencies()` was for the old days when we just switch from dependencies.conf to local PKGBUILDs.
-implicitize_old_dependencies(){
-# Convert old dependencies to non explicit dependencies so that they can be orphaned if not in meta packages
-  remove_bashcomments_emptylines ./sdata/dist-arch/previous_dependencies.conf ./cache/old_deps_stripped.conf
-  readarray -t old_deps_list < ./cache/old_deps_stripped.conf
-  pacman -Qeq > ./cache/pacman_explicit_packages
-  readarray -t explicitly_installed < ./cache/pacman_explicit_packages
-
-  echo "Attempting to set previously explicitly installed deps as implicit..."
-  for i in "${explicitly_installed[@]}"; do for j in "${old_deps_list[@]}"; do
-    [ "$i" = "$j" ] && sudo pacman -D --asdeps "$i"
-  done; done
-
-  return 0
-}
-
 #####################################################################################
 # Keep makepkg from resetting sudo credentials
 if [[ -z "${PACMAN_AUTH:-}" ]]; then
   export PACMAN_AUTH="sudo"
 fi
-
-showfun remove_deprecated_dependencies
-v remove_deprecated_dependencies
 
 # Issue #363
 case $SKIP_SYSUPDATE in
@@ -47,9 +15,6 @@ esac
 
 # makepkg needs base-devel
 v sudo pacman -S --needed --noconfirm base-devel
-
-showfun implicitize_old_dependencies
-v implicitize_old_dependencies
 
 # Build and install a local PKGBUILD with makepkg.
 # All packages in depends/makedepends are either in the official repos (installed by `makepkg -s` through pacman)
@@ -74,7 +39,7 @@ install-local-pkgbuild() {
 # Vendored copies of packages that are not in the official repos.
 # They must be installed before the meta-packages that depend on them.
 # python-materialyoucolor must come before kde-material-you-colors, which depends on it.
-vendoredpkgs=(./sdata/dist-arch/vendored/{breeze-plus,darkly-bin,mpvpaper,otf-space-grotesk,qt6-avif-image-plugin,ttf-readex-pro,ttf-rubik-vf,ttf-twemoji,python-materialyoucolor,kde-material-you-colors})
+vendoredpkgs=(./sdata/dist-arch/vendored/{breeze-plus,darkly-bin,mpvpaper,otf-space-grotesk,qt6-avif-image-plugin,ttf-google-sans-flex,ttf-readex-pro,ttf-rubik-vf,ttf-twemoji,python-materialyoucolor,kde-material-you-colors})
 
 for i in "${vendoredpkgs[@]}"; do
   vendorinstallflags="--needed --asdeps"

@@ -74,22 +74,6 @@ rsync_dir__sync(){
   x mkdir -p "$(dirname ${INSTALLED_LISTFILE})"
   rsync -a --delete --out-format='%i %n' "$1"/ "$2"/ | awk -v d="$dest" '$1 ~ /^>/{ sub(/^[^ ]+ /,""); printf d "/" $0 "\n" }' >> "${INSTALLED_LISTFILE}"
 }
-rsync_dir__sync_exclude(){
-  # NOTE: This function is only for using in other functions
-  # Same as rsync_dir__sync but with exclude patterns support
-  # Usage: rsync_dir__sync_exclude <src> <dest> <exclude_pattern1> [<exclude_pattern2> ...]
-  local src="$1"
-  local dest_dir="$2"
-  shift 2
-  local excludes=()
-  for pattern in "$@"; do
-    excludes+=(--exclude "$pattern")
-  done
-  x mkdir -p "$dest_dir"
-  local dest="$(realpath -se $dest_dir)"
-  x mkdir -p "$(dirname ${INSTALLED_LISTFILE})"
-  rsync -a --delete "${excludes[@]}" --out-format='%i %n' "$src"/ "$dest_dir"/ | awk -v d="$dest" '$1 ~ /^>/{ sub(/^[^ ]+ /,""); printf d "/" $0 "\n" }' >> "${INSTALLED_LISTFILE}"
-}
 function install_file(){
   # NOTE: Do not add prefix `v` or `x` when using this function
   local s=$1
@@ -158,18 +142,6 @@ function install_dir__ignore_existing(){
     v rsync_dir__ignore_existing $s $t
   fi
 }
-function install_dir__sync_exclude(){
-  # NOTE: Do not add prefix `v` or `x` when using this function
-  # Sync directory with exclude patterns
-  # Usage: install_dir__sync_exclude <src> <dest> <exclude_pattern1> [<exclude_pattern2> ...]
-  local s=$1
-  local t=$2
-  shift 2
-  if [ -d $t ];then
-    warning_overwrite
-  fi
-  v rsync_dir__sync_exclude $s $t "$@"
-}
 function install_shell_package(){
   # The Quickshell config and the helper scripts are not copied into $HOME.
   # They are built into a local package and installed root-owned under /usr/share,
@@ -186,25 +158,11 @@ function install_shell_package(){
     x mv "$XDG_CONFIG_HOME/quickshell/ii" "$XDG_CONFIG_HOME/quickshell/ii.old-$(date +%Y%m%d%H%M%S)"
   fi
 }
-function install_google_sans_flex(){
-  local font_name="Google Sans Flex"
-  local src_name="google-sans-flex"
-  local src_url="https://github.com/end-4/google-sans-flex"
-  local src_dir="$REPO_ROOT/cache/$src_name"
-  local target_dir="${XDG_DATA_HOME}/fonts/illogical-impulse-$src_name"
-  if fc-list | grep -qi "$font_name"; then return; fi
-  x mkdir -p $src_dir
-  x cd $src_dir
-  try git init -b main
-  try git remote add origin $src_url
-  x git pull origin main 
-  x git submodule update --init --recursive
-  warning_overwrite
-  rsync_dir "$src_dir" "$target_dir" 
-  x fc-cache -fv
-  x cd $REPO_ROOT
-  x mkdir -p "$(dirname ${INSTALLED_LISTFILE})"
-  realpath -se "$target_dir" >> "${INSTALLED_LISTFILE}"
+function remove_old_google_sans_flex(){
+  # Older installs cloned Google Sans Flex into the user font folder. It now comes
+  # from the ttf-google-sans-flex package, so remove the copy to avoid duplicates.
+  x rm -rf "${XDG_DATA_HOME}/fonts/illogical-impulse-google-sans-flex"
+  x fc-cache -f
 }
 
 #####################################################################################
@@ -242,13 +200,12 @@ case "${SKIP_QUICKSHELL}" in
     ;;
 esac
 
-case "${EXPERIMENTAL_FILES_SCRIPT}" in
-  true)source sdata/subcmd-install/3.files-exp.sh;;
-  *)source sdata/subcmd-install/3.files-legacy.sh;;
-esac
+source sdata/subcmd-install/3.files-legacy.sh
 
-showfun install_google_sans_flex
-v install_google_sans_flex
+if [[ -d "${XDG_DATA_HOME}/fonts/illogical-impulse-google-sans-flex" ]]; then
+  showfun remove_old_google_sans_flex
+  v remove_old_google_sans_flex
+fi
 
 #####################################################################################
 
