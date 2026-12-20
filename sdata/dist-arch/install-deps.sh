@@ -4,7 +4,7 @@
 remove_deprecated_dependencies(){
   printf "${STY_CYAN}[$0]: Removing deprecated dependencies:${STY_RST}\n"
   local list=()
-  list+=(illogical-impulse-{microtex,pymyc-aur,oneui4-icons-git})
+  list+=(illogical-impulse-{microtex,microtex-git,pymyc-aur,oneui4-icons-git})
   list+=(hyprland-qtutils)
   list+=({quickshell,hyprutils,hyprpicker,hyprlang,hypridle,hyprland-qt-support,hyprland-qtutils,hyprlock,xdg-desktop-portal-hyprland,hyprcursor,hyprwayland-scanner,hyprland}-git)
   list+=(matugen-bin)
@@ -74,7 +74,7 @@ install-local-pkgbuild() {
 # Vendored copies of packages that are not in the official repos.
 # They must be installed before the meta-packages that depend on them.
 # python-materialyoucolor must come before kde-material-you-colors, which depends on it.
-vendoredpkgs=(./sdata/dist-arch/vendored/{breeze-plus,darkly-bin,gtksourceviewmm,otf-space-grotesk,qt6-avif-image-plugin,ttf-readex-pro,ttf-rubik-vf,ttf-twemoji,python-materialyoucolor,kde-material-you-colors})
+vendoredpkgs=(./sdata/dist-arch/vendored/{breeze-plus,darkly-bin,mpvpaper,otf-space-grotesk,qt6-avif-image-plugin,ttf-readex-pro,ttf-rubik-vf,ttf-twemoji,python-materialyoucolor,kde-material-you-colors})
 
 for i in "${vendoredpkgs[@]}"; do
   vendorinstallflags="--needed --asdeps"
@@ -83,9 +83,8 @@ for i in "${vendoredpkgs[@]}"; do
 done
 
 # Install core dependencies from the meta-packages
-metapkgs=(./sdata/dist-arch/illogical-impulse-{audio,backlight,basic,fonts-themes,kde,portal,python,screencapture,toolkit,widgets})
+metapkgs=(./sdata/dist-arch/illogical-impulse-{apps,audio,backlight,basic,fonts-themes,kde,portal,python,screencapture,toolkit,widgets})
 metapkgs+=(./sdata/dist-arch/illogical-impulse-hyprland)
-metapkgs+=(./sdata/dist-arch/illogical-impulse-microtex-git)
 metapkgs+=(./sdata/dist-arch/illogical-impulse-quickshell)
 metapkgs+=(./sdata/dist-arch/illogical-impulse-bibata-modern-classic-bin)
 

@@ -1,27 +1,3 @@
-#!/usr/bin/bash
-set -euo pipefail
-
-MODE="${1:-type}"
-
-emoji="$(/usr/bin/sed '1,/^### DATA ###$/d' "$0" | /usr/bin/fuzzel --match-mode fzf --dmenu | /usr/bin/cut -d ' ' -f 1 | /usr/bin/tr -d '\n')"
-
-case "$MODE" in
-    type)
-        /usr/bin/wtype "${emoji}" || /usr/bin/wl-copy "${emoji}"
-        ;;
-    copy)
-        /usr/bin/wl-copy "${emoji}"
-        ;;
-    both)
-        /usr/bin/wtype "${emoji}" || true
-        /usr/bin/wl-copy "${emoji}"
-        ;;
-    *)
-        echo "Usage: $0 [type|copy|both]"
-        exit 1
-        ;;
-esac
-exit
 ### DATA ###
 😀 grinning face face smile happy joy :D grin
 😃 grinning face with big eyes face happy joy haha :D :) smile funny

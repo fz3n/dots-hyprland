@@ -132,9 +132,9 @@ Singleton {
             property JsonObject apps: JsonObject {
                 property string bluetooth: "/usr/bin/kcmshell6 kcm_bluetooth"
                 property string changePassword: "/usr/bin/kitty -1 --hold=yes /usr/bin/passwd"
-                property string network: "/usr/bin/kcmshell6 kcm_networkmanagement"
-                property string manageUser: "/usr/bin/kcmshell6 kcm_users"
-                property string networkEthernet: "/usr/bin/kcmshell6 kcm_networkmanagement"
+                property string network: "/usr/bin/nm-connection-editor"
+                property string manageUser: "/usr/bin/kitty -1 --hold=yes /usr/bin/passwd"
+                property string networkEthernet: "/usr/bin/nm-connection-editor"
                 property string taskManager: "/usr/bin/kitty -1 /usr/bin/btop"
                 property string terminal: "/usr/bin/kitty -1" // This is only for shell actions
                 property string update: "/usr/bin/kitty -1 --hold=yes /usr/bin/pkexec /usr/bin/pacman -Syu"

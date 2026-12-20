@@ -1,0 +1,15 @@
+groups=(illogical-impulse)
+pkgname=illogical-impulse-apps
+pkgver=1.0
+pkgrel=1
+pkgdesc='Illogical Impulse default apps'
+arch=(any)
+license=(None)
+# The apps the default keybinds launch (see /usr/share/illogical-impulse/hypr/hyprland/variables.lua).
+# kitty is in illogical-impulse-toolkit, dolphin in -kde and pavucontrol-qt in -audio.
+depends=(
+  firefox
+  vim
+  libreoffice-fresh
+  btop
+)

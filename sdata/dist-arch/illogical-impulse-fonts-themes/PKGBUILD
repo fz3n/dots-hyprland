@@ -1,7 +1,7 @@
 groups=(illogical-impulse)
 pkgname=illogical-impulse-fonts-themes
 pkgver=1.0
-pkgrel=9
+pkgrel=10
 pkgdesc='Illogical Impulse Fonts and Theming Dependencies'
 arch=(any)
 license=(None)
@@ -11,8 +11,6 @@ depends=(
   breeze-plus
   darkly-bin
   fontconfig
-  kitty
-  matugen
   otf-space-grotesk
   ttf-jetbrains-mono-nerd
   ttf-material-symbols-variable
