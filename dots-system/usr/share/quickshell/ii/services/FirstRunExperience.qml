@@ -16,7 +16,7 @@ Singleton {
     }
 
     function handleFirstRun() {
-        Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, root.defaultWallpaperPath])
+        Wallpapers.runSwitchwall([root.defaultWallpaperPath])
     }
 
     FileView {

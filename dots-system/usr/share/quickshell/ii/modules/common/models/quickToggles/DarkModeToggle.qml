@@ -15,9 +15,9 @@ QuickToggleModel {
     
     mainAction: () => {
         if (Appearance.m3colors.darkmode) {
-            Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--mode", "light", "--noswitch"]);
+            Wallpapers.runSwitchwall(["--mode", "light", "--noswitch"]);
         } else {
-            Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--mode", "dark", "--noswitch"]);
+            Wallpapers.runSwitchwall(["--mode", "dark", "--noswitch"]);
         }
     }
 

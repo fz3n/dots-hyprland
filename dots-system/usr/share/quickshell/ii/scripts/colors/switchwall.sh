@@ -1,391 +1,272 @@
 #!/usr/bin/bash
+# Sets the wallpaper and/or regenerates the color scheme.
+#
+#   switchwall.sh [--image] <path>   Use this image or video as the wallpaper
+#   switchwall.sh                    Pick a wallpaper with a file dialog
+#   --noswitch                       Keep the current wallpaper, only regenerate colors
+#   --mode dark|light                Color scheme mode
+#   --type <scheme-type>|auto        Material scheme type (default: from config)
+#   --color [#rrggbb|clear]          Accent color; with no value, pick one from the screen
+#
+# This script never edits config.json, which the shell owns. Values for the shell to
+# save are printed as "@set<TAB><key><TAB><value>" lines, which the Wallpapers service
+# reads and applies.
 
 XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
-CACHE_DIR="$XDG_CACHE_HOME/quickshell"
 STATE_DIR="$XDG_STATE_HOME/quickshell"
 SCRIPT_DIR="$(cd "$(/usr/bin/dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_CONFIG_FILE="$XDG_CONFIG_HOME/illogical-impulse/config.json"
-MATUGEN_DIR="$XDG_CONFIG_HOME/matugen"
-terminalscheme="$SCRIPT_DIR/terminal/scheme-base.json"
-
-handle_kde_material_you_colors() {
-    # Check if Qt app theming is enabled in config
-    if [ -f "$SHELL_CONFIG_FILE" ]; then
-        enable_qt_apps=$(/usr/bin/jq -r '.appearance.wallpaperTheming.enableQtApps' "$SHELL_CONFIG_FILE")
-        if [ "$enable_qt_apps" == "false" ]; then
-            return
-        fi
-    fi
-
-    # Map $type_flag to allowed scheme variants for kde-material-you-colors-wrapper.sh
-    local kde_scheme_variant=""
-    case "$type_flag" in
-        scheme-content|scheme-expressive|scheme-fidelity|scheme-fruit-salad|scheme-monochrome|scheme-neutral|scheme-rainbow|scheme-tonal-spot)
-            kde_scheme_variant="$type_flag"
-            ;;
-        *)
-            kde_scheme_variant="scheme-tonal-spot" # default
-            ;;
-    esac
-    /usr/share/illogical-impulse/matugen/kde-material-you-colors-wrapper.sh --scheme-variant "$kde_scheme_variant"
-}
-
-pre_process() {
-    local mode_flag="$1"
-    # Set GNOME color-scheme if mode_flag is dark or light
-    if [[ "$mode_flag" == "dark" ]]; then
-        /usr/bin/gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-        /usr/bin/gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'
-    elif [[ "$mode_flag" == "light" ]]; then
-        /usr/bin/gsettings set org.gnome.desktop.interface color-scheme 'prefer-light'
-        /usr/bin/gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3'
-    fi
-
-    if [ ! -d "$CACHE_DIR"/user/generated ]; then
-        /usr/bin/mkdir -p "$CACHE_DIR"/user/generated
-    fi
-}
-
-post_process() {
-    local screen_width="$1"
-    local screen_height="$2"
-    local wallpaper_path="$3"
-
-    handle_kde_material_you_colors &
-    "$SCRIPT_DIR/code/material-code-set-color.sh" &
-}
-
-check_and_prompt_upscale() {
-    local img="$1"
-    min_width_desired="$(/usr/bin/hyprctl monitors -j | /usr/bin/jq '([.[].width] | max)' | /usr/bin/xargs)" # max monitor width
-    min_height_desired="$(/usr/bin/hyprctl monitors -j | /usr/bin/jq '([.[].height] | max)' | /usr/bin/xargs)" # max monitor height
-
-    if [ -f "$img" ]; then
-        local img_width img_height
-        if is_video "$img"; then # Not check resolution for videos, just let em pass
-            img_width=$min_width_desired
-            img_height=$min_height_desired
-        else
-            img_width=$(/usr/bin/identify -format "%w" "$img" 2>/dev/null)
-            img_height=$(/usr/bin/identify -format "%h" "$img" 2>/dev/null)
-        fi
-        if [[ "$img_width" -lt "$min_width_desired" || "$img_height" -lt "$min_height_desired" ]]; then
-            /usr/bin/notify-send "Low resolution wallpaper" \
-                "Image resolution (${img_width}x${img_height}) is lower than screen resolution (${min_width_desired}x${min_height_desired})" \
-                -a "Wallpaper switcher"
-        fi
-    fi
-}
-
+TERMINAL_SCHEME="$SCRIPT_DIR/terminal/scheme-base.json"
 # The video wallpaper is kept as data (its path in this file), not as a generated script.
 # restore_video_wallpaper.sh reads it at login and whenever a video wallpaper is set.
 VIDEO_WALLPAPER_FILE="$STATE_DIR/user/video_wallpaper"
 RESTORE_SCRIPT="$SCRIPT_DIR/restore_video_wallpaper.sh"
 THUMBNAIL_DIR="$STATE_DIR/user/mpvpaper_thumbnails"
+ALLOWED_TYPES=(scheme-content scheme-expressive scheme-fidelity scheme-fruit-salad scheme-monochrome scheme-neutral scheme-rainbow scheme-tonal-spot)
+
+# Tell the shell to save a config value
+set_config() {
+    printf '@set\t%s\t%s\n' "$1" "$2"
+}
+
+# Read every config value this script uses with a single jq call
+read_config() {
+    local values
+    mapfile -t values < <(/usr/bin/jq -r '
+        .background.wallpaperPath,
+        .appearance.palette.type,
+        .appearance.palette.accentColor,
+        .appearance.wallpaperTheming.enableAppsAndShell,
+        .appearance.wallpaperTheming.enableQtApps,
+        .appearance.wallpaperTheming.terminalGenerationProps.forceDarkMode,
+        .appearance.wallpaperTheming.terminalGenerationProps.harmony,
+        .appearance.wallpaperTheming.terminalGenerationProps.harmonizeThreshold,
+        .appearance.wallpaperTheming.terminalGenerationProps.termFgBoost
+        | if . == null then "" else tostring end' "$SHELL_CONFIG_FILE")
+    cfg_wallpaper_path="${values[0]}"
+    cfg_palette_type="${values[1]}"
+    cfg_accent_color="${values[2]}"
+    cfg_enable_apps_shell="${values[3]}"
+    cfg_enable_qt_apps="${values[4]}"
+    cfg_force_dark_terminal="${values[5]}"
+    cfg_harmony="${values[6]}"
+    cfg_harmonize_threshold="${values[7]}"
+    cfg_term_fg_boost="${values[8]}"
+}
 
 is_video() {
-    local extension="${1##*.}"
-    [[ "$extension" == "mp4" || "$extension" == "webm" || "$extension" == "mkv" || "$extension" == "avi" || "$extension" == "mov" ]] && return 0 || return 1
+    case "${1##*.}" in
+        mp4|webm|mkv|avi|mov) return 0 ;;
+        *) return 1 ;;
+    esac
 }
 
-kill_existing_mpvpaper() {
-    /usr/bin/pkill -x mpvpaper || true
+is_allowed_type() {
+    local t
+    for t in "${ALLOWED_TYPES[@]}"; do
+        [[ "$1" == "$t" ]] && return 0
+    done
+    return 1
 }
 
-set_video_wallpaper() {
-    /usr/bin/mkdir -p "$(/usr/bin/dirname "$VIDEO_WALLPAPER_FILE")"
-    printf '%s\n' "$1" > "$VIDEO_WALLPAPER_FILE.tmp"
-    /usr/bin/mv "$VIDEO_WALLPAPER_FILE.tmp" "$VIDEO_WALLPAPER_FILE"
-}
-
-remove_restore() {
-    /usr/bin/rm -f "$VIDEO_WALLPAPER_FILE"
-}
-
-set_wallpaper_path() {
-    local path="$1"
-    if [ -f "$SHELL_CONFIG_FILE" ]; then
-        /usr/bin/jq --arg path "$path" '.background.wallpaperPath = $path' "$SHELL_CONFIG_FILE" > "$SHELL_CONFIG_FILE.tmp" && /usr/bin/mv "$SHELL_CONFIG_FILE.tmp" "$SHELL_CONFIG_FILE"
+warn_if_low_resolution() {
+    local img="$1" max_width max_height img_width img_height
+    is_video "$img" && return
+    read -r max_width max_height < <(/usr/bin/hyprctl monitors -j | /usr/bin/jq -r '[([.[].width] | max), ([.[].height] | max)] | @tsv')
+    read -r img_width img_height < <(/usr/bin/magick identify -format '%w %h' "$img[0]" 2>/dev/null)
+    if [[ "$img_width" -lt "$max_width" || "$img_height" -lt "$max_height" ]]; then
+        /usr/bin/notify-send "Low resolution wallpaper" \
+            "Image resolution (${img_width}x${img_height}) is lower than screen resolution (${max_width}x${max_height})" \
+            -a "Wallpaper switcher"
     fi
 }
 
-set_thumbnail_path() {
-    local path="$1"
-    if [ -f "$SHELL_CONFIG_FILE" ]; then
-        /usr/bin/jq --arg path "$path" '.background.thumbnailPath = $path' "$SHELL_CONFIG_FILE" > "$SHELL_CONFIG_FILE.tmp" && /usr/bin/mv "$SHELL_CONFIG_FILE.tmp" "$SHELL_CONFIG_FILE"
-    fi
-}
-
-switch() {
-    imgpath="$1"
-    mode_flag="$2"
-    type_flag="$3"
-    color_flag="$4"
-    color="$5"
-
-    read scale screenx screeny screensizey < <(/usr/bin/hyprctl monitors -j | /usr/bin/jq '.[] | select(.focused) | .scale, .x, .y, .height' | /usr/bin/xargs)
-    cursorposx=$(/usr/bin/hyprctl cursorpos -j | /usr/bin/jq '.x' 2>/dev/null) || cursorposx=960
-    cursorposx=$(/usr/bin/bc <<< "scale=0; ($cursorposx - $screenx) * $scale / 1")
-    cursorposy=$(/usr/bin/hyprctl cursorpos -j | /usr/bin/jq '.y' 2>/dev/null) || cursorposy=540
-    cursorposy=$(/usr/bin/bc <<< "scale=0; ($cursorposy - $screeny) * $scale / 1")
-    cursorposy_inverted=$((screensizey - cursorposy))
-
-    matugen_args=(--source-color-index 0)
-
-    if [[ "$color_flag" == "1" ]]; then
-        matugen_args+=(color hex "$color")
-        generate_colors_material_args=(--color "$color")
+set_gtk_mode() {
+    if [[ "$1" == "dark" ]]; then
+        /usr/bin/gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+        /usr/bin/gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'
     else
-        if [[ -z "$imgpath" ]]; then
-            echo 'Aborted'
-            exit 0
+        /usr/bin/gsettings set org.gnome.desktop.interface color-scheme 'prefer-light'
+        /usr/bin/gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3'
+    fi
+}
+
+apply_qt_colors() {
+    [[ "$cfg_enable_qt_apps" == "false" ]] && return
+    # kde-material-you-colors has no "auto"; the type is always resolved by now
+    /usr/share/illogical-impulse/matugen/kde-material-you-colors-wrapper.sh --scheme-variant "$type_flag"
+}
+
+# Sets the wallpaper (image or video) and fills matugen_args/colorgen_args with its source
+use_wallpaper() {
+    local imgpath="$1"
+    warn_if_low_resolution "$imgpath" &
+    /usr/bin/pkill -x mpvpaper
+    set_config background.wallpaperPath "$imgpath"
+
+    if is_video "$imgpath"; then
+        /usr/bin/mkdir -p "$THUMBNAIL_DIR" "$(/usr/bin/dirname "$VIDEO_WALLPAPER_FILE")"
+        printf '%s\n' "$imgpath" > "$VIDEO_WALLPAPER_FILE.tmp"
+        /usr/bin/mv "$VIDEO_WALLPAPER_FILE.tmp" "$VIDEO_WALLPAPER_FILE"
+        "$RESTORE_SCRIPT"
+
+        # Colors come from the first frame
+        local thumbnail="$THUMBNAIL_DIR/$(/usr/bin/basename "$imgpath").jpg"
+        /usr/bin/ffmpeg -y -i "$imgpath" -vframes 1 "$thumbnail" 2>/dev/null
+        if [[ ! -f "$thumbnail" ]]; then
+            echo "Cannot create image to colorgen"
+            /usr/bin/rm -f "$VIDEO_WALLPAPER_FILE"
+            exit 1
         fi
+        set_config background.thumbnailPath "$thumbnail"
+        matugen_args+=(image "$thumbnail")
+        colorgen_args=(--path "$thumbnail")
+    else
+        /usr/bin/rm -f "$VIDEO_WALLPAPER_FILE"
+        matugen_args+=(image "$imgpath")
+        colorgen_args=(--path "$imgpath")
+    fi
+}
 
-        check_and_prompt_upscale "$imgpath" &
-        kill_existing_mpvpaper
+# Prefer "<name>-dark.<ext>" or "<name>-light.<ext>" next to the image when it exists
+mode_variant_of() {
+    local imgpath="$1" mode="$2"
+    local imgdir imgbase imgname imgext stripped
+    imgdir="$(/usr/bin/dirname "$imgpath")"
+    imgbase="$(/usr/bin/basename "$imgpath")"
+    imgname="${imgbase%.*}"
+    imgext="${imgbase##*.}"
+    stripped="${imgname%-dark}"
+    stripped="${stripped%-light}"
+    if [[ -f "$imgdir/$stripped-$mode.$imgext" ]]; then
+        echo "$imgdir/$stripped-$mode.$imgext"
+    elif [[ -f "$imgdir/$stripped.$imgext" ]]; then
+        echo "$imgdir/$stripped.$imgext"
+    else
+        echo "$imgpath"
+    fi
+}
 
-        if is_video "$imgpath"; then
-            /usr/bin/mkdir -p "$THUMBNAIL_DIR"
+main() {
+    local imgpath="" mode_flag="" type_flag="" noswitch=false
+    local accent_set=false accent_value=""
 
-            # Set wallpaper path
-            set_wallpaper_path "$imgpath"
+    read_config
 
-            # Set video wallpaper
-            set_video_wallpaper "$imgpath"
-            "$RESTORE_SCRIPT"
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --mode) mode_flag="$2"; shift 2 ;;
+            --type) type_flag="$2"; shift 2 ;;
+            --color)
+                accent_set=true
+                if [[ "$2" =~ ^#?[A-Fa-f0-9]{6}$ ]]; then
+                    accent_value="$2"; shift 2
+                elif [[ "$2" == "clear" ]]; then
+                    accent_value=""; shift 2
+                else
+                    accent_value="$(/usr/bin/hyprpicker --no-fancy)"; shift
+                fi
+                ;;
+            --image) imgpath="$2"; shift 2 ;;
+            --noswitch) noswitch=true; shift ;;
+            *) [[ -z "$imgpath" ]] && imgpath="$1"; shift ;;
+        esac
+    done
 
-            # Extract first frame for color generation
-            thumbnail="$THUMBNAIL_DIR/$(/usr/bin/basename "$imgpath").jpg"
-            /usr/bin/ffmpeg -y -i "$imgpath" -vframes 1 "$thumbnail" 2>/dev/null
+    if $noswitch; then
+        imgpath="$cfg_wallpaper_path"
+    fi
 
-            # Set thumbnail path
-            set_thumbnail_path "$thumbnail"
+    local accent_color="$cfg_accent_color"
+    if $accent_set; then
+        accent_color="$accent_value"
+        set_config appearance.palette.accentColor "$accent_color"
+    fi
 
-            if [ -f "$thumbnail" ]; then
-                matugen_args+=(image "$thumbnail")
-                generate_colors_material_args=(--path "$thumbnail")
-            else
-                echo "Cannot create image to colorgen"
-                remove_restore
-                exit 1
-            fi
+    # With no wallpaper, accent color or --noswitch, ask for a wallpaper
+    if [[ -z "$imgpath" ]] && ! $noswitch && ! [[ "$accent_color" =~ ^#?[A-Fa-f0-9]{6}$ ]]; then
+        local pictures
+        pictures="$(/usr/bin/xdg-user-dir PICTURES)"
+        cd "$pictures/Wallpapers/showcase" 2>/dev/null || cd "$pictures/Wallpapers" 2>/dev/null || cd "$pictures" || exit 1
+        imgpath="$(/usr/bin/kdialog --getopenfilename . --title 'Choose wallpaper')"
+    fi
+
+    # A new wallpaper replaces any accent color
+    if [[ -n "$imgpath" ]] && ! $noswitch; then
+        accent_color=""
+        set_config appearance.palette.accentColor ""
+    fi
+
+    [[ -z "$type_flag" ]] && type_flag="$cfg_palette_type"
+    if [[ "$type_flag" != "auto" ]] && ! is_allowed_type "$type_flag"; then
+        echo "[switchwall.sh] Warning: Invalid type '$type_flag', defaulting to 'auto'" >&2
+        type_flag="auto"
+    fi
+    if [[ "$type_flag" == "auto" ]]; then
+        local detected=""
+        if [[ -f "$imgpath" ]]; then
+            detected="$(/usr/bin/python3 "$SCRIPT_DIR/scheme_for_image.py" "$imgpath" 2>/dev/null | /usr/bin/tr -d '\n')"
+        fi
+        if is_allowed_type "$detected"; then
+            type_flag="$detected"
         else
-            matugen_args+=(image "$imgpath")
-            generate_colors_material_args=(--path "$imgpath")
-            # Update wallpaper path in config
-            set_wallpaper_path "$imgpath"
-            remove_restore
+            echo "[switchwall.sh] Warning: Could not auto-detect a scheme, defaulting to 'scheme-tonal-spot'" >&2
+            type_flag="scheme-tonal-spot"
         fi
     fi
 
-    # Determine mode if not set
+    if [[ "$mode_flag" == "dark" || "$mode_flag" == "light" ]] && [[ -n "$imgpath" ]]; then
+        imgpath="$(mode_variant_of "$imgpath" "$mode_flag")"
+    fi
     if [[ -z "$mode_flag" ]]; then
-        current_mode=$(/usr/bin/gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | /usr/bin/tr -d "'")
-        if [[ "$current_mode" == "prefer-dark" ]]; then
+        if [[ "$(/usr/bin/gsettings get org.gnome.desktop.interface color-scheme)" == "'prefer-dark'" ]]; then
             mode_flag="dark"
         else
             mode_flag="light"
         fi
     fi
 
-    # enforce dark mode for terminal
-    if [[ -n "$mode_flag" ]]; then
-        matugen_args+=(--mode "$mode_flag")
-        if [[ $(/usr/bin/jq -r '.appearance.wallpaperTheming.terminalGenerationProps.forceDarkMode' "$SHELL_CONFIG_FILE") == "true" ]]; then
-            generate_colors_material_args+=(--mode "dark")
-        else
-            generate_colors_material_args+=(--mode "$mode_flag")
+    matugen_args=(--source-color-index 0)
+    colorgen_args=()
+    if [[ "$accent_color" =~ ^#?[A-Fa-f0-9]{6}$ ]]; then
+        matugen_args+=(color hex "$accent_color")
+        colorgen_args=(--color "$accent_color")
+    else
+        if [[ -z "$imgpath" ]]; then
+            echo 'Aborted'
+            exit 0
         fi
-    fi
-    [[ -n "$type_flag" ]] && matugen_args+=(--type "$type_flag") && generate_colors_material_args+=(--scheme "$type_flag")
-    generate_colors_material_args+=(--termscheme "$terminalscheme" --blend_bg_fg)
-    generate_colors_material_args+=(--cache "$STATE_DIR/user/generated/color.txt")
-
-    pre_process "$mode_flag"
-
-    # Check if app and shell theming is enabled in config
-    if [ -f "$SHELL_CONFIG_FILE" ]; then
-        enable_apps_shell=$(/usr/bin/jq -r '.appearance.wallpaperTheming.enableAppsAndShell' "$SHELL_CONFIG_FILE")
-        if [ "$enable_apps_shell" == "false" ]; then
-            echo "App and shell theming disabled, skipping matugen and color generation"
-            return
-        fi
+        use_wallpaper "$imgpath"
     fi
 
-    # Set harmony and related properties
-    if [ -f "$SHELL_CONFIG_FILE" ]; then
-        harmony=$(/usr/bin/jq -r '.appearance.wallpaperTheming.terminalGenerationProps.harmony' "$SHELL_CONFIG_FILE")
-        harmonize_threshold=$(/usr/bin/jq -r '.appearance.wallpaperTheming.terminalGenerationProps.harmonizeThreshold' "$SHELL_CONFIG_FILE")
-        term_fg_boost=$(/usr/bin/jq -r '.appearance.wallpaperTheming.terminalGenerationProps.termFgBoost' "$SHELL_CONFIG_FILE")
-        [[ "$harmony" != "null" && -n "$harmony" ]] && generate_colors_material_args+=(--harmony "$harmony")
-        [[ "$harmonize_threshold" != "null" && -n "$harmonize_threshold" ]] && generate_colors_material_args+=(--harmonize_threshold "$harmonize_threshold")
-        [[ "$term_fg_boost" != "null" && -n "$term_fg_boost" ]] && generate_colors_material_args+=(--term_fg_boost "$term_fg_boost")
+    matugen_args+=(--mode "$mode_flag" --type "$type_flag")
+    if [[ "$cfg_force_dark_terminal" == "true" ]]; then
+        colorgen_args+=(--mode dark)
+    else
+        colorgen_args+=(--mode "$mode_flag")
+    fi
+    colorgen_args+=(--scheme "$type_flag" --termscheme "$TERMINAL_SCHEME" --blend_bg_fg)
+    colorgen_args+=(--cache "$STATE_DIR/user/generated/color.txt")
+    [[ -n "$cfg_harmony" ]] && colorgen_args+=(--harmony "$cfg_harmony")
+    [[ -n "$cfg_harmonize_threshold" ]] && colorgen_args+=(--harmonize_threshold "$cfg_harmonize_threshold")
+    [[ -n "$cfg_term_fg_boost" ]] && colorgen_args+=(--term_fg_boost "$cfg_term_fg_boost")
+
+    set_gtk_mode "$mode_flag"
+    /usr/bin/mkdir -p "$STATE_DIR/user/generated"
+
+    if [[ "$cfg_enable_apps_shell" == "false" ]]; then
+        echo "App and shell theming disabled, skipping matugen and color generation"
+        exit 0
     fi
 
     /usr/bin/matugen "${matugen_args[@]}"
-    /usr/bin/python3 "$SCRIPT_DIR/generate_colors_material.py" "${generate_colors_material_args[@]}" \
-        > "$STATE_DIR"/user/generated/material_colors.scss
-    "$SCRIPT_DIR"/applycolor.sh
+    /usr/bin/python3 "$SCRIPT_DIR/generate_colors_material.py" "${colorgen_args[@]}" \
+        > "$STATE_DIR/user/generated/material_colors.scss"
+    "$SCRIPT_DIR/applycolor.sh"
 
-    # Pass screen width, height, and wallpaper path to post_process
-    max_width_desired="$(/usr/bin/hyprctl monitors -j | /usr/bin/jq '([.[].width] | min)' | /usr/bin/xargs)"
-    max_height_desired="$(/usr/bin/hyprctl monitors -j | /usr/bin/jq '([.[].height] | min)' | /usr/bin/xargs)"
-    post_process "$max_width_desired" "$max_height_desired" "$imgpath"
-}
-
-main() {
-    imgpath=""
-    mode_flag=""
-    type_flag=""
-    color_flag=""
-    color=""
-    noswitch_flag=""
-
-    get_type_from_config() {
-        /usr/bin/jq -r '.appearance.palette.type' "$SHELL_CONFIG_FILE" 2>/dev/null || echo "auto"
-    }
-    get_accent_color_from_config() {
-        /usr/bin/jq -r '.appearance.palette.accentColor' "$SHELL_CONFIG_FILE" 2>/dev/null || echo ""
-    }
-    set_accent_color() {
-        local color="$1"
-        /usr/bin/jq --arg color "$color" '.appearance.palette.accentColor = $color' "$SHELL_CONFIG_FILE" > "$SHELL_CONFIG_FILE.tmp" && /usr/bin/mv "$SHELL_CONFIG_FILE.tmp" "$SHELL_CONFIG_FILE"
-    }
-
-    detect_scheme_type_from_image() {
-        local img="$1"
-        /usr/bin/python3 "$SCRIPT_DIR"/scheme_for_image.py "$img" 2>/dev/null | /usr/bin/tr -d '\n'
-    }
-
-    while [[ $# -gt 0 ]]; do
-        case "$1" in
-            --mode)
-                mode_flag="$2"
-                shift 2
-                ;;
-            --type)
-                type_flag="$2"
-                shift 2
-                ;;
-            --color)
-                if [[ "$2" =~ ^#?[A-Fa-f0-9]{6}$ ]]; then
-                    set_accent_color "$2"
-                    shift 2
-                elif [[ "$2" == "clear" ]]; then
-                    set_accent_color ""
-                    shift 2
-                else
-                    set_accent_color $(/usr/bin/hyprpicker --no-fancy)
-                    shift
-                fi
-                ;;
-            --image)
-                imgpath="$2"
-                shift 2
-                ;;
-            --noswitch)
-                noswitch_flag="1"
-                imgpath=$(/usr/bin/jq -r '.background.wallpaperPath' "$SHELL_CONFIG_FILE" 2>/dev/null || echo "")
-                shift
-                ;;
-            *)
-                if [[ -z "$imgpath" ]]; then
-                    imgpath="$1"
-                fi
-                shift
-                ;;
-        esac
-    done
-
-    # If accentColor is set in config, use it
-    config_color="$(get_accent_color_from_config)"
-    if [[ "$config_color" =~ ^#?[A-Fa-f0-9]{6}$ ]]; then
-        color_flag="1"
-        color="$config_color"
-    fi
-
-    # If type_flag is not set, get it from config
-    if [[ -z "$type_flag" ]]; then
-        type_flag="$(get_type_from_config)"
-    fi
-
-    # Validate type_flag (allow 'auto' as well)
-    allowed_types=(scheme-content scheme-expressive scheme-fidelity scheme-fruit-salad scheme-monochrome scheme-neutral scheme-rainbow scheme-tonal-spot auto)
-    valid_type=0
-    for t in "${allowed_types[@]}"; do
-        if [[ "$type_flag" == "$t" ]]; then
-            valid_type=1
-            break
-        fi
-    done
-    if [[ $valid_type -eq 0 ]]; then
-        echo "[switchwall.sh] Warning: Invalid type '$type_flag', defaulting to 'auto'" >&2
-        type_flag="auto"
-    fi
-
-    # Only prompt for wallpaper if not using --color and not using --noswitch and no imgpath set
-    if [[ -z "$imgpath" && -z "$color_flag" && -z "$noswitch_flag" ]]; then
-        cd "$(/usr/bin/xdg-user-dir PICTURES)/Wallpapers/showcase" 2>/dev/null || cd "$(/usr/bin/xdg-user-dir PICTURES)/Wallpapers" 2>/dev/null || cd "$(/usr/bin/xdg-user-dir PICTURES)" || return 1
-        imgpath="$(/usr/bin/kdialog --getopenfilename . --title 'Choose wallpaper')"
-    fi
-
-    if [[ -n "$imgpath" && -z "$noswitch_flag" ]]; then
-        set_accent_color ""
-        color_flag=""
-        color=""
-    fi
-
-    # If type_flag is 'auto', detect scheme type from image (after imgpath is set)
-    if [[ "$type_flag" == "auto" ]]; then
-        if [[ -n "$imgpath" && -f "$imgpath" ]]; then
-            detected_type="$(detect_scheme_type_from_image "$imgpath")"
-            # Only use detected_type if it's valid
-            valid_detected=0
-            for t in "${allowed_types[@]}"; do
-                if [[ "$detected_type" == "$t" && "$detected_type" != "auto" ]]; then
-                    valid_detected=1
-                    break
-                fi
-            done
-            if [[ $valid_detected -eq 1 ]]; then
-                type_flag="$detected_type"
-            else
-                echo "[switchwall] Warning: Could not auto-detect a valid scheme, defaulting to 'scheme-tonal-spot'" >&2
-                type_flag="scheme-tonal-spot"
-            fi
-        else
-            echo "[switchwall] Warning: No image to auto-detect scheme from, defaulting to 'scheme-tonal-spot'" >&2
-            type_flag="scheme-tonal-spot"
-        fi
-    fi
-
-    # If mode_flag is dark or light, try to find a variant with that mode suffix
-    if [[ "$mode_flag" == "dark" || "$mode_flag" == "light" ]]; then
-        # Get directory, filename without extension, and extension
-        local imgdir="$(/usr/bin/dirname "$imgpath")"
-        local imgbase="$(/usr/bin/basename "$imgpath")"
-        local imgname="${imgbase%.*}"
-        local imgext="${imgbase##*.}"
-
-        # Strip existing -dark or -light suffix
-        local stripped_name="${imgname%-dark}"
-        stripped_name="${stripped_name%-light}"
-
-        # Construct the new path with the requested mode suffix
-        local new_imgpath="${imgdir}/${stripped_name}-${mode_flag}.${imgext}"
-        local new_stripped_imgpath="${imgdir}/${stripped_name}.${imgext}"
-
-        # If the variant exists, use it
-        if [[ -f "$new_imgpath" ]]; then
-            imgpath="$new_imgpath"
-        elif [[ -f "$new_stripped_imgpath" ]]; then
-            imgpath="$new_stripped_imgpath"
-        fi
-    fi
-
-    switch "$imgpath" "$mode_flag" "$type_flag" "$color_flag" "$color"
+    apply_qt_colors &
+    "$SCRIPT_DIR/code/material-code-set-color.sh" &
 }
 
 main "$@"
