@@ -13,7 +13,7 @@ function load_i2c_dev_at_boot(){
   echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf >/dev/null
 }
 #####################################################################################
-# Python packages come from pacman (illogical-impulse-python); there is no venv anymore.
+# Python packages come from pacman (catalyst-python); there is no venv anymore.
 # Move aside the venv that older installs created, so nothing uses it by mistake.
 if [[ -d "$XDG_STATE_HOME/quickshell/.venv" ]]; then
   v mv "$XDG_STATE_HOME/quickshell/.venv" "$XDG_STATE_HOME/quickshell/.venv.old-$(date +%Y%m%d%H%M%S)"

@@ -1,0 +1,17 @@
+groups=(catalyst)
+pkgname=catalyst-widgets
+pkgver=1.0
+pkgrel=10
+pkgdesc='Catalyst Widget Dependencies'
+arch=(any)
+license=(None)
+depends=(
+  matugen
+  glib2
+  imagemagick
+  hypridle
+  hyprlock
+  hyprpicker
+  libqalculate
+  mpvpaper # video wallpapers (vendored)
+)

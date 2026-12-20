@@ -1,0 +1,15 @@
+groups=(catalyst)
+pkgname=catalyst-screencapture
+pkgver=1.0
+pkgrel=4
+pkgdesc='Catalyst Screenshot and Recording Dependencies'
+arch=(any)
+license=(None)
+depends=(
+  grim
+  slurp
+  swappy
+  tesseract
+  tesseract-data-eng
+  wf-recorder
+)

@@ -35,7 +35,7 @@ esac
 case "${SKIP_HYPRLAND}" in
   true) true;;
   *)
-    # The default Lua config is installed root-owned in /usr/share/illogical-impulse/hypr/hyprland
+    # The default Lua config is installed root-owned in /usr/share/catalyst/hypr/hyprland
     # by install_shell_package. Older installs copied it to ~/.config/hypr/hyprland: keep the
     # generated files from there, then move that folder aside.
     old_hypr_defaults="${XDG_CONFIG_HOME}/hypr/hyprland"

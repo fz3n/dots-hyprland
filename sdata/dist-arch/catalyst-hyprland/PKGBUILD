@@ -1,0 +1,12 @@
+groups=(catalyst)
+pkgname=catalyst-hyprland
+pkgver=1.0
+pkgrel=5
+pkgdesc='Catalyst Hyprland relatated packages'
+arch=(any)
+license=(None)
+depends=(
+  hyprland
+  hyprsunset
+  wl-clipboard
+)

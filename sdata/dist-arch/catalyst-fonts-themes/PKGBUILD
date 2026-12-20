@@ -1,0 +1,20 @@
+groups=(catalyst)
+pkgname=catalyst-fonts-themes
+pkgver=1.0
+pkgrel=12
+pkgdesc='Catalyst Fonts and Theming Dependencies'
+arch=(any)
+license=(None)
+depends=(
+  adw-gtk-theme
+  breeze
+  breeze-plus
+  darkly-bin
+  fontconfig
+  otf-space-grotesk
+  ttf-google-sans-flex
+  ttf-jetbrains-mono-nerd
+  ttf-material-symbols-variable
+  ttf-readex-pro
+  ttf-twemoji
+)

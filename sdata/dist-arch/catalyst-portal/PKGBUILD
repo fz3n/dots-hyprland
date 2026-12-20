@@ -1,0 +1,13 @@
+groups=(catalyst)
+pkgname=catalyst-portal
+pkgver=1.0
+pkgrel=3
+pkgdesc='Catalyst XDG Desktop Portals'
+arch=(any)
+license=(None)
+depends=(
+  xdg-desktop-portal
+  xdg-desktop-portal-kde
+  xdg-desktop-portal-gtk
+  xdg-desktop-portal-hyprland
+)
