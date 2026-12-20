@@ -24,7 +24,9 @@ Singleton {
     readonly property list<string> extensions: [ // TODO: add videos
         "jpg", "jpeg", "png", "webp", "avif", "bmp", "svg"
     ]
-    property list<string> wallpapers: [] // List of absolute file paths (without file://)
+    // The current wallpaper as an image: video wallpapers use their thumbnail
+    readonly property bool currentIsVideo: /\.(mp4|webm|mkv|avi|mov)$/i.test(Config.options.background.wallpaperPath)
+    readonly property string currentImagePath: currentIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath
     readonly property bool thumbnailGenerationRunning: thumbgenProc.running
     property real thumbnailGenerationProgress: 0
 
@@ -165,13 +167,6 @@ Singleton {
         showOnlyReadable: true
         sortField: FolderListModel.Time
         sortReversed: false
-        onCountChanged: {
-            root.wallpapers = []
-            for (let i = 0; i < folderModel.count; i++) {
-                const path = folderModel.get(i, "filePath") || FileUtils.trimFileProtocol(folderModel.get(i, "fileURL"))
-                if (path && path.length) root.wallpapers.push(path)
-            }
-        }
     }
 
     // Thumbnail generation

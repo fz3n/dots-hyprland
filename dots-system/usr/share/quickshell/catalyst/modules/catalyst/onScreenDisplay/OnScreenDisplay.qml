@@ -13,7 +13,7 @@ import Quickshell.Hyprland
 Scope {
     id: root
     property string protectionMessage: ""
-    property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
+    readonly property var focusedScreen: GlobalStates.focusedScreen
 
     property string currentIndicator: "volume"
     property var indicators: [

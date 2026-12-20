@@ -12,9 +12,19 @@ Item {
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(root.QsWindow.window?.screen)
     readonly property Toplevel activeWindow: ToplevelManager.activeToplevel
 
-    property string activeWindowAddress: `0x${activeWindow?.HyprlandToplevel?.address}`
-    property bool focusingThisMonitor: HyprlandData.activeWorkspace?.monitor == monitor?.name
-    property var biggestWindow: HyprlandData.biggestWindowForWorkspace(HyprlandData.monitors[root.monitor?.id]?.activeWorkspace.id)
+    property bool focusingThisMonitor: Hyprland.focusedMonitor === root.monitor
+    // The largest window on this monitor's workspace, shown when focus is elsewhere.
+    // Its title and class come from the live toplevel, not the last IPC snapshot.
+    readonly property var biggestWindowData: HyprlandData.biggestWindowForWorkspace(root.monitor?.activeWorkspace?.id)
+    readonly property var biggestWindow: {
+        const address = root.biggestWindowData?.address;
+        if (!address) return null;
+        const toplevel = root.monitor?.activeWorkspace?.toplevels.values.find(t => `0x${t.address}` === address);
+        return toplevel ? {
+            "class": toplevel.wayland?.appId ?? root.biggestWindowData.class,
+            "title": toplevel.title
+        } : root.biggestWindowData;
+    }
 
     implicitWidth: colLayout.implicitWidth
 

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.modules.common.functions
+import qs.services
 pragma Singleton
 pragma ComponentBehavior: Bound
 
@@ -16,11 +17,11 @@ Singleton {
     property string syntaxHighlightingTheme
 
     // Transparency. The quadratic functions were derived from analysis of hand-picked transparency values.
+    // Only decodes the wallpaper when automatic transparency needs it
     ColorQuantizer {
         id: wallColorQuant
-        property string wallpaperPath: Config.options.background.wallpaperPath
-        property bool wallpaperIsVideo: wallpaperPath.endsWith(".mp4") || wallpaperPath.endsWith(".webm") || wallpaperPath.endsWith(".mkv") || wallpaperPath.endsWith(".avi") || wallpaperPath.endsWith(".mov")
-        source: Qt.resolvedUrl(wallpaperIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath)
+        readonly property bool needed: Config.options.appearance.transparency.enable && Config.options.appearance.transparency.automatic
+        source: needed ? Qt.resolvedUrl(Wallpapers.currentImagePath) : ""
         depth: 0 // 2^0 = 1 color
         rescaleSize: 10
     }
