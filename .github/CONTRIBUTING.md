@@ -45,7 +45,7 @@ _Might not be necessary depending on what you change, but this is recommended._
 
 _Most stuff in the shell will work but not everything._
 
-- Install Hyprland (`sudo pacman -S hyprland`) and the pinned development version of Quickshell (`cd sdata/dist-arch/illogical-impulse-quickshell-git && makepkg -si`).
+- Install Hyprland (`sudo pacman -S hyprland`) Quickshell and the Qt modules the config uses (`cd sdata/dist-arch/illogical-impulse-quickshell && makepkg -si`).
 - Run the shell straight from this repository (see Running below). The installer puts it root-owned under `/usr/share/quickshell/ii` with the `illogical-impulse-shell` package.
 
 ## Extra setup for Quickshell
