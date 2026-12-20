@@ -15,17 +15,24 @@ v install-python-packages
 showfun setup_user_group
 v setup_user_group
 
-if systemctl --version >/dev/null 2>&1; then
-  v bash -c "echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf"
-  # When $DBUS_SESSION_BUS_ADDRESS and $XDG_RUNTIME_DIR are empty, it commonly means that the current user has been logged in with `su - user` or `ssh user@hostname`. In such case `systemctl --user enable <service>` is not usable. It should be `sudo systemctl --machine=$(whoami)@.host --user enable <service>` instead.
-  if [[ ! -z "${DBUS_SESSION_BUS_ADDRESS}" ]]; then
-    v systemctl --user enable ydotool --now
+if [[ -d /run/systemd/system ]]; then
+  if systemctl --version >/dev/null 2>&1; then
+    v bash -c "echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf"
+    # When $DBUS_SESSION_BUS_ADDRESS and $XDG_RUNTIME_DIR are empty, it commonly means that the current user has been logged in with `su - user` or `ssh user@hostname`. In such case `systemctl --user enable <service>` is not usable. It should be `sudo systemctl --machine=$(whoami)@.host --user enable <service>` instead.
+    if [[ ! -z "${DBUS_SESSION_BUS_ADDRESS}" ]]; then
+      v systemctl --user enable ydotool --now
+    else
+      v sudo systemctl --machine=$(whoami)@.host --user enable ydotool --now
+    fi
+    v sudo systemctl enable bluetooth --now
   else
-    v sudo systemctl --machine=$(whoami)@.host --user enable ydotool --now
+    echo -e "${STY_RED}Systemd detected, but the systemctl command is unavailable.${STY_RST}"
+    pause
   fi
-  v sudo systemctl enable bluetooth --now
 else
-  echo -e "${STY_RED}The systemctl command is unavailable.${STY_RST}"
+  printf "${STY_RED}"
+  printf "====================INIT SYSTEM NOT FOUND====================\n"
+  printf "${STY_RST}"
   pause
 fi
 
