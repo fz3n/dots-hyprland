@@ -19,15 +19,15 @@ Singleton {
     }
 
     function enableNextTime() {
-        Quickshell.execDetached(["rm", "-f", root.firstRunFilePath])
+        Quickshell.execDetached(["/usr/bin/rm", "-f", root.firstRunFilePath])
     }
     function disableNextTime() {
-        Quickshell.execDetached(["bash", "-c", `echo '${root.firstRunFileContent}' > '${root.firstRunFilePath}'`])
+        Quickshell.execDetached(["/usr/bin/bash", "-c", `echo '${root.firstRunFileContent}' > '${root.firstRunFilePath}'`])
     }
 
     function handleFirstRun() {
         Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, root.defaultWallpaperPath])
-        Quickshell.execDetached(["bash", "-c", `qs -p '${root.welcomeQmlPath}'`])
+        Quickshell.execDetached(["/usr/bin/bash", "-c", `/usr/bin/qs -p '${root.welcomeQmlPath}'`])
     }
 
     FileView {

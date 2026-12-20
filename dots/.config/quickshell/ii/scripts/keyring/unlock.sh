@@ -1,7 +1,7 @@
-#!/usr/bin/env bash
+#!/usr/bin/bash
 # Based on https://unix.stackexchange.com/a/602935
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(/usr/bin/dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Skip if already unlocked
 if "${SCRIPT_DIR}/is_unlocked.sh"; then
@@ -15,9 +15,9 @@ if [[ -z "${UNLOCK_PASSWORD}" ]]; then
 fi
 
 # Unlock
-killall -q -u "$(whoami)" gnome-keyring-daemon
+/usr/bin/killall -q -u "$(/usr/bin/whoami)" gnome-keyring-daemon
 eval $(echo -n "${UNLOCK_PASSWORD}" \
-           | gnome-keyring-daemon --daemonize --login \
-           | sed -e 's/^/export /')
+           | /usr/bin/gnome-keyring-daemon --daemonize --login \
+           | /usr/bin/sed -e 's/^/export /')
 unset UNLOCK_PASSWORD
 echo '' >&2

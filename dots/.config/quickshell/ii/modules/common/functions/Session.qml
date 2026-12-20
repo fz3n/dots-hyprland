@@ -8,16 +8,16 @@ Singleton {
 
     function closeAllWindows() {
         HyprlandData.windowList.map(w => w.pid).forEach(pid => {
-            Quickshell.execDetached(["kill", pid]);
+            Quickshell.execDetached(["/usr/bin/kill", pid]);
         });
     }
 
     function changePassword() {
-        Quickshell.execDetached(["bash", "-c", `${Config.options.apps.changePassword}`]);
+        Quickshell.execDetached(["/usr/bin/bash", "-c", `${Config.options.apps.changePassword}`]);
     }
 
     function lock() {
-        Quickshell.execDetached(["loginctl", "lock-session"]);
+        Quickshell.execDetached(["/usr/bin/loginctl", "lock-session"]);
     }
 
     function suspend() {
@@ -26,11 +26,11 @@ Singleton {
 
     function logout() {
         closeAllWindows();
-        Quickshell.execDetached(["pkill", "-i", "Hyprland"]);
+        Quickshell.execDetached(["/usr/bin/pkill", "-i", "Hyprland"]);
     }
 
     function launchTaskManager() {
-        Quickshell.execDetached(["bash", "-c", `${Config.options.apps.taskManager}`]);
+        Quickshell.execDetached(["/usr/bin/bash", "-c", `${Config.options.apps.taskManager}`]);
     }
 
     function hibernate() {

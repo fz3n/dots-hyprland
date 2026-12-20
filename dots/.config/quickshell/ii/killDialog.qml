@@ -61,7 +61,7 @@ ApplicationWindow {
 
         Process {
             running: true
-            command: ["pidof", ...conflictGroup.programs]
+            command: ["/usr/bin/pidof", ...conflictGroup.programs]
             onExited: (exitCode, exitStatus) => {
                 if (exitCode === 0) {
                     conflictGroup.visible = true
@@ -90,7 +90,7 @@ ApplicationWindow {
                     text: Translation.tr("Always")
                 }
                 onClicked: {
-                    Quickshell.execDetached(["killall", ...conflictGroup.programs])
+                    Quickshell.execDetached(["/usr/bin/killall", ...conflictGroup.programs])
                     conflictGroup.alwaysSelected()
                     conflictGroup.visible = false
                 }
@@ -101,7 +101,7 @@ ApplicationWindow {
                     text: Translation.tr("Yes")
                 }
                 onClicked: {
-                    Quickshell.execDetached(["killall", ...conflictGroup.programs])
+                    Quickshell.execDetached(["/usr/bin/killall", ...conflictGroup.programs])
                     conflictGroup.visible = false
                 }
             }

@@ -1,20 +1,20 @@
-#!/bin/bash
+#!/usr/bin/bash
 set -euo pipefail
 
 MODE="${1:-type}"
 
-emoji="$(sed '1,/^### DATA ###$/d' "$0" | fuzzel --match-mode fzf --dmenu | cut -d ' ' -f 1 | tr -d '\n')"
+emoji="$(/usr/bin/sed '1,/^### DATA ###$/d' "$0" | /usr/bin/fuzzel --match-mode fzf --dmenu | /usr/bin/cut -d ' ' -f 1 | /usr/bin/tr -d '\n')"
 
 case "$MODE" in
     type)
-        wtype "${emoji}" || wl-copy "${emoji}"
+        /usr/bin/wtype "${emoji}" || /usr/bin/wl-copy "${emoji}"
         ;;
     copy)
-        wl-copy "${emoji}"
+        /usr/bin/wl-copy "${emoji}"
         ;;
     both)
-        wtype "${emoji}" || true
-        wl-copy "${emoji}"
+        /usr/bin/wtype "${emoji}" || true
+        /usr/bin/wl-copy "${emoji}"
         ;;
     *)
         echo "Usage: $0 [type|copy|both]"

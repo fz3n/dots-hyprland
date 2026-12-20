@@ -130,14 +130,14 @@ Singleton {
             }
 
             property JsonObject apps: JsonObject {
-                property string bluetooth: "kcmshell6 kcm_bluetooth"
-                property string changePassword: "kitty -1 --hold=yes fish -i -c 'passwd'"
-                property string network: "kcmshell6 kcm_networkmanagement"
-                property string manageUser: "kcmshell6 kcm_users"
-                property string networkEthernet: "kcmshell6 kcm_networkmanagement"
+                property string bluetooth: "/usr/bin/kcmshell6 kcm_bluetooth"
+                property string changePassword: "/usr/bin/kitty -1 --hold=yes /usr/bin/fish -i -c '/usr/bin/passwd'"
+                property string network: "/usr/bin/kcmshell6 kcm_networkmanagement"
+                property string manageUser: "/usr/bin/kcmshell6 kcm_users"
+                property string networkEthernet: "/usr/bin/kcmshell6 kcm_networkmanagement"
                 property string taskManager: "/usr/bin/kitty -1 /usr/bin/btop"
-                property string terminal: "kitty -1" // This is only for shell actions
-                property string update: "kitty -1 --hold=yes fish -i -c 'pkexec pacman -Syu'"
+                property string terminal: "/usr/bin/kitty -1" // This is only for shell actions
+                property string update: "/usr/bin/kitty -1 --hold=yes /usr/bin/fish -i -c '/usr/bin/pkexec /usr/bin/pacman -Syu'"
                 property string volumeMixer: "/usr/bin/pavucontrol-qt"
             }
 

@@ -86,7 +86,7 @@ Tips:
   - Used in foot, kdeglobals, kitty, qt5ct, qt6ct and Quickshell config.
 - `ttf-material-symbols-variable-git`
   - Font name: `Material Symbols Rounded`, `Material Symbols Outlined`
-  - Used in Hyprland, matugen, Quickshell and wlogout config.
+  - Used in Hyprland, matugen and Quickshell config.
 - `ttf-readex-pro`
   - Font name: `Readex Pro`
   - Used in Quickshell config.
@@ -148,8 +148,6 @@ Tips:
   - Not explicitly used.
 
 ## illogical-impulse-screencapture
-- `hyprshot`
-  - Used in Hyprland `keybinds.conf` as fallback.
 - `slurp`
   - Used in Hyprland and Quickshell config.
 - `swappy`
@@ -185,8 +183,6 @@ Tips:
   - Installed as fallback; its config is also included.
 - `hyprpicker`
   - Used in Hyprland and Quickshell config.
-- `wlogout`
-  - Used in Hyprland config.
 - `libqalculate`
   - Used in Quickshell config, providing math ability in searchbar.
   - Note that `qalc` is the needed executable, provided by [libqalculate](https://archlinux.org/packages/extra/x86_64/libqalculate).

@@ -95,7 +95,7 @@ Singleton {
 
     Process {
         id: getClients
-        command: ["hyprctl", "clients", "-j"]
+        command: ["/usr/bin/hyprctl", "clients", "-j"]
         stdout: StdioCollector {
             id: clientsCollector
             onStreamFinished: {
@@ -113,7 +113,7 @@ Singleton {
 
     Process {
         id: getMonitors
-        command: ["hyprctl", "monitors", "-j"]
+        command: ["/usr/bin/hyprctl", "monitors", "-j"]
         stdout: StdioCollector {
             id: monitorsCollector
             onStreamFinished: {
@@ -124,7 +124,7 @@ Singleton {
 
     Process {
         id: getLayers
-        command: ["hyprctl", "layers", "-j"]
+        command: ["/usr/bin/hyprctl", "layers", "-j"]
         stdout: StdioCollector {
             id: layersCollector
             onStreamFinished: {
@@ -135,7 +135,7 @@ Singleton {
 
     Process {
         id: getWorkspaces
-        command: ["hyprctl", "workspaces", "-j"]
+        command: ["/usr/bin/hyprctl", "workspaces", "-j"]
         stdout: StdioCollector {
             id: workspacesCollector
             onStreamFinished: {
@@ -155,7 +155,7 @@ Singleton {
 
     Process {
         id: getActiveWorkspace
-        command: ["hyprctl", "activeworkspace", "-j"]
+        command: ["/usr/bin/hyprctl", "activeworkspace", "-j"]
         stdout: StdioCollector {
             id: activeWorkspaceCollector
             onStreamFinished: {

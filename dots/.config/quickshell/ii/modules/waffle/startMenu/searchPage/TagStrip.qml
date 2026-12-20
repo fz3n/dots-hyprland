@@ -73,7 +73,7 @@ RowLayout {
                 icon.name: "people-settings"
                 text: Translation.tr("Manage accounts")
                 onTriggered: {
-                    Quickshell.execDetached(["bash", "-c", Config.options.apps.manageUser])
+                    Quickshell.execDetached(["/usr/bin/bash", "-c", Config.options.apps.manageUser])
                     GlobalStates.searchOpen = false;
                 }
             }

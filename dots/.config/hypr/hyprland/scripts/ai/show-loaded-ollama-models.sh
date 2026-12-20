@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/bash
 
 # From strikeoncmputrz/LLM_Scripts
 # License: Apache-2.0, can be found in the same folder as this script
@@ -61,17 +61,17 @@ compare_running_models_and_modelfiles() {
     done
     
     if [ -z "$json_out" ]; then
-        echo -e "\nModel Found: \n $(echo ${matching_models[*]} | jq '.' | sed s/[{}]//g) \n"        
+        echo -e "\nModel Found: \n $(echo ${matching_models[*]} | /usr/bin/jq '.' | /usr/bin/sed s/[{}]//g) \n"        
     else
         local json_match="${matching_models[*]}"
-        json_output=$(echo $json_match | jq -c -s .)
+        json_output=$(echo $json_match | /usr/bin/jq -c -s .)
         echo "$json_output"
     fi
     IFS=$OLDIFS
 }
 
 get_running_model_paths() {
-    blobs=$(ps aux | grep -- '--model' | grep -v grep | grep -Po '(?<=--model\s).*' | cut -d ' ' -f1)
+    blobs=$(/usr/bin/ps aux | /usr/bin/grep -- '--model' | /usr/bin/grep -v grep | /usr/bin/grep -Po '(?<=--model\s).*' | /usr/bin/cut -d ' ' -f1)
     if [ -z "$blobs" ]; then
         echo -e "\n\n Warning: No running Ollama models detected!\n"
         exit 0
@@ -81,16 +81,16 @@ get_running_model_paths() {
 parse_modelfiles() {
     if [ -z "$json_out" ]; then
         echo -e "\nConnecting to $ollama_url:$port\n"
-        if [ -z "$(curl -s $ollama_url:$port)" ]; then
+        if [ -z "$(/usr/bin/curl -s $ollama_url:$port)" ]; then
            echo -e "Could not connect to Ollama. Check the ollama_url parameter and that the server is running\n"
            exit 1
         fi
-        curl -s "$ollama_url:$port"
+        /usr/bin/curl -s "$ollama_url:$port"
     fi
-    local models=( $(curl -s "$ollama_url:$port/api/tags" | jq -r '.models[].name') )
+    local models=( $(/usr/bin/curl -s "$ollama_url:$port/api/tags" | /usr/bin/jq -r '.models[].name') )
     for model in "${models[@]}"; do
-        local modelfile=$(curl -s "$ollama_url:$port/api/show" -d '{ "name": "'"$model"'", "modelfile": true }' | jq   -r '.modelfile')
-        model_name_paths+=($model,$(echo "$modelfile" | awk '/^FROM/{print $2}'))
+        local modelfile=$(/usr/bin/curl -s "$ollama_url:$port/api/show" -d '{ "name": "'"$model"'", "modelfile": true }' | /usr/bin/jq   -r '.modelfile')
+        model_name_paths+=($model,$(echo "$modelfile" | /usr/bin/awk '/^FROM/{print $2}'))
     done
 }
 

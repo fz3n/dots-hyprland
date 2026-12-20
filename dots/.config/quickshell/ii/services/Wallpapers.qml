@@ -51,7 +51,7 @@ Singleton {
         function select(filePath, darkMode = Appearance.m3colors.darkmode) {
             selectProc.filePath = filePath
             selectProc.darkMode = darkMode
-            selectProc.exec(["test", "-d", FileUtils.trimFileProtocol(filePath)])
+            selectProc.exec(["/usr/bin/test", "-d", FileUtils.trimFileProtocol(filePath)])
         }
         onExited: (exitCode, exitStatus) => {
             if (exitCode === 0) {
@@ -81,7 +81,7 @@ Singleton {
             validateDirProc.nicePath = FileUtils.trimFileProtocol(path).replace(/\/+$/, "")
             if (/^\/*$/.test(validateDirProc.nicePath)) validateDirProc.nicePath = "/";
             validateDirProc.exec([
-                "bash", "-c",
+                "/usr/bin/bash", "-c",
                 `if [ -d "${validateDirProc.nicePath}" ]; then echo dir; elif [ -f "${validateDirProc.nicePath}" ]; then echo file; else echo invalid; fi`
             ])
         }

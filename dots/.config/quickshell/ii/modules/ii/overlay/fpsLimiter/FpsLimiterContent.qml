@@ -40,14 +40,14 @@ OverlayBackground {
         ]; // MangoHud config files
 
         var updateCommands = cfgPaths.map(path => {
-            return "if grep -q '^fps_limit=' " + path + "; " +
-            "then sed -i 's/^fps_limit=.*/fps_limit=" + fpsValue + "/' " + path + "; " +
+            return "if /usr/bin/grep -q '^fps_limit=' " + path + "; " +
+            "then /usr/bin/sed -i 's/^fps_limit=.*/fps_limit=" + fpsValue + "/' " + path + "; " +
             "else echo 'fps_limit=" + fpsValue + "' >> " + path + "; fi";
         }).join("; ");
 
-        var cmd = updateCommands + "; pkill -SIGUSR2 mangohud";
+        var cmd = updateCommands + "; /usr/bin/pkill -SIGUSR2 mangohud";
 
-        fpsSetter.command = ["bash", "-c", cmd];
+        fpsSetter.command = ["/usr/bin/bash", "-c", cmd];
         fpsSetter.startDetached();
 
         root.currentState = FpsLimiterContent.State.Success;

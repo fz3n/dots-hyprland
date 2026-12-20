@@ -25,7 +25,7 @@ Singleton {
 
     function disable() {
         root.active = false
-        Quickshell.execDetached(["/usr/bin/pkill", "easyeffects"])
+        Quickshell.execDetached(["/usr/bin/pkill", "/usr/bin/easyeffects"])
     }
 
     function enable() {
@@ -53,7 +53,7 @@ Singleton {
     Process {
         id: fetchActiveStateProc
         running: true
-        command: ["/usr/bin/pidof", "easyeffects"]
+        command: ["/usr/bin/pidof", "/usr/bin/easyeffects"]
         onExited: (exitCode, exitStatus) => {
             root.active = exitCode === 0
         }

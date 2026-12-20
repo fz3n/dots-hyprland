@@ -36,25 +36,25 @@ AppButton {
             {
                 text: Translation.tr("Terminal"),
                 action: () => {
-                    Quickshell.execDetached(["bash", "-c", Config.options.apps.terminal]);
+                    Quickshell.execDetached(["/usr/bin/bash", "-c", Config.options.apps.terminal]);
                 }
             },
             {
                 text: Translation.tr("Task Manager"),
                 action: () => {
-                    Quickshell.execDetached(["bash", "-c", Config.options.apps.taskManager]);
+                    Quickshell.execDetached(["/usr/bin/bash", "-c", Config.options.apps.taskManager]);
                 }
             },
             {
                 text: Translation.tr("Settings"),
                 action: () => {
-                    Quickshell.execDetached(["qs", "-p", Quickshell.shellPath("settings.qml")]);
+                    Quickshell.execDetached(["/usr/bin/qs", "-p", Quickshell.shellPath("settings.qml")]);
                 }
             },
             {
                 text: Translation.tr("Search"),
                 action: () => {
-                    Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "overview", "toggle"]);
+                    Quickshell.execDetached(["/usr/bin/qs", "-p", Quickshell.shellPath(""), "ipc", "call", "overview", "toggle"]);
                 }
             },
         ]

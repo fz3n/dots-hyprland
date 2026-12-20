@@ -33,7 +33,7 @@ Singleton {
     // Get the layout code from the base.lst file by grabbing the line with the current layout name
     Process {
         id: getLayoutProc
-        command: ["cat", root.baseLayoutFilePath]
+        command: ["/usr/bin/cat", root.baseLayoutFilePath]
 
         stdout: StdioCollector {
             id: layoutCollector
@@ -76,7 +76,7 @@ Singleton {
     Process {
         id: fetchLayoutsProc
         running: true
-        command: ["hyprctl", "-j", "devices"]
+        command: ["/usr/bin/hyprctl", "-j", "devices"]
 
         stdout: StdioCollector {
             id: devicesCollector

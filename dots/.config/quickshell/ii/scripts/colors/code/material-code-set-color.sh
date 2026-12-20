@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/bin/bash
 COLOR_FILE_PATH="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/user/generated/color.txt"
 
 # Define an array of possible VSCode settings file paths for various forks
@@ -14,19 +14,19 @@ settings_paths=(
     # Add more paths as needed for other forks
 )
 
-new_color=$(cat "$COLOR_FILE_PATH")
+new_color=$(/usr/bin/cat "$COLOR_FILE_PATH")
 
 # Loop through each settings file path
 for CODE_SETTINGS_PATH in "${settings_paths[@]}"; do
     if [[ -f "$CODE_SETTINGS_PATH" ]]; then
         # Try to update the key if it exists
-        if grep -q '"material-code.primaryColor"' "$CODE_SETTINGS_PATH"; then
-            sed -i -E \
+        if /usr/bin/grep -q '"material-code.primaryColor"' "$CODE_SETTINGS_PATH"; then
+            /usr/bin/sed -i -E \
                 "s/(\"material-code.primaryColor\"\s*:\s*\")[^\"]*(\")/\1${new_color}\2/" \
                 "$CODE_SETTINGS_PATH"
         else # If the key is not already there, add it
-            sed -i '$ s/}/,\n  "material-code.primaryColor": "'${new_color}'"\n}/' "$CODE_SETTINGS_PATH"
-            sed -i '$ s/,\n,/,/' "$CODE_SETTINGS_PATH"
+            /usr/bin/sed -i '$ s/}/,\n  "material-code.primaryColor": "'${new_color}'"\n}/' "$CODE_SETTINGS_PATH"
+            /usr/bin/sed -i '$ s/,\n,/,/' "$CODE_SETTINGS_PATH"
         fi
     fi
 done
