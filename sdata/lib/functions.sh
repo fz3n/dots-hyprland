@@ -9,7 +9,7 @@ function v(){
   echo -e "${STY_BLUE}[$0]: Next command:${STY_RST}"
   echo -e "${STY_GREEN}$*${STY_RST}"
   local execute=true
-  if $ask;then
+  if [[ $ask == true ]];then
     while true;do
       echo -e "${STY_BLUE}Execute? ${STY_RST}"
       echo "  y = Yes"
@@ -19,7 +19,7 @@ function v(){
       local p; read -p "====> " p
       case $p in
         [yY]) echo -e "${STY_BLUE}OK, executing...${STY_RST}" ;break ;;
-        [eE]) echo -e "${STY_BLUE}Exiting...${STY_RST}" ;exit ;break ;;
+        [eE]) echo -e "${STY_BLUE}Exiting...${STY_RST}" ;exit ;;
         [sS]) echo -e "${STY_BLUE}Alright, skipping this one...${STY_RST}" ;execute=false ;break ;;
         "yesforall") echo -e "${STY_BLUE}Alright, won't ask again. Executing...${STY_RST}"; ask=false ;break ;;
         *) echo -e "${STY_RED}Please enter [y/e/s/yesforall].${STY_RST}";;
@@ -62,16 +62,17 @@ function showfun(){
   printf "${STY_RST}"
 }
 function pause(){
-  if [ ! "$ask" == "false" ];then
+  if [[ $ask == true ]];then
     printf "${STY_FAINT}${STY_SLANT}"
     local p; read -p "(Ctrl-C to abort, Enter to proceed)" p
     printf "${STY_RST}"
   fi
 }
 function prevent_sudo_or_root(){
-  case $(whoami) in
-    root) echo -e "${STY_RED}[$0]: This script is NOT to be executed with sudo or as root. Aborting...${STY_RST}";exit 1;;
-  esac
+  if [[ $EUID -eq 0 ]]; then
+    echo -e "${STY_RED}[$0]: This script is NOT to be executed with sudo or as root. Aborting...${STY_RST}"
+    exit 1
+  fi
 }
 
 # Initialize sudo session and keep it alive in background
@@ -79,11 +80,6 @@ function prevent_sudo_or_root(){
 declare -g SUDO_KEEPALIVE_PID=""
 
 function sudo_init_keepalive(){
-  # Check if sudo is available
-  if ! command -v sudo >/dev/null 2>&1; then
-    return 0
-  fi
-
   # Skip if already initialized
   if [[ -n "$SUDO_KEEPALIVE_PID" ]] && kill -0 "$SUDO_KEEPALIVE_PID" 2>/dev/null; then
     return 0
@@ -117,32 +113,6 @@ function sudo_stop_keepalive(){
     SUDO_KEEPALIVE_PID=""
   fi
 }
-function log_info() {
-  echo -e "${STY_BLUE}[INFO]${STY_RST} $1"
-}
-function log_success() {
-  echo -e "${STY_GREEN}[SUCCESS]${STY_RST} $1"
-}
-function log_warning() {
-  echo -e "${STY_YELLOW}[WARNING]${STY_RST} $1"
-}
-function log_error() {
-  echo -e "${STY_RED}[ERROR]${STY_RST} $1" >&2
-}
-function log_header() {
-  echo -e "\n${STY_PURPLE}=== $1 ===${STY_RST}"
-}
-function log_die() {
-  log_error "$1"
-  exit 1
-}
-
-# Enhanced: Check if command exists
-function command_exists() {
-  command -v "$1" >/dev/null 2>&1
-}
-
-
 function auto_update_git_submodule(){
   if git submodule status --recursive | grep -E '^[+-U]';then
     # Note: `git pull --recurse-submodules` cannot substitute `git submodule update --init --recursive` cuz it does not init a submodule when needed.
@@ -162,8 +132,10 @@ function backup_clashing_targets(){
 
   # Find clash dirs/files, save as clash_list
   local clash_list=()
-  local source_list=($(ls -A "$source_dir"))
-  local target_list=($(ls -A "$target_dir"))
+  # One name per line, so names with spaces stay whole
+  local source_list target_list
+  mapfile -t source_list < <(find "$source_dir" -mindepth 1 -maxdepth 1 -printf '%f\n')
+  mapfile -t target_list < <(find "$target_dir" -mindepth 1 -maxdepth 1 -printf '%f\n')
   local -A target_map
   for i in "${target_list[@]}"; do
     target_map["$i"]=1
@@ -192,7 +164,7 @@ function backup_clashing_targets(){
   done
   args_includes+=(--exclude='*')
 
-  x mkdir -p $backup_dir
+  x mkdir -p "$backup_dir"
   x rsync -av --progress "${args_includes[@]}" "$target_dir/" "$backup_dir/"
 }
 
@@ -200,6 +172,7 @@ function dedup_and_sort_listfile(){
   if ! test -f "$1"; then
     echo "File not found: $1" >&2; return 2
   else
+    local temp
     temp="$(mktemp)"
     sort -u -- "$1" > "$temp"
     mv -f -- "$temp" "$2"

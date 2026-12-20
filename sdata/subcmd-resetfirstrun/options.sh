@@ -1,4 +1,4 @@
-# Handle args for subcmd: checkdeps
+# Handle args for subcmd: resetfirstrun
 # shellcheck shell=bash
 
 showhelp(){
@@ -11,11 +11,13 @@ Options:
 "
 }
 # `man getopt` to see more
-para=$(getopt \
-  -o c \
+if ! para=$(getopt \
+  -o h \
   -l help \
-  -n "$0" -- "$@")
-[ $? != 0 ] && echo "$0: Error when getopt, please recheck parameters." && exit 1
+  -n "$0" -- "$@"); then
+  echo "$0: Error when getopt, please recheck parameters."
+  exit 1
+fi
 #####################################################################################
 eval set -- "$para"
 while true ; do

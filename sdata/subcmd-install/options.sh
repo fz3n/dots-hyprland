@@ -8,8 +8,7 @@ Idempotent installation for dotfiles.
 Options for install:
   -h, --help                Print this help message and exit
   -f, --force               (Dangerous) Force mode without any confirm
-  -F, --fisrtrun            Act like it is the first run
-  -c, --clean               Clean the build cache first
+  -F, --firstrun            Act like it is the first run
       --skip-allgreeting    Skip the whole process greeting
       --skip-alldeps        Skip the whole process installing dependency
       --skip-allsetups      Skip the whole process setting up permissions/services etc
@@ -25,20 +24,18 @@ Options for install:
                             Quickshell and Hyprland
       --core                Alias of --skip-{plasmaintg,miscconf,fontconfig}
       --fontset <set>       Use a set of pre-defined font and config (currently only fontconfig).
-                            Possible values of <set>: $(ls -A ${REPO_ROOT}/dots-extra/fontsets)
+                            Possible values of <set>: $(ls -A "${REPO_ROOT}/dots-extra/fontsets")
 "
 }
 
-cleancache(){
-  rm -rf "${REPO_ROOT}/cache"
-}
-
 # `man getopt` to see more
-para=$(getopt \
-  -o hfFk:cs \
-  -l help,force,firstrun,fontset:,clean,skip-allgreeting,skip-alldeps,skip-allsetups,skip-allfiles,skip-sysupdate,skip-plasmaintg,skip-backup,skip-quickshell,skip-hyprland,skip-hyprland-entry,skip-fontconfig,skip-miscconf,core \
-  -n "$0" -- "$@")
-[ $? != 0 ] && echo "$0: Error when getopt, please recheck parameters." && exit 1
+if ! para=$(getopt \
+  -o hfFs \
+  -l help,force,firstrun,fontset:,skip-allgreeting,skip-alldeps,skip-allsetups,skip-allfiles,skip-sysupdate,skip-plasmaintg,skip-backup,skip-quickshell,skip-hyprland,skip-hyprland-entry,skip-fontconfig,skip-miscconf,core \
+  -n "$0" -- "$@"); then
+  echo "$0: Error when getopt, please recheck parameters."
+  exit 1
+fi
 #####################################################################################
 ## getopt Phase 1
 # ignore parameter's order, execute options below first
@@ -46,7 +43,6 @@ eval set -- "$para"
 while true ; do
   case "$1" in
     -h|--help) showhelp;exit;;
-    -c|--clean) cleancache;shift;;
     --) shift;break ;;
     *) shift ;;
   esac
@@ -57,8 +53,6 @@ done
 eval set -- "$para"
 while true ; do
   case "$1" in
-    ## Already processed in phase 1, but not exited
-    -c|--clean) shift;;
     ## Ones without parameter
     -f|--force) ask=false;shift;;
     -F|--firstrun) INSTALL_FIRSTRUN=true;shift;;
@@ -75,7 +69,7 @@ while true ; do
     --skip-fontconfig) SKIP_FONTCONFIG=true;shift;;
     --skip-miscconf) SKIP_MISCCONF=true;shift;;
     --core) SKIP_PLASMAINTG=true;SKIP_FONTCONFIG=true;SKIP_MISCCONF=true;shift;;
-    
+
     ## Ones with parameter
     --fontset)
     if [[ -d "${REPO_ROOT}/dots-extra/fontsets/$2" ]];

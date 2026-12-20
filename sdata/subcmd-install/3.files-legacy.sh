@@ -8,11 +8,12 @@
 case "${SKIP_MISCCONF}" in
   true) true;;
   *)
-    for i in $(find dots/.config/ -mindepth 1 -maxdepth 1 ! -name 'hypr' ! -name 'fontconfig' -exec basename {} \;); do
-#      i="dots/.config/$i"
-      echo "[$0]: Found target: dots/.config/$i"
-      if [ -d "dots/.config/$i" ];then install_dir__sync "dots/.config/$i" "$XDG_CONFIG_HOME/$i"
-      elif [ -f "dots/.config/$i" ];then install_file "dots/.config/$i" "$XDG_CONFIG_HOME/$i"
+    for src in dots/.config/*; do
+      i="${src##*/}"
+      [[ $i == hypr || $i == fontconfig ]] && continue
+      echo "[$0]: Found target: $src"
+      if [[ -d "$src" ]]; then install_dir__sync "$src" "$XDG_CONFIG_HOME/$i"
+      elif [[ -f "$src" ]]; then install_file "$src" "$XDG_CONFIG_HOME/$i"
       fi
     done
     install_dir "dots/.local/share/konsole" "${XDG_DATA_HOME}"/konsole
@@ -26,7 +27,7 @@ case "${SKIP_FONTCONFIG}" in
   *)
     case "$FONTSET_DIR_NAME" in
       "") install_dir__sync dots/.config/fontconfig "$XDG_CONFIG_HOME"/fontconfig ;;
-      *) install_dir__sync dots-extra/fontsets/$FONTSET_DIR_NAME "$XDG_CONFIG_HOME"/fontconfig ;;
+      *) install_dir__sync "dots-extra/fontsets/$FONTSET_DIR_NAME" "$XDG_CONFIG_HOME"/fontconfig ;;
     esac;;
 esac
 
@@ -54,8 +55,8 @@ case "${SKIP_HYPRLAND}" in
       install_file "dots/.config/hypr/colors.lua" "${XDG_CONFIG_HOME}/hypr/colors.lua"
     fi
     if [ -f "${XDG_CONFIG_HOME}/hypr/hyprland.conf" ]; then
-      mv "${XDG_CONFIG_HOME}/hypr/hyprland.conf" "${XDG_CONFIG_HOME}/hypr/hyprland.conf.old" # disable old config
-      echo 'hyprland.conf has been renamed to hyprland.conf.old. This is to allow the new lua config to load.'
+      echo 'Renaming hyprland.conf to hyprland.conf.old so that the Lua config loads.'
+      v mv "${XDG_CONFIG_HOME}/hypr/hyprland.conf" "${XDG_CONFIG_HOME}/hypr/hyprland.conf.old"
     fi
     install_file__auto_backup "dots/.config/hypr/hyprlock.conf" "${XDG_CONFIG_HOME}/hypr/hyprlock.conf"
     if [[ "${SKIP_HYPRLAND_ENTRY}" != true ]]; then

@@ -4,18 +4,20 @@
 showhelp(){
 echo -e "Syntax: $0 uninstall [OPTIONS]...
 
-Unintall dots.
+Uninstall dots.
 
 Options:
   -h, --help       Show this help message
 "
 }
 # `man getopt` to see more
-para=$(getopt \
+if ! para=$(getopt \
   -o h \
   -l help \
-  -n "$0" -- "$@")
-[ $? != 0 ] && echo "$0: Error when getopt, please recheck parameters." && exit 1
+  -n "$0" -- "$@"); then
+  echo "$0: Error when getopt, please recheck parameters."
+  exit 1
+fi
 #####################################################################################
 ## getopt Phase 1
 # ignore parameter's order, execute options below first

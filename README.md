@@ -80,6 +80,7 @@ installs the `dots-system/usr/share` tree:
   keyring storage and lock-screen keyring unlock, and the install steps that removed old
   upstream packages with `pacman -Rdd` and marked previously installed packages as
   dependencies.
+- Removed `./setup install --clean`, which cleared a build cache nothing uses anymore.
 
 ## Installing
 
