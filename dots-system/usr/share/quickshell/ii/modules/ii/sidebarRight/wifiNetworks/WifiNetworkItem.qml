@@ -39,7 +39,7 @@ DialogListItem {
                 Layout.fillWidth: true
                 color: Appearance.colors.colOnSurfaceVariant
                 elide: Text.ElideRight
-                text: root.wifiNetwork?.ssid ?? Translation.tr("Unknown")
+                text: root.wifiNetwork?.ssid ?? "Unknown"
                 textFormat: Text.PlainText
             }
             MaterialSymbol {
@@ -58,7 +58,7 @@ DialogListItem {
             MaterialTextField {
                 id: passwordField
                 Layout.fillWidth: true
-                placeholderText: Translation.tr("Password")
+                placeholderText: "Password"
 
                 // Password
                 echoMode: TextInput.Password
@@ -77,14 +77,14 @@ DialogListItem {
                 }
 
                 DialogButton {
-                    buttonText: Translation.tr("Cancel")
+                    buttonText: "Cancel"
                     onClicked: {
                         root.wifiNetwork.askingPassword = false;
                     }
                 }
 
                 DialogButton {
-                    buttonText: Translation.tr("Connect")
+                    buttonText: "Connect"
                     onClicked: {
                         Network.changePassword(root.wifiNetwork, passwordField.text);
                     }

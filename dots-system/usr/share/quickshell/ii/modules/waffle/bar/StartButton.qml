@@ -21,7 +21,7 @@ AppButton {
 
     BarToolTip {
         id: tooltip
-        text: Translation.tr("Start")
+        text: "Start"
         extraVisibleCondition: root.shouldShowTooltip
     }
 
@@ -34,25 +34,25 @@ AppButton {
 
         model: [
             {
-                text: Translation.tr("Terminal"),
+                text: "Terminal",
                 action: () => {
                     Quickshell.execDetached(["/usr/bin/bash", "-c", Config.options.apps.terminal]);
                 }
             },
             {
-                text: Translation.tr("Task Manager"),
+                text: "Task Manager",
                 action: () => {
                     Quickshell.execDetached(["/usr/bin/bash", "-c", Config.options.apps.taskManager]);
                 }
             },
             {
-                text: Translation.tr("Settings"),
+                text: "Settings",
                 action: () => {
                     Quickshell.execDetached(["/usr/bin/qs", "-p", Quickshell.shellPath("settings.qml")]);
                 }
             },
             {
-                text: Translation.tr("Search"),
+                text: "Search",
                 action: () => {
                     Quickshell.execDetached(["/usr/bin/qs", "-p", Quickshell.shellPath(""), "ipc", "call", "overview", "toggle"]);
                 }

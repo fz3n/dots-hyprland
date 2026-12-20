@@ -11,7 +11,7 @@ ContentPage {
 
     ContentSection {
         icon: "box"
-        title: Translation.tr("Distro")
+        title: "Distro"
         
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
@@ -34,7 +34,7 @@ ContentPage {
     }
     ContentSection {
         icon: "folder_managed"
-        title: Translation.tr("Dotfiles")
+        title: "Dotfiles"
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
@@ -49,7 +49,7 @@ ContentPage {
                 Layout.alignment: Qt.AlignVCenter
                 // spacing: 10
                 StyledText {
-                    text: Translation.tr("illogical-impulse")
+                    text: "illogical-impulse"
                     font.pixelSize: Appearance.font.pixelSize.title
                 }
             }

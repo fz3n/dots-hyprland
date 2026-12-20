@@ -41,7 +41,7 @@ Item {
                         HeaderRow {
                             id: headerRow
                             Layout.fillWidth: true
-                            title: Translation.tr("Wi-Fi")
+                            title: "Wi-Fi"
                         }
                         WSwitch {
                             id: toggleSwitch
@@ -94,7 +94,7 @@ Item {
                     verticalCenter: parent.verticalCenter
                     left: parent.left
                 }
-                text: Translation.tr("More Internet settings")
+                text: "More Internet settings"
                 onClicked: {
                     Quickshell.execDetached(["/usr/bin/qs", "-p", Quickshell.shellPath(""), "ipc", "call", "sidebarLeft", "toggle"]);
                     Quickshell.execDetached(["/usr/bin/bash", "-c", Config.options.apps.network]);

@@ -35,7 +35,7 @@ ContentPage {
                 }
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: dark ? Translation.tr("Dark") : Translation.tr("Light")
+                    text: dark ? "Dark" : "Light"
                     font.pixelSize: Appearance.font.pixelSize.smaller
                     color: smallLightDarkPreferenceButton.colText
                 }
@@ -46,7 +46,7 @@ ContentPage {
     // Wallpaper selection
     ContentSection {
         icon: "format_paint"
-        title: Translation.tr("Wallpaper & Colors")
+        title: "Wallpaper & Colors"
         Layout.fillWidth: true
 
         RowLayout {
@@ -78,7 +78,7 @@ ContentPage {
                     Layout.fillWidth: true
                     materialIcon: "wallpaper"
                     StyledToolTip {
-                        text: Translation.tr("Pick wallpaper image on your system")
+                        text: "Pick wallpaper image on your system"
                     }
                     onClicked: {
                         Quickshell.execDetached(`${Directories.wallpaperSwitchScriptPath}`);
@@ -88,7 +88,7 @@ ContentPage {
                             spacing: 10
                             StyledText {
                                 font.pixelSize: Appearance.font.pixelSize.small
-                                text: Translation.tr("Choose file")
+                                text: "Choose file"
                                 color: Appearance.colors.colOnSecondaryContainer
                             }
                             RowLayout {
@@ -137,46 +137,46 @@ ContentPage {
             options: [
                 {
                     "value": "auto",
-                    "displayName": Translation.tr("Auto")
+                    "displayName": "Auto"
                 },
                 {
                     "value": "scheme-content",
-                    "displayName": Translation.tr("Content")
+                    "displayName": "Content"
                 },
                 {
                     "value": "scheme-expressive",
-                    "displayName": Translation.tr("Expressive")
+                    "displayName": "Expressive"
                 },
                 {
                     "value": "scheme-fidelity",
-                    "displayName": Translation.tr("Fidelity")
+                    "displayName": "Fidelity"
                 },
                 {
                     "value": "scheme-fruit-salad",
-                    "displayName": Translation.tr("Fruit Salad")
+                    "displayName": "Fruit Salad"
                 },
                 {
                     "value": "scheme-monochrome",
-                    "displayName": Translation.tr("Monochrome")
+                    "displayName": "Monochrome"
                 },
                 {
                     "value": "scheme-neutral",
-                    "displayName": Translation.tr("Neutral")
+                    "displayName": "Neutral"
                 },
                 {
                     "value": "scheme-rainbow",
-                    "displayName": Translation.tr("Rainbow")
+                    "displayName": "Rainbow"
                 },
                 {
                     "value": "scheme-tonal-spot",
-                    "displayName": Translation.tr("Tonal Spot")
+                    "displayName": "Tonal Spot"
                 }
             ]
         }
 
         ConfigSwitch {
             buttonIcon: "ev_shadow"
-            text: Translation.tr("Transparency")
+            text: "Transparency"
             checked: Config.options.appearance.transparency.enable
             onCheckedChanged: {
                 Config.options.appearance.transparency.enable = checked;
@@ -186,11 +186,11 @@ ContentPage {
 
     ContentSection {
         icon: "screenshot_monitor"
-        title: Translation.tr("Bar & screen")
+        title: "Bar & screen"
 
         ConfigRow {
             ContentSubsection {
-                title: Translation.tr("Bar position")
+                title: "Bar position"
                 ConfigSelectionArray {
                     currentValue: (Config.options.bar.bottom ? 1 : 0) | (Config.options.bar.vertical ? 2 : 0)
                     onSelected: newValue => {
@@ -199,22 +199,22 @@ ContentPage {
                     }
                     options: [
                         {
-                            displayName: Translation.tr("Top"),
+                            displayName: "Top",
                             icon: "arrow_upward",
                             value: 0 // bottom: false, vertical: false
                         },
                         {
-                            displayName: Translation.tr("Left"),
+                            displayName: "Left",
                             icon: "arrow_back",
                             value: 2 // bottom: false, vertical: true
                         },
                         {
-                            displayName: Translation.tr("Bottom"),
+                            displayName: "Bottom",
                             icon: "arrow_downward",
                             value: 1 // bottom: true, vertical: false
                         },
                         {
-                            displayName: Translation.tr("Right"),
+                            displayName: "Right",
                             icon: "arrow_forward",
                             value: 3 // bottom: true, vertical: true
                         }
@@ -222,7 +222,7 @@ ContentPage {
                 }
             }
             ContentSubsection {
-                title: Translation.tr("Bar style")
+                title: "Bar style"
 
                 ConfigSelectionArray {
                     currentValue: Config.options.bar.cornerStyle
@@ -231,17 +231,17 @@ ContentPage {
                     }
                     options: [
                         {
-                            displayName: Translation.tr("Hug"),
+                            displayName: "Hug",
                             icon: "line_curve",
                             value: 0
                         },
                         {
-                            displayName: Translation.tr("Float"),
+                            displayName: "Float",
                             icon: "page_header",
                             value: 1
                         },
                         {
-                            displayName: Translation.tr("Rect"),
+                            displayName: "Rect",
                             icon: "toolbar",
                             value: 2
                         }
@@ -252,7 +252,7 @@ ContentPage {
 
         ConfigRow {
             ContentSubsection {
-                title: Translation.tr("Screen round corner")
+                title: "Screen round corner"
 
                 ConfigSelectionArray {
                     currentValue: Config.options.appearance.fakeScreenRounding
@@ -261,17 +261,17 @@ ContentPage {
                     }
                     options: [
                         {
-                            displayName: Translation.tr("No"),
+                            displayName: "No",
                             icon: "close",
                             value: 0
                         },
                         {
-                            displayName: Translation.tr("Yes"),
+                            displayName: "Yes",
                             icon: "check",
                             value: 1
                         },
                         {
-                            displayName: Translation.tr("When not fullscreen"),
+                            displayName: "When not fullscreen",
                             icon: "fullscreen_exit",
                             value: 2
                         }
@@ -284,7 +284,7 @@ ContentPage {
 
     NoticeBox {
         Layout.fillWidth: true
-        text: Translation.tr('Not all options are available in this app. You should also check the config file by hitting the "Config file" button on the topleft corner or opening %1 manually.').arg(Directories.shellConfigPath)
+        text: 'Not all options are available in this app. You should also check the config file by hitting the "Config file" button on the topleft corner or opening %1 manually.'.arg(Directories.shellConfigPath)
 
         Item {
             Layout.fillWidth: true
@@ -295,7 +295,7 @@ ContentPage {
             Layout.fillWidth: false
             buttonRadius: Appearance.rounding.small
             materialIcon: justCopied ? "check" : "content_copy"
-            mainText: justCopied ? Translation.tr("Path copied") : Translation.tr("Copy path")
+            mainText: justCopied ? "Path copied" : "Copy path"
             onClicked: {
                 copyPathButton.justCopied = true
                 Quickshell.clipboardText = FileUtils.trimFileProtocol(`${Directories.config}/illogical-impulse/config.json`);

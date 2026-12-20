@@ -9,11 +9,11 @@ ContentPage {
 
     ContentSection {
         icon: "memory"
-        title: Translation.tr("Resources")
+        title: "Resources"
 
         ConfigSpinBox {
             icon: "av_timer"
-            text: Translation.tr("Polling interval (ms)")
+            text: "Polling interval (ms)"
             value: Config.options.resources.updateInterval
             from: 100
             to: 10000
@@ -27,11 +27,11 @@ ContentPage {
 
     ContentSection {
         icon: "file_open"
-        title: Translation.tr("Save paths")
+        title: "Save paths"
 
         MaterialTextArea {
             Layout.fillWidth: true
-            placeholderText: Translation.tr("Video Recording Path")
+            placeholderText: "Video Recording Path"
             text: Config.options.screenRecord.savePath
             wrapMode: TextEdit.Wrap
             onTextChanged: {
@@ -41,7 +41,7 @@ ContentPage {
         
         MaterialTextArea {
             Layout.fillWidth: true
-            placeholderText: Translation.tr("Screenshot Path (leave empty to just copy)")
+            placeholderText: "Screenshot Path (leave empty to just copy)"
             text: Config.options.screenSnip.savePath
             wrapMode: TextEdit.Wrap
             onTextChanged: {
@@ -52,26 +52,26 @@ ContentPage {
 
     ContentSection {
         icon: "search"
-        title: Translation.tr("Search")
+        title: "Search"
 
         ConfigSwitch {
-            text: Translation.tr("Use Levenshtein distance-based algorithm instead of fuzzy")
+            text: "Use Levenshtein distance-based algorithm instead of fuzzy"
             checked: Config.options.search.sloppy
             onCheckedChanged: {
                 Config.options.search.sloppy = checked;
             }
             StyledToolTip {
-                text: Translation.tr("Could be better if you make a ton of typos,\nbut results can be weird and might not work with acronyms\n(e.g. \"GIMP\" might not give you the paint program)")
+                text: "Could be better if you make a ton of typos,\nbut results can be weird and might not work with acronyms\n(e.g. \"GIMP\" might not give you the paint program)"
             }
         }
 
         ContentSubsection {
-            title: Translation.tr("Prefixes")
+            title: "Prefixes"
             ConfigRow {
                 uniform: true
                 MaterialTextArea {
                     Layout.fillWidth: true
-                    placeholderText: Translation.tr("Action")
+                    placeholderText: "Action"
                     text: Config.options.search.prefix.action
                     wrapMode: TextEdit.Wrap
                     onTextChanged: {
@@ -80,7 +80,7 @@ ContentPage {
                 }
                 MaterialTextArea {
                     Layout.fillWidth: true
-                    placeholderText: Translation.tr("Clipboard")
+                    placeholderText: "Clipboard"
                     text: Config.options.search.prefix.clipboard
                     wrapMode: TextEdit.Wrap
                     onTextChanged: {
@@ -89,7 +89,7 @@ ContentPage {
                 }
                 MaterialTextArea {
                     Layout.fillWidth: true
-                    placeholderText: Translation.tr("Emojis")
+                    placeholderText: "Emojis"
                     text: Config.options.search.prefix.emojis
                     wrapMode: TextEdit.Wrap
                     onTextChanged: {
@@ -102,7 +102,7 @@ ContentPage {
                 uniform: true
                 MaterialTextArea {
                     Layout.fillWidth: true
-                    placeholderText: Translation.tr("Math")
+                    placeholderText: "Math"
                     text: Config.options.search.prefix.math
                     wrapMode: TextEdit.Wrap
                     onTextChanged: {
@@ -111,7 +111,7 @@ ContentPage {
                 }
                 MaterialTextArea {
                     Layout.fillWidth: true
-                    placeholderText: Translation.tr("Shell command")
+                    placeholderText: "Shell command"
                     text: Config.options.search.prefix.shellCommand
                     wrapMode: TextEdit.Wrap
                     onTextChanged: {

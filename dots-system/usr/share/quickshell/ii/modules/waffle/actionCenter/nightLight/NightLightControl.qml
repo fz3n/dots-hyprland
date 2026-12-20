@@ -39,7 +39,7 @@ Item {
                 HeaderRow {
                     id: headerRow
                     Layout.fillWidth: true
-                    title: Translation.tr("Eye protection")
+                    title: "Eye protection"
                 }
 
                 StyledFlickable {
@@ -70,12 +70,12 @@ Item {
         spacing: 10
 
         SectionText {
-            text: Translation.tr("Night Light")
+            text: "Night Light"
         }
 
         ToggleItem {
-            name: Translation.tr("Automatic")
-            description: Translation.tr("Turn on from sunset to sunrise")
+            name: "Automatic"
+            description: "Turn on from sunset to sunrise"
             iconName: "auto"
             checked: Config.options.light.night.automatic
             onCheckedChanged: {
@@ -84,8 +84,8 @@ Item {
         }
 
         ToggleItem {
-            name: Translation.tr("Enable now")
-            description: Translation.tr("More comfortable viewing at night")
+            name: "Enable now"
+            description: "More comfortable viewing at night"
             iconName: WIcons.nightLightIcon
             checked: Hyprsunset.temperatureActive
             onCheckedChanged: {
@@ -98,12 +98,12 @@ Item {
         }
 
         SectionText {
-            text: Translation.tr("Anti-flashbang (experimental)")
+            text: "Anti-flashbang (experimental)"
         }
 
         ToggleItem {
-            name: Translation.tr("Enable")
-            description: Translation.tr("Balance brightness based on content")
+            name: "Enable"
+            description: "Balance brightness based on content"
             iconName: "flash-off"
             checked: Config.options.light.antiFlashbang.enable
             onCheckedChanged: {
@@ -135,12 +135,12 @@ Item {
                 spacing: 0
                 WText {
                     Layout.fillWidth: true
-                    text: Translation.tr("Intensity")
+                    text: "Intensity"
                     font.pixelSize: Looks.font.pixelSize.large
                 }
                 WText {
                     Layout.fillWidth: true
-                    text: Translation.tr("Adjust the color temperature")
+                    text: "Adjust the color temperature"
                     color: Looks.colors.subfg
                 }
             }
