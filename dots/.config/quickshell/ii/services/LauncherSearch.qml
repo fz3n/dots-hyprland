@@ -282,7 +282,7 @@ Singleton {
                 if (cleanedCommand.startsWith(Config.options.search.prefix.shellCommand)) {
                     cleanedCommand = cleanedCommand.slice(Config.options.search.prefix.shellCommand.length);
                 }
-                Quickshell.execDetached(["/usr/bin/bash", "-c", root.query.startsWith('sudo') ? `${Config.options.apps.terminal} /usr/bin/fish -C '${cleanedCommand}'` : cleanedCommand]);
+                Quickshell.execDetached(["/usr/bin/bash", "-c", root.query.startsWith('sudo') ? `${Config.options.apps.terminal} /usr/bin/bash -c '${cleanedCommand}; exec /usr/bin/bash'` : cleanedCommand]);
             }
         });
         const launcherActionObjects = root.allActions.map(action => {
