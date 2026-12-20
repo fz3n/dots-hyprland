@@ -19,5 +19,10 @@ The PKGBUILDs contains two forms of dependencies:
 - Package name written in dependencies, like a "meta" package.
 - Normal PKGBUILD content to build dependencies, e.g. AGS, which is often for version controlling.
 
+## Vendored packages
+Packages that are not in the official Arch repos are kept as local PKGBUILDs under `./sdata/dist-arch/vendored/`, so no AUR helper is needed.
+They are built with `makepkg` and installed as dependencies before the meta-packages that depend on them.
+To update one, edit its `pkgver`, sources and checksums by hand.
+
 ## Note
 - `pkgver()` should be removed from `PKGBUILD` cuz it will modify the `PKGBUILD` which is tracked by Git and should not be modified during building.

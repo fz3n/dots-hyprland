@@ -4,7 +4,7 @@
 showhelp(){
 echo -e "Syntax: $0 checkdeps [OPTIONS] <LIST_FILE_PATH>...
 
-Check whether pkgs listed in <LIST_FILE_PATH> exist in AUR or repos of Arch.
+Check whether pkgs listed in <LIST_FILE_PATH> exist in the official repos of Arch.
 
 Options:
   -h, --help       Show this help message

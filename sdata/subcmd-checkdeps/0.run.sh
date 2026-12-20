@@ -3,13 +3,12 @@
 
 # shellcheck shell=bash
 
-# Check whether pkgs exist in AUR or repos of Arch.
-# Do NOT abuse this since it consumes extra bandwidth from AUR server.
+# Check whether pkgs exist in the official repos of Arch.
 
 pkglistfile=$(mktemp)
 pkglistfile_orig=${LIST_FILE_PATH}
 pkglistfile_orig_s=${REPO_ROOT}/cache/dependencies_stripped.conf
-for cmd in curl gzip pacman;do
+for cmd in pacman;do
   if ! command -v $cmd;then
     echo "Please install $cmd first.";exit 1
   fi
@@ -20,6 +19,6 @@ cat $pkglistfile_orig_s | sed "s_\ _\n_g" > $pkglistfile
 
 echo "The non-existent pkgs in $pkglistfile_orig are listed as follows."
 # Borrowed from https://bbs.archlinux.org/viewtopic.php?pid=1490795#p1490795
-comm -23 <(sort -u $pkglistfile) <(sort -u <(curl https://aur.archlinux.org/packages.gz | gzip -cd | sort) <(pacman -Ssq))
+comm -23 <(sort -u $pkglistfile) <(pacman -Ssq | sort -u)
 echo "End of list. If nothing appears, then all pkgs exist."
 rm $pkglistfile

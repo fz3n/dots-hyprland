@@ -1,0 +1,31 @@
+# Space Grotesk, built directly from the upstream repository.
+# The AUR package otf-space-grotesk is a split package of 38c3-styles and
+# ships an older copy (1.1.4) from a large conference styleguide zip.
+
+pkgname=otf-space-grotesk
+pkgver=2.0.0
+pkgrel=1
+pkgdesc='Space Grotesk OTF font'
+arch=('any')
+url='https://github.com/floriankarsten/space-grotesk'
+license=('OFL-1.1')
+_raw="https://raw.githubusercontent.com/floriankarsten/space-grotesk/${pkgver}"
+source=(
+  "${_raw}/fonts/otf/SpaceGrotesk-Light.otf"
+  "${_raw}/fonts/otf/SpaceGrotesk-Regular.otf"
+  "${_raw}/fonts/otf/SpaceGrotesk-Medium.otf"
+  "${_raw}/fonts/otf/SpaceGrotesk-Bold.otf"
+  "${pkgname}-OFL.txt::${_raw}/OFL.txt"  # local name avoids clashes in a shared SRCDEST
+)
+sha256sums=(
+  '9574afe24b3100b5fe792844afc9d752300202bd57adfafef7ece7d08731cc2f'
+  '3697c882a7e56163e17a7ffc7500e037da9ad90a86552e49f2678050ba503167'
+  '37cf87252dcbdf51a6cd753ff991cb3376a47390ba23fdfb371074a34db65b63'
+  'be8709abe941dcc98f3625663b340ca20dc90cd6806ee76bd68b568097b6368f'
+  '564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72'
+)
+
+package() {
+  install -Dm644 -t "${pkgdir}/usr/share/fonts/OTF/" "${srcdir}"/SpaceGrotesk-*.otf
+  install -Dm644 "${srcdir}/${pkgname}-OFL.txt" "${pkgdir}/usr/share/licenses/${pkgname}/OFL.txt"
+}
