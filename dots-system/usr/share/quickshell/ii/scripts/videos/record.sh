@@ -1,78 +1,58 @@
 #!/usr/bin/bash
+# Toggles screen recording with wf-recorder.
+#   record.sh                       Stop a recording, or record a region chosen with slurp
+#   record.sh --region "X,Y WxH"    Record that region
+#   record.sh --fullscreen          Record the focused monitor
+#   --sound                         Also record what the default output plays
 
-CONFIG_FILE="$HOME/.config/illogical-impulse/config.json"
-JSON_PATH=".screenRecord.savePath"
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/illogical-impulse/config.json"
 
-CUSTOM_PATH=$(/usr/bin/jq -r "$JSON_PATH" "$CONFIG_FILE" 2>/dev/null)
-
-RECORDING_DIR=""
-
-if [[ -n "$CUSTOM_PATH" ]]; then
-    RECORDING_DIR="$CUSTOM_PATH"
-else
-    RECORDING_DIR="$HOME/Videos" # Use default path
+if /usr/bin/pgrep -x wf-recorder > /dev/null; then
+    /usr/bin/pkill -x wf-recorder
+    /usr/bin/notify-send "Recording Stopped" "Stopped" -a 'Recorder'
+    exit 0
 fi
 
-getdate() {
-    /usr/bin/date '+%Y-%m-%d_%H.%M.%S'
-}
-getaudiooutput() {
-    /usr/bin/pactl list sources | /usr/bin/grep 'Name' | /usr/bin/grep 'monitor' | /usr/bin/cut -d ' ' -f2
-}
-getactivemonitor() {
-    /usr/bin/hyprctl monitors -j | /usr/bin/jq -r '.[] | select(.focused == true) | .name'
-}
-
-/usr/bin/mkdir -p "$RECORDING_DIR"
-cd "$RECORDING_DIR" || exit
-
-# parse --region <value> without modifying $@ so other flags like --fullscreen still work
-ARGS=("$@")
-MANUAL_REGION=""
-SOUND_FLAG=0
-FULLSCREEN_FLAG=0
-for ((i=0;i<${#ARGS[@]};i++)); do
-    if [[ "${ARGS[i]}" == "--region" ]]; then
-        if (( i+1 < ${#ARGS[@]} )); then
-            MANUAL_REGION="${ARGS[i+1]}"
-        else
-            /usr/bin/notify-send "Recording cancelled" "No region specified for --region" -a 'Recorder' & disown
-            exit 1
-        fi
-    elif [[ "${ARGS[i]}" == "--sound" ]]; then
-        SOUND_FLAG=1
-    elif [[ "${ARGS[i]}" == "--fullscreen" ]]; then
-        FULLSCREEN_FLAG=1
-    fi
-done
-
-if /usr/bin/pgrep wf-recorder > /dev/null; then
-    /usr/bin/notify-send "Recording Stopped" "Stopped" -a 'Recorder' &
-    /usr/bin/pkill wf-recorder &
-else
-    if [[ $FULLSCREEN_FLAG -eq 1 ]]; then
-        /usr/bin/notify-send "Starting recording" 'recording_'"$(getdate)"'.mp4' -a 'Recorder' & disown
-        if [[ $SOUND_FLAG -eq 1 ]]; then
-            /usr/bin/wf-recorder -o "$(getactivemonitor)" --pixel-format yuv420p -f './recording_'"$(getdate)"'.mp4' -t --audio="$(getaudiooutput)"
-        else
-            /usr/bin/wf-recorder -o "$(getactivemonitor)" --pixel-format yuv420p -f './recording_'"$(getdate)"'.mp4' -t
-        fi
-    else
-        # If a manual region was provided via --region, use it; otherwise run slurp as before.
-        if [[ -n "$MANUAL_REGION" ]]; then
-            region="$MANUAL_REGION"
-        else
-            if ! region="$(/usr/bin/slurp 2>&1)"; then
-                /usr/bin/notify-send "Recording cancelled" "Selection was cancelled" -a 'Recorder' & disown
+region=""
+sound=false
+fullscreen=false
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --region)
+            if [[ -z "$2" ]]; then
+                /usr/bin/notify-send "Recording cancelled" "No region specified for --region" -a 'Recorder'
                 exit 1
             fi
-        fi
+            region="$2"
+            shift 2
+            ;;
+        --sound) sound=true; shift ;;
+        --fullscreen) fullscreen=true; shift ;;
+        *) shift ;;
+    esac
+done
 
-        /usr/bin/notify-send "Starting recording" 'recording_'"$(getdate)"'.mp4' -a 'Recorder' & disown
-        if [[ $SOUND_FLAG -eq 1 ]]; then
-            /usr/bin/wf-recorder --pixel-format yuv420p -f './recording_'"$(getdate)"'.mp4' -t --geometry "$region" --audio="$(getaudiooutput)"
-        else
-            /usr/bin/wf-recorder --pixel-format yuv420p -f './recording_'"$(getdate)"'.mp4' -t --geometry "$region"
-        fi
+# "// empty" turns a missing or null key into an empty string instead of "null"
+recording_dir=$(/usr/bin/jq -r '.screenRecord.savePath // empty' "$CONFIG_FILE" 2>/dev/null)
+recording_dir="${recording_dir:-$HOME/Videos}"
+/usr/bin/mkdir -p "$recording_dir"
+file="$recording_dir/recording_$(/usr/bin/date '+%Y-%m-%d_%H.%M.%S').mp4"
+
+args=(--pixel-format yuv420p -f "$file" -t)
+if $fullscreen; then
+    monitor=$(/usr/bin/hyprctl monitors -j | /usr/bin/jq -r '.[] | select(.focused) | .name')
+    args+=(-o "$monitor")
+else
+    if [[ -z "$region" ]] && ! region=$(/usr/bin/slurp); then
+        /usr/bin/notify-send "Recording cancelled" "Selection was cancelled" -a 'Recorder'
+        exit 1
     fi
+    args+=(--geometry "$region")
 fi
+if $sound; then
+    # The monitor source of the default output, i.e. what you hear
+    args+=(--audio="$(/usr/bin/pactl get-default-sink).monitor")
+fi
+
+/usr/bin/notify-send "Starting recording" "$(/usr/bin/basename "$file")" -a 'Recorder'
+/usr/bin/wf-recorder "${args[@]}"

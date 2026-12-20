@@ -38,11 +38,8 @@ apply_kitty() {
     /usr/bin/sed -i "s/${colorlist[$i]} #/${colorvalues[$i]#\#}/g" "$STATE_DIR"/user/generated/terminal/kitty-theme.conf
   done
 
-  # Reload
-  if ! /usr/bin/pgrep -f kitty >/dev/null; then
-    return
-  fi
-  kill -SIGUSR1 $(/usr/bin/pidof kitty)
+  # Reload running kitty instances (no-op when none are running)
+  /usr/bin/pkill -USR1 -x kitty
 }
 
 apply_anyterm() {
