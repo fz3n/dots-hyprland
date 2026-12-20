@@ -41,7 +41,7 @@ install-local-pkgbuild() {
 # Vendored copies of packages that are not in the official repos.
 # They must be installed before the meta-packages that depend on them.
 # python-materialyoucolor must come before kde-material-you-colors, which depends on it.
-vendoredpkgs=(./sdata/dist-arch/vendored/{breeze-plus,darkly-bin,mpvpaper,otf-space-grotesk,qt6-avif-image-plugin,ttf-google-sans-flex,ttf-readex-pro,ttf-rubik-vf,ttf-twemoji,python-materialyoucolor,kde-material-you-colors})
+vendoredpkgs=(./sdata/dist-arch/vendored/{breeze-plus,darkly-bin,mpvpaper,otf-space-grotesk,qt6-avif-image-plugin,ttf-google-sans-flex,ttf-readex-pro,ttf-twemoji,python-materialyoucolor,kde-material-you-colors})
 
 installflags=()
 if [[ $ask == true ]]; then

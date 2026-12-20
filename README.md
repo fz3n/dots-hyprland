@@ -39,7 +39,8 @@ problems with this fork upstream.
 - The Python scripts run with `/usr/bin/python3` and pacman packages. There is no uv venv
   and no pip downloads.
 - The meta packages list only what the dotfiles use. Removed MicroTeX, fuzzel, wtype,
-  systemsettings, polkit-kde-agent, plasma-nm and unused Qt modules and build tools. Added
+  systemsettings, polkit-kde-agent, plasma-nm, bc, the Rubik font, qt6-translations and
+  unused Qt modules and build tools. Added
   what was used but undeclared (grim, ffmpeg, easyeffects, mpvpaper, libnotify,
   xdg-utils) and an `illogical-impulse-apps` package with firefox, vim, libreoffice and btop.
   Network settings open `nm-connection-editor`.
