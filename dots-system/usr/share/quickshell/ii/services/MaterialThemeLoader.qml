@@ -20,7 +20,14 @@ Singleton {
     }
 
     function applyColors(fileContent) {
-        const json = JSON.parse(fileContent)
+        let json
+        try {
+            json = JSON.parse(fileContent)
+        } catch (e) {
+            // The generator may still be writing the file. Its final write
+            // triggers another change, so wait for that one.
+            return
+        }
         for (const key in json) {
             if (json.hasOwnProperty(key)) {
                 // Convert snake_case to CamelCase
@@ -48,28 +55,13 @@ Singleton {
         }
     }
 
-    Timer {
-        id: delayedFileRead
-        interval: Config.options?.hacks?.arbitraryRaceConditionDelay ?? 100
-        repeat: false
-        running: false
-        onTriggered: {
-            root.applyColors(themeFileView.text())
-        }
-    }
 
 	FileView { 
         id: themeFileView
         path: Qt.resolvedUrl(root.filePath)
         watchChanges: true
-        onFileChanged: {
-            this.reload()
-            delayedFileRead.start()
-        }
-        onLoadedChanged: {
-            const fileContent = themeFileView.text()
-            root.applyColors(fileContent)
-        }
+        onFileChanged: this.reload()
+        onLoaded: root.applyColors(themeFileView.text())
         onLoadFailed: root.resetFilePathNextTime();
     }
 

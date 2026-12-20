@@ -12,12 +12,7 @@ pragma ComponentBehavior: Bound
 Singleton {
     id: root
 
-    property bool available: false
     property bool active: false
-
-    function fetchAvailability() {
-        fetchAvailabilityProc.running = true
-    }
 
     function fetchActiveState() {
         fetchActiveStateProc.running = true
@@ -38,15 +33,6 @@ Singleton {
             root.disable()
         } else {
             root.enable()
-        }
-    }
-
-    Process {
-        id: fetchAvailabilityProc
-        running: true
-        command: ["/usr/bin/test", "-x", "/usr/bin/easyeffects"]
-        onExited: (exitCode, exitStatus) => {
-            root.available = exitCode === 0
         }
     }
 
