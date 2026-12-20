@@ -1,6 +1,7 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
+import qs
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -8,7 +9,10 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 
 /**
- * Provides access to some Hyprland data not available in Quickshell.Hyprland.
+ * Hyprland's JSON data (clients, workspaces, monitors, layers) in the shape
+ * `hyprctl -j` returns it. Clients, workspaces and monitors come from the
+ * lastIpcObject of Quickshell's own Hyprland objects; layers are queried over
+ * Hyprland's request socket. No processes are started.
  */
 Singleton {
     id: root
@@ -48,7 +52,7 @@ Singleton {
 
     // Refreshing is scoped by event type and coalesced: a burst of events
     // (Hyprland sends most of them twice, as v1 and v2) runs each needed
-    // hyprctl query once instead of five queries per event.
+    // refresh once instead of five queries per event.
     readonly property var eventScopes: ({
         "openwindow": ["clients", "workspaces"],
         "closewindow": ["clients", "workspaces"],
@@ -79,8 +83,10 @@ Singleton {
         "moveworkspacev2": ["workspaces", "monitors"],
         "activespecial": ["workspaces", "monitors"],
         "activespecialv2": ["workspaces", "monitors"],
-        "openlayer": ["layers"],
-        "closelayer": ["layers"],
+        // Layers are only read by the region selector, which refreshes them when it opens.
+        // Every shell popup opens a layer, so refreshing on these would be wasted.
+        "openlayer": [],
+        "closelayer": [],
         // Events that change nothing this service tracks
         "activelayout": [],
         "submap": [],
@@ -89,7 +95,7 @@ Singleton {
         "lockgroups": [],
         "ignoregrouplock": [],
     })
-    readonly property list<string> allScopes: ["clients", "workspaces", "monitors", "layers"]
+    readonly property list<string> allScopes: ["clients", "workspaces", "monitors"]
     property var pendingScopes: ({})
 
     function requestUpdate(scopes) {
@@ -100,34 +106,26 @@ Singleton {
         if (!coalesceTimer.running) coalesceTimer.start();
     }
 
-    // Starts a query, or marks it to run again if it is already running so
-    // that an event arriving mid-query is not lost.
-    function runQuery(proc) {
-        if (proc.running) proc.rerun = true;
-        else proc.running = true;
-    }
-
     function updateWindowList() {
-        runQuery(getClients);
+        Hyprland.refreshToplevels();
     }
 
     function updateLayers() {
-        runQuery(getLayers);
+        if (layersSocket.connected) layersSocket.rerun = true;
+        else layersSocket.connected = true;
     }
 
     function updateMonitors() {
-        runQuery(getMonitors);
+        Hyprland.refreshMonitors();
     }
 
     function updateWorkspaces() {
-        runQuery(getWorkspaces);
-        runQuery(getActiveWorkspace);
+        Hyprland.refreshWorkspaces();
     }
 
     function updateAll() {
         updateWindowList();
         updateMonitors();
-        updateLayers();
         updateWorkspaces();
     }
 
@@ -154,7 +152,13 @@ Singleton {
             if (pending["clients"]) root.updateWindowList();
             if (pending["workspaces"]) root.updateWorkspaces();
             if (pending["monitors"]) root.updateMonitors();
-            if (pending["layers"]) root.updateLayers();
+        }
+    }
+
+    Connections {
+        target: GlobalStates
+        function onRegionSelectorOpenChanged() {
+            if (GlobalStates.regionSelectorOpen) root.updateLayers();
         }
     }
 
@@ -167,84 +171,79 @@ Singleton {
         }
     }
 
-    component HyprctlQuery: Process {
-        id: query
+    // A refresh updates lastIpcObject on many objects in one go. These
+    // bindings fire once per object, so the public lists are rebuilt once
+    // per batch with Qt.callLater.
+    readonly property var rawClients: Hyprland.toplevels.values.map(t => t.lastIpcObject)
+    readonly property var rawWorkspaces: Hyprland.workspaces.values.map(w => w.lastIpcObject)
+    readonly property var rawMonitors: Hyprland.monitors.values.map(m => m.lastIpcObject)
+    readonly property var rawActiveWorkspace: Hyprland.focusedWorkspace?.lastIpcObject ?? null
+    onRawClientsChanged: Qt.callLater(root.rebuildClients)
+    onRawWorkspacesChanged: Qt.callLater(root.rebuildWorkspaces)
+    onRawMonitorsChanged: Qt.callLater(root.rebuildMonitors)
+    onRawActiveWorkspaceChanged: Qt.callLater(root.rebuildActiveWorkspace)
+
+    // Objects Quickshell created from an event have an empty lastIpcObject
+    // until the next refresh; leave them out until then.
+    function rebuildClients() {
+        root.windowList = root.rawClients.filter(win => win?.address);
+        let tempWinByAddress = {};
+        for (var i = 0; i < root.windowList.length; ++i) {
+            var win = root.windowList[i];
+            tempWinByAddress[win.address] = win;
+        }
+        root.windowByAddress = tempWinByAddress;
+        root.addresses = root.windowList.map(win => win.address);
+    }
+
+    function rebuildWorkspaces() {
+        // Filter out invalid workspace ids (e.g. lock-screen temp workspace 2147483647 - N)
+        root.workspaces = root.rawWorkspaces.filter(ws => ws?.id >= 1 && ws?.id <= 100).sort((a, b) => a.id - b.id);
+        let tempWorkspaceById = {};
+        for (var i = 0; i < root.workspaces.length; ++i) {
+            var ws = root.workspaces[i];
+            tempWorkspaceById[ws.id] = ws;
+        }
+        root.workspaceById = tempWorkspaceById;
+        root.workspaceIds = root.workspaces.map(ws => ws.id);
+    }
+
+    function rebuildMonitors() {
+        // Sorted by id: some consumers index this list by monitor id, as hyprctl orders it
+        root.monitors = root.rawMonitors.filter(m => m?.name !== undefined).sort((a, b) => a.id - b.id);
+    }
+
+    function rebuildActiveWorkspace() {
+        const ws = root.rawActiveWorkspace;
+        root.activeWorkspace = (ws && ws.id !== undefined) ? ws : null;
+    }
+
+    // Quickshell has no layer objects, so ask Hyprland's request socket
+    // directly. Hyprland answers and closes the connection.
+    Socket {
+        id: layersSocket
         property bool rerun: false
-        onExited: {
-            if (query.rerun) {
-                query.rerun = false;
-                query.running = true;
-            }
+        property string response: ""
+        path: Hyprland.requestSocketPath
+        parser: SplitParser {
+            splitMarker: ""
+            onRead: data => layersSocket.response += data
         }
-    }
-
-    HyprctlQuery {
-        id: getClients
-        command: ["/usr/bin/hyprctl", "clients", "-j"]
-        stdout: StdioCollector {
-            id: clientsCollector
-            onStreamFinished: {
-                root.windowList = JSON.parse(clientsCollector.text)
-                let tempWinByAddress = {};
-                for (var i = 0; i < root.windowList.length; ++i) {
-                    var win = root.windowList[i];
-                    tempWinByAddress[win.address] = win;
-                }
-                root.windowByAddress = tempWinByAddress;
-                root.addresses = root.windowList.map(win => win.address);
+        onConnectedChanged: {
+            if (connected) {
+                response = "";
+                write("j/layers");
+                flush();
+                return;
             }
-        }
-    }
-
-    HyprctlQuery {
-        id: getMonitors
-        command: ["/usr/bin/hyprctl", "monitors", "-j"]
-        stdout: StdioCollector {
-            id: monitorsCollector
-            onStreamFinished: {
-                root.monitors = JSON.parse(monitorsCollector.text);
+            try {
+                root.layers = JSON.parse(response);
+            } catch (e) {
+                console.warn("[HyprlandData] Could not parse layers:", e);
             }
-        }
-    }
-
-    HyprctlQuery {
-        id: getLayers
-        command: ["/usr/bin/hyprctl", "layers", "-j"]
-        stdout: StdioCollector {
-            id: layersCollector
-            onStreamFinished: {
-                root.layers = JSON.parse(layersCollector.text);
-            }
-        }
-    }
-
-    HyprctlQuery {
-        id: getWorkspaces
-        command: ["/usr/bin/hyprctl", "workspaces", "-j"]
-        stdout: StdioCollector {
-            id: workspacesCollector
-            onStreamFinished: {
-                var rawWorkspaces = JSON.parse(workspacesCollector.text);
-                // Filter out invalid workspace ids (e.g. lock-screen temp workspace 2147483647 - N)
-                root.workspaces = rawWorkspaces.filter(ws => ws.id >= 1 && ws.id <= 100);
-                let tempWorkspaceById = {};
-                for (var i = 0; i < root.workspaces.length; ++i) {
-                    var ws = root.workspaces[i];
-                    tempWorkspaceById[ws.id] = ws;
-                }
-                root.workspaceById = tempWorkspaceById;
-                root.workspaceIds = root.workspaces.map(ws => ws.id);
-            }
-        }
-    }
-
-    HyprctlQuery {
-        id: getActiveWorkspace
-        command: ["/usr/bin/hyprctl", "activeworkspace", "-j"]
-        stdout: StdioCollector {
-            id: activeWorkspaceCollector
-            onStreamFinished: {
-                root.activeWorkspace = JSON.parse(activeWorkspaceCollector.text);
+            if (rerun) {
+                rerun = false;
+                connected = true;
             }
         }
     }
