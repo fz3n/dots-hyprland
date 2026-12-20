@@ -117,7 +117,7 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
 
 ## illogical-impulse-python
 The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
-- `python-click`, `python-loguru`, `python-tqdm`, `python-gobject`, `gnome-desktop-4`
+- `python-gobject`, `gnome-desktop-4`
   - Used in `scripts/thumbnails/thumbgen.py`.
 - `python-numpy`, `python-opencv`
   - Used in `scripts/images/*.py` and `scripts/colors/scheme_for_image.py`.

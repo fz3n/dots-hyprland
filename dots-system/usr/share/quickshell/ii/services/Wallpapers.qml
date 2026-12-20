@@ -181,7 +181,7 @@ Singleton {
         if (!["normal", "large", "x-large", "xx-large"].includes(size)) throw new Error("Invalid thumbnail size");
         thumbgenProc.directory = root.directory
         thumbgenProc.running = false
-        thumbgenProc.command = [thumbgenScriptPath, "--size", size, "--machine_progress", "-d", FileUtils.trimFileProtocol(root.directory)]
+        thumbgenProc.command = [thumbgenScriptPath, "--size", size, "-d", FileUtils.trimFileProtocol(root.directory)]
         // console.log("[Wallpapers] Updating thumbnails with command ", thumbgenProc.command.join(" "))
         root.thumbnailGenerationProgress = 0
         thumbgenProc.running = true
