@@ -1,7 +1,7 @@
 groups=(illogical-impulse)
 pkgname=illogical-impulse-fonts-themes
 pkgver=1.0
-pkgrel=11
+pkgrel=12
 pkgdesc='Illogical Impulse Fonts and Theming Dependencies'
 arch=(any)
 license=(None)
@@ -16,6 +16,5 @@ depends=(
   ttf-jetbrains-mono-nerd
   ttf-material-symbols-variable
   ttf-readex-pro
-  ttf-rubik-vf
   ttf-twemoji
 )

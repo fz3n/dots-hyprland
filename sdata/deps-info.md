@@ -43,8 +43,6 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
   - Used in Quickshell config.
 
 ## illogical-impulse-basic
-- `bc`
-  - Used in `quickshell/ii/scripts/colors/switchwall.sh` for example.
 - `coreutils`
   - Too many executables involved, not sure where been used.
 - `cliphist`
@@ -85,9 +83,6 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
 - `ttf-readex-pro` (vendored)
   - Font name: `Readex Pro`
   - Used in Quickshell config.
-- `ttf-rubik-vf` (vendored)
-  - Font name: `Rubik`, `Rubik Light`
-  - Used in Hyprland, kdeglobals, matugen, qt5ct, qt6ct and Quickshell config.
 - `ttf-twemoji` (vendored)
   - Not explicitly used, but it may help as fallback for displaying emoji characters.
 
@@ -182,7 +177,7 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
   - The official Arch package (0.3.2 when this was written).
 - Extra dependencies (mainly Qt things) needed by the illogical-impulse Quickshell config:
   `qt6-5compat`, `qt6-avif-image-plugin` (vendored), `qt6-imageformats`, `qt6-svg`,
-  `qt6-translations`, `qt6-wayland`, `kirigami`, `kdialog`
+  `qt6-wayland`, `kirigami`, `kdialog`
 
 ## illogical-impulse-bibata-modern-classic-bin
 - [source](https://github.com/ful1e5/Bibata_Cursor)
