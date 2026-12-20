@@ -66,8 +66,6 @@ Tips:
   - Used in kde-material-you-colors config.
 - `darkly-bin`
   - `darkly` is supposed to be set as the theme for Qt apps, just have not figured out how to properly set it yet.
-- `eza`
-  - Used in Fish config: `alias ls 'eza --icons'`
 - `fontconfig`
   - Basic component which is nearly a must.
 - `kitty`
@@ -77,8 +75,6 @@ Tips:
 - `otf-space-grotesk`
   - [source](https://events.ccc.de/congress/2024/infos/styleguide.html)
   - Used in Quickshell and matugen config.
-- `starship`
-  - Used in Fish config.
 - `ttf-jetbrains-mono-nerd`
   - Font name: `JetBrains Mono NF`, `JetBrainsMono Nerd Font`.
   - Used in kdeglobals, kitty, qt5ct, qt6ct and Quickshell config.
