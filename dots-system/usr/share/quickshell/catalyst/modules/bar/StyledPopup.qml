@@ -33,10 +33,16 @@ LazyLoader {
         exclusionMode: ExclusionMode.Ignore
         exclusiveZone: 0
         margins {
-            left: root.QsWindow?.mapFromItem(
-                root.hoverTarget,
-                (root.hoverTarget.width - popupBackground.implicitWidth) / 2, 0
-            ).x ?? 0
+            left: {
+                // Center under the hovered item, but keep it on screen so
+                // popups for items in the corners aren't cut off
+                const x = root.QsWindow?.mapFromItem(
+                    root.hoverTarget,
+                    (root.hoverTarget.width - popupBackground.implicitWidth) / 2, 0
+                ).x ?? 0;
+                const maxX = (root.QsWindow?.window?.width ?? x) - popupWindow.implicitWidth;
+                return Math.max(0, Math.min(x, maxX));
+            }
             top: Appearance.sizes.barHeight
             bottom: Appearance.sizes.barHeight
         }

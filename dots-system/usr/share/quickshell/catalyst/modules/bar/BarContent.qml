@@ -107,7 +107,8 @@ Item { // Bar content region
             }
 
             Media {
-                visible: root.useShortenedForm < 2
+                id: media
+                visible: root.useShortenedForm < 2 && media.hasMedia // Hidden when nothing is playing
                 Layout.fillWidth: true
             }
         }
@@ -155,20 +156,10 @@ Item { // Bar content region
                 id: rightCenterGroupContent
                 anchors.fill: parent
 
-                ClockWidget {
-                    showDate: (Config.options.bar.verbose && root.useShortenedForm < 2)
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.fillWidth: true
-                }
-
                 UtilButtons {
                     visible: (Config.options.bar.verbose && root.useShortenedForm === 0)
                     Layout.alignment: Qt.AlignVCenter
-                }
-
-                BatteryIndicator {
-                    visible: (root.useShortenedForm < 2 && Battery.available)
-                    Layout.alignment: Qt.AlignVCenter
+                    Layout.fillWidth: true
                 }
             }
         }
@@ -289,6 +280,11 @@ Item { // Bar content region
                             id: notificationUnreadCount
                         }
                     }
+                    BatteryIndicator {
+                        visible: Battery.available
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.rightMargin: indicatorsRowLayout.realSpacing
+                    }
                     MaterialSymbol {
                         text: Network.materialSymbol
                         iconSize: Appearance.font.pixelSize.larger
@@ -299,6 +295,11 @@ Item { // Bar content region
                         visible: BluetoothStatus.available
                         text: BluetoothStatus.connected ? "bluetooth_connected" : BluetoothStatus.enabled ? "bluetooth" : "bluetooth_disabled"
                         iconSize: Appearance.font.pixelSize.larger
+                        color: rightSidebarButton.colText
+                    }
+                    ClockWidget {
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.leftMargin: indicatorsRowLayout.realSpacing
                         color: rightSidebarButton.colText
                     }
                 }
