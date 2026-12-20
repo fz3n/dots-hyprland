@@ -53,9 +53,18 @@ Singleton {
 
     reloadableId: "brightness"
 
-    onMonitorsChanged: {
+    // DDC/CI (external monitors) is opt-in: "ddcutil detect" probes every I2C bus and is slow.
+    readonly property bool ddcEnabled: Config.options.light.ddc.enable
+
+    onMonitorsChanged: root.detectMonitors()
+    onDdcEnabledChanged: root.detectMonitors()
+    function detectMonitors() {
         ddcMonitors = [];
-        ddcProc.running = true;
+        if (root.ddcEnabled) {
+            ddcProc.running = true;
+        } else {
+            root.ddcDetectFinished();
+        }
     }
 
     function initializeMonitor(i: int): void {
@@ -101,24 +110,18 @@ Singleton {
         property real brightness
         property real multipliedBrightness: Math.max(0, Math.min(1, brightness))
         property bool ready: false
-        property bool animateChanges: !monitor.isDdc
 
         onBrightnessChanged: {
             if (!monitor.ready) return;
             root.brightnessChanged();
         }
 
-        Behavior on multipliedBrightness {
-            enabled: monitor.animateChanges
-            NumberAnimation {
-                duration: 200
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Appearance.animationCurves.expressiveEffects
-            }
-        }
+        // One brightnessctl or ddcutil call per change, rate-limited. Key repeat
+        // and slider drags change the value many times a second.
         onMultipliedBrightnessChanged: {
-            if (monitor.animationEnabled) syncBrightness();
-            else setTimer.restart();
+            if (!monitor.ready) return;
+            if (monitor.isDdc) setTimer.restart(); // DDC monitors are slow and act weird with rapid changes
+            else if (!setTimer.running) setTimer.start();
         }
 
         function initialize() {
@@ -126,14 +129,22 @@ Singleton {
             const match = root.ddcMonitors.find(m => m.name === screen.name && !root.monitors.slice(0, root.monitors.indexOf(this)).some(mon => mon.busNum === m.busNum));
             isDdc = !!match;
             busNum = match?.busNum ?? "";
-            initProc.command = isDdc ? ["/usr/bin/ddcutil", "-b", busNum, "getvcp", "10", "--brief"] : ["/usr/bin/sh", "-c", `echo "a b c $(/usr/bin/brightnessctl g) $(/usr/bin/brightnessctl m)"`];
+            initProc.command = isDdc ? ["/usr/bin/ddcutil", "-b", busNum, "getvcp", "10", "--brief"] : ["/usr/bin/brightnessctl", "--class", "backlight", "-m", "info"];
             initProc.running = true;
         }
 
         readonly property Process initProc: Process {
             stdout: SplitParser {
                 onRead: data => {
-                    const [, , , current, max] = data.split(" ");
+                    let current, max;
+                    if (monitor.isDdc) {
+                        // "VCP 10 C <current> <max>"
+                        [, , , current, max] = data.split(" ");
+                    } else {
+                        // brightnessctl -m: "<device>,<class>,<current>,<percent>,<max>"
+                        [, , current, , max] = data.split(",");
+                    }
+                    if (!(parseInt(max) > 0)) return;
                     monitor.rawMaxBrightness = parseInt(max);
                     monitor.brightness = parseInt(current) / monitor.rawMaxBrightness;
                     monitor.ready = true;
@@ -144,10 +155,9 @@ Singleton {
             }
         }
 
-        // We need a delay for DDC monitors because they can be quite slow and might act weird with rapid changes
         property var setTimer: Timer {
             id: setTimer
-            interval: monitor.isDdc ? 300 : 0
+            interval: monitor.isDdc ? 300 : 50
             onTriggered: {
                 syncBrightness();
             }

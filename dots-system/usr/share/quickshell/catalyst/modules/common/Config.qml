@@ -298,6 +298,9 @@ Singleton {
             }
 
             property JsonObject light: JsonObject {
+                property JsonObject ddc: JsonObject {
+                    property bool enable: false // Detect external monitors with ddcutil at startup (slow)
+                }
                 property JsonObject night: JsonObject {
                     property bool automatic: true
                     property string from: "19:00" // Format: "HH:mm", 24-hour time
