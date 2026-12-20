@@ -14,9 +14,11 @@ MouseArea {
     readonly property bool isLow: percentage <= Config.options.battery.low / 100
 
     implicitWidth: batteryProgress.implicitWidth
-    implicitHeight: Appearance.sizes.barHeight
+    implicitHeight: batteryProgress.implicitHeight
 
     hoverEnabled: !Config.options.bar.tooltips.clickToShow
+    // Let clicks through to the sidebar button unless they open the popup
+    acceptedButtons: Config.options.bar.tooltips.clickToShow ? Qt.LeftButton : Qt.NoButton
 
     ClippedProgressBar {
         id: batteryProgress

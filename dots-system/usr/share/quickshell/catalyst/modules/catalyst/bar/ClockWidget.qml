@@ -4,43 +4,38 @@ import qs.services
 import QtQuick
 import QtQuick.Layouts
 
+// Time in brackets, e.g. "[ 18:22 ]". The date is in the hover popup.
 Item {
     id: root
-    property bool borderless: Config.options.bar.borderless
-    property bool showDate: Config.options.bar.verbose
+    property color color: Appearance.colors.colOnLayer1
     implicitWidth: rowLayout.implicitWidth
-    implicitHeight: Appearance.sizes.barHeight
+    implicitHeight: rowLayout.implicitHeight
+
+    component Bracket: StyledText {
+        font.pixelSize: Appearance.font.pixelSize.larger
+        color: Appearance.colors.colTertiaryActive
+    }
 
     RowLayout {
         id: rowLayout
         anchors.centerIn: parent
-        spacing: 4
+        spacing: 2
 
+        Bracket { text: "[" }
         StyledText {
             font.pixelSize: Appearance.font.pixelSize.large
-            color: Appearance.colors.colOnLayer1
+            color: root.color
             text: DateTime.time
         }
-
-        StyledText {
-            visible: root.showDate
-            font.pixelSize: Appearance.font.pixelSize.small
-            color: Appearance.colors.colOnLayer1
-            text: "•"
-        }
-
-        StyledText {
-            visible: root.showDate
-            font.pixelSize: Appearance.font.pixelSize.small
-            color: Appearance.colors.colOnLayer1
-            text: DateTime.longDate
-        }
+        Bracket { text: "]" }
     }
 
     MouseArea {
         id: mouseArea
         anchors.fill: parent
         hoverEnabled: !Config.options.bar.tooltips.clickToShow
+        // Let clicks through to the sidebar button unless they open the popup
+        acceptedButtons: Config.options.bar.tooltips.clickToShow ? Qt.LeftButton : Qt.NoButton
 
         ClockWidgetPopup {
             hoverTarget: mouseArea
