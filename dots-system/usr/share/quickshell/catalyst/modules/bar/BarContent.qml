@@ -107,7 +107,8 @@ Item { // Bar content region
             }
 
             Media {
-                visible: root.useShortenedForm < 2
+                id: media
+                visible: root.useShortenedForm < 2 && media.hasMedia // Hidden when nothing is playing
                 Layout.fillWidth: true
             }
         }
