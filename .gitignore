@@ -7,8 +7,6 @@ __pycache__/
 
 /dots-system/usr/share/quickshell/ii/.qmlls.ini
 
-# exp-update
-/.update-lock
 
 
 # Emacs auto backup file

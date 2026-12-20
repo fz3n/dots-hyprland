@@ -34,7 +34,25 @@ esac
 case "${SKIP_HYPRLAND}" in
   true) true;;
   *)
-    install_dir__sync dots/.config/hypr/hyprland "$XDG_CONFIG_HOME"/hypr/hyprland
+    # The default Lua config is installed root-owned in /usr/share/illogical-impulse/hypr/hyprland
+    # by install_shell_package. Older installs copied it to ~/.config/hypr/hyprland: keep the
+    # generated files from there, then move that folder aside.
+    old_hypr_defaults="${XDG_CONFIG_HOME}/hypr/hyprland"
+    if [ -d "$old_hypr_defaults" ]; then
+      if [ -f "$old_hypr_defaults/shellOverrides/main.lua" ] && [ ! -f "${XDG_CONFIG_HOME}/hypr/shellOverrides/main.lua" ]; then
+        x mkdir -p "${XDG_CONFIG_HOME}/hypr/shellOverrides"
+        x cp "$old_hypr_defaults/shellOverrides/main.lua" "${XDG_CONFIG_HOME}/hypr/shellOverrides/main.lua"
+      fi
+      if [ -f "$old_hypr_defaults/colors.lua" ] && [ ! -f "${XDG_CONFIG_HOME}/hypr/colors.lua" ]; then
+        x cp "$old_hypr_defaults/colors.lua" "${XDG_CONFIG_HOME}/hypr/colors.lua"
+      fi
+      x mv "$old_hypr_defaults" "${old_hypr_defaults}.old-$(date +%Y%m%d%H%M%S)"
+    fi
+    # Generated files: the shell writes shellOverrides/main.lua and matugen writes colors.lua
+    install_dir__ignore_existing "dots/.config/hypr/shellOverrides" "${XDG_CONFIG_HOME}/hypr/shellOverrides"
+    if [ ! -f "${XDG_CONFIG_HOME}/hypr/colors.lua" ]; then
+      install_file "dots/.config/hypr/colors.lua" "${XDG_CONFIG_HOME}/hypr/colors.lua"
+    fi
     if [ -f "${XDG_CONFIG_HOME}/hypr/hyprland.conf" ]; then
       mv "${XDG_CONFIG_HOME}/hypr/hyprland.conf" "${XDG_CONFIG_HOME}/hypr/hyprland.conf.old" # disable old config
       echo 'hyprland.conf has been renamed to hyprland.conf.old. This is to allow the new lua config to load.'
