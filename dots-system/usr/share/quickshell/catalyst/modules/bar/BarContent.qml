@@ -14,6 +14,8 @@ Item { // Bar content region
     property var screen: root.QsWindow.window?.screen
     property var brightnessMonitor: Brightness.getMonitorForScreen(screen)
     property real useShortenedForm: (Appearance.sizes.barHellaShortenScreenWidthThreshold >= screen?.width) ? 2 : (Appearance.sizes.barShortenScreenWidthThreshold >= screen?.width) ? 1 : 0
+    // The media item is only created while a player has a title to show
+    readonly property bool hasMedia: (StringUtils.cleanMusicTitle(MprisController.activePlayer?.trackTitle) || "") !== ""
     readonly property int centerSideModuleWidth: (useShortenedForm == 2) ? Appearance.sizes.barCenterSideModuleWidthHellaShortened : (useShortenedForm == 1) ? Appearance.sizes.barCenterSideModuleWidthShortened : Appearance.sizes.barCenterSideModuleWidth
 
     component VerticalBarSeparator: Rectangle {
@@ -77,12 +79,15 @@ Item { // Bar content region
             anchors.fill: parent
             spacing: 0
 
-            ActiveWindow {
+            // Hidden items are Loaders, so narrow screens don't create them at all
+            Loader {
+                active: root.useShortenedForm === 0
+                visible: active
                 Layout.leftMargin: 10 + Appearance.rounding.screenRounding
                 Layout.rightMargin: Appearance.rounding.screenRounding
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: root.useShortenedForm === 0
+                sourceComponent: ActiveWindow {}
             }
         }
     }
@@ -106,10 +111,12 @@ Item { // Bar content region
                 Layout.fillWidth: root.useShortenedForm === 2
             }
 
-            Media {
-                id: media
-                visible: root.useShortenedForm < 2 && media.hasMedia // Hidden when nothing is playing
+            Loader { // Only while something is playing
+                active: root.useShortenedForm < 2 && root.hasMedia
+                visible: active
                 Layout.fillWidth: true
+                Layout.fillHeight: true
+                sourceComponent: Media {}
             }
         }
 
@@ -156,10 +163,12 @@ Item { // Bar content region
                 id: rightCenterGroupContent
                 anchors.fill: parent
 
-                UtilButtons {
-                    visible: (Config.options.bar.verbose && root.useShortenedForm === 0)
+                Loader {
+                    active: Config.options.bar.verbose && root.useShortenedForm === 0
+                    visible: active
                     Layout.alignment: Qt.AlignVCenter
                     Layout.fillWidth: true
+                    sourceComponent: UtilButtons {}
                 }
             }
         }
@@ -280,10 +289,12 @@ Item { // Bar content region
                             id: notificationUnreadCount
                         }
                     }
-                    BatteryIndicator {
-                        visible: Battery.available
+                    Loader {
+                        active: Battery.available
+                        visible: active
                         Layout.alignment: Qt.AlignVCenter
                         Layout.rightMargin: indicatorsRowLayout.realSpacing
+                        sourceComponent: BatteryIndicator {}
                     }
                     MaterialSymbol {
                         text: Network.materialSymbol
@@ -305,11 +316,14 @@ Item { // Bar content region
                 }
             }
 
-            SysTray {
-                visible: root.useShortenedForm === 0
+            Loader {
+                active: root.useShortenedForm === 0
+                visible: active
                 Layout.fillWidth: false
                 Layout.fillHeight: true
-                invertSide: Config?.options.bar.bottom
+                sourceComponent: SysTray {
+                    invertSide: Config?.options.bar.bottom
+                }
             }
 
             Item {
