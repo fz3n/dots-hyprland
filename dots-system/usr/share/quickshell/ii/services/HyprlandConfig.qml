@@ -16,39 +16,31 @@ Singleton {
     
     signal reloaded()
 
+    // The script writes the override file of the user running it:
+    // $XDG_CONFIG_HOME/hypr/shellOverrides/main.lua, the same file hyprland.lua loads.
+    // Keys and values are passed as separate arguments, never through a shell.
     readonly property string configuratorScriptPath: Quickshell.shellPath("scripts/hyprland/hyprconfigurator.py")
-    readonly property string shellOverridesPath: FileUtils.trimFileProtocol(`${Directories.config}/hypr/shellOverrides/main.lua`)
 
     function set(key: string, value: var) {
-        Quickshell.execDetached(["/usr/bin/bash", "-c", //
-            `${root.configuratorScriptPath} --file ${root.shellOverridesPath} --set "${key}" "${value}"` //
-        ])
+        root.setMany({ [key]: value });
     }
-    
+
     function setMany(entries: var) {
-        let args = ""
-        for (let key in entries) {
-            args += `--set "${key}" "${entries[key]}" `
-        }
-        Quickshell.execDetached(["/usr/bin/bash", "-c", //
-            `${root.configuratorScriptPath} --file ${root.shellOverridesPath} ${args}` //
-        ])
+        let args = [];
+        for (let key in entries)
+            args.push("--set", key, String(entries[key]));
+        Quickshell.execDetached([root.configuratorScriptPath, ...args]);
     }
-    
+
     function reset(key: string) {
-        Quickshell.execDetached(["/usr/bin/bash", "-c", //
-            `${root.configuratorScriptPath} --file ${root.shellOverridesPath} --reset "${key}"` //
-        ])
+        root.resetMany([key]);
     }
-    
+
     function resetMany(keys: list<string>) {
-        let args = ""
-        for (let i = 0; i < keys.length; i++) {
-            args += `--reset "${keys[i]}" `
-        }
-        Quickshell.execDetached(["/usr/bin/bash", "-c", //
-            `${root.configuratorScriptPath} --file ${root.shellOverridesPath} ${args}` //
-        ])
+        let args = [];
+        for (let i = 0; i < keys.length; i++)
+            args.push("--reset", keys[i]);
+        Quickshell.execDetached([root.configuratorScriptPath, ...args]);
     }
 
     Connections {
