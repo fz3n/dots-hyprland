@@ -41,13 +41,21 @@ MouseArea {
 
                 MaterialSymbol {
                     id: boltIcon
+                    // Grows in from nothing when charging starts and shrinks away when it stops
+                    property real reveal: (isCharging && percentage < 1) ? 1 : 0
+                    Behavior on reveal {
+                        animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+                    }
                     Layout.alignment: Qt.AlignVCenter
-                    Layout.leftMargin: -2
-                    Layout.rightMargin: -2
+                    Layout.leftMargin: -2 * reveal
+                    Layout.rightMargin: -2 * reveal
+                    Layout.preferredWidth: implicitWidth * reveal
+                    visible: reveal > 0
+                    opacity: reveal
+                    scale: 0.5 + 0.5 * reveal
                     fill: 1
                     text: "bolt"
                     iconSize: Appearance.font.pixelSize.smaller
-                    visible: isCharging && percentage < 1 // TODO: animation
                 }
                 StyledText {
                     Layout.alignment: Qt.AlignVCenter
