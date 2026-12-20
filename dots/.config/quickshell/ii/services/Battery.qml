@@ -80,7 +80,7 @@ Singleton {
 
     onIsSuspendingAndNotChargingChanged: {
         if (root.available && isSuspendingAndNotCharging) {
-            Quickshell.execDetached(["systemctl", "suspend"]);
+            Quickshell.execDetached(["/usr/bin/systemctl", "suspend"]);
         }
     }
 

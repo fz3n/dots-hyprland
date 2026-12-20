@@ -22,7 +22,7 @@ QuickToggleModel {
     }
 
     altAction: () => {
-        Quickshell.execDetached(["easyeffects"])
+        Quickshell.execDetached(["/usr/bin/easyeffects"])
         GlobalStates.sidebarRightOpen = false
     }
 

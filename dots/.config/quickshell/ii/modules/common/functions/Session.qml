@@ -21,7 +21,7 @@ Singleton {
     }
 
     function suspend() {
-        Quickshell.execDetached(["systemctl", "suspend"]);
+        Quickshell.execDetached(["/usr/bin/systemctl", "suspend"]);
     }
 
     function logout() {
@@ -34,21 +34,21 @@ Singleton {
     }
 
     function hibernate() {
-        Quickshell.execDetached(["systemctl", "hibernate"]);
+        Quickshell.execDetached(["/usr/bin/systemctl", "hibernate"]);
     }
 
     function poweroff() {
         closeAllWindows();
-        Quickshell.execDetached(["systemctl", "poweroff"]);
+        Quickshell.execDetached(["/usr/bin/systemctl", "poweroff"]);
     }
 
     function reboot() {
         closeAllWindows();
-        Quickshell.execDetached(["systemctl", "reboot"]);
+        Quickshell.execDetached(["/usr/bin/systemctl", "reboot"]);
     }
 
     function rebootToFirmware() {
         closeAllWindows();
-        Quickshell.execDetached(["systemctl", "reboot", "--firmware-setup"]);
+        Quickshell.execDetached(["/usr/bin/systemctl", "reboot", "--firmware-setup"]);
     }
 }

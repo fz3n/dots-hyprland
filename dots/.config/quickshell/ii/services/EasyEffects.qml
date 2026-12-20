@@ -25,12 +25,12 @@ Singleton {
 
     function disable() {
         root.active = false
-        Quickshell.execDetached(["bash", "-c", "pkill easyeffects"])
+        Quickshell.execDetached(["/usr/bin/pkill", "easyeffects"])
     }
 
     function enable() {
         root.active = true
-        Quickshell.execDetached(["bash", "-c", "easyeffects --hide-window --service-mode"])
+        Quickshell.execDetached(["/usr/bin/easyeffects", "--hide-window", "--service-mode"])
     }
 
     function toggle() {
@@ -44,7 +44,7 @@ Singleton {
     Process {
         id: fetchAvailabilityProc
         running: true
-        command: ["bash", "-c", "command -v easyeffects"]
+        command: ["/usr/bin/test", "-x", "/usr/bin/easyeffects"]
         onExited: (exitCode, exitStatus) => {
             root.available = exitCode === 0
         }
@@ -53,7 +53,7 @@ Singleton {
     Process {
         id: fetchActiveStateProc
         running: true
-        command: ["bash", "-c", "pidof easyeffects"]
+        command: ["/usr/bin/pidof", "easyeffects"]
         onExited: (exitCode, exitStatus) => {
             root.active = exitCode === 0
         }

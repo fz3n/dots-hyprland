@@ -79,7 +79,7 @@ check_and_prompt_upscale() {
                 -A "open_upscayl=Open Upscayl"\
                 -a "Wallpaper switcher")
             if [[ "$action" == "open_upscayl" ]]; then
-                nohup upscayl > /dev/null 2>&1 &
+                /usr/bin/nohup /usr/bin/upscayl > /dev/null 2>&1 &
             fi
         fi
     fi

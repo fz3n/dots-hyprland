@@ -6,7 +6,7 @@ end
 
 local qsScripts = "$HOME/.config/quickshell/$qsConfig/scripts"
 local hyprScripts = "$HOME/.config/hypr/hyprland/scripts"
-local qsIpcCall = "qs -c $qsConfig ipc call"
+local qsIpcCall = "/usr/bin/qs -c $qsConfig ipc call"
 
 local searchToggle = hl.dsp.exec_cmd(qsIpcCall .. " search toggle")
 hl.bind("SUPER + SUPER_L", searchToggle,
@@ -102,7 +102,7 @@ hl.bind("SUPER + code:86", function() zoomfunction(0.3) end, { repeating = true 
 
 --##! Media
 local mediaNextCommand =
-"playerctl next"
+"/usr/bin/playerctl next"
 hl.bind("SUPER + SHIFT + N", hl.dsp.exec_cmd(mediaNextCommand), { locked = true, description = "Media: Next track" })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd(mediaNextCommand), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
@@ -309,11 +309,11 @@ hl.bind("SUPER + ALT + Equal",
 
 --##! Session
 hl.bind("SUPER + L", hl.dsp.exec_cmd("loginctl lock-session"), { description = "Session: Lock" })
-hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("systemctl suspend"),
+hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("/usr/bin/systemctl suspend"),
     { locked = true, description = "Session: Sleep" }) -- Sleep
--- hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("systemctl suspend"), {locked = true} ) -- # [hidden] Suspend when laptop lid is closed, uncomment if for whatever reason it's not the default behavior
+-- hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("/usr/bin/systemctl suspend"), {locked = true} ) -- # [hidden] Suspend when laptop lid is closed, uncomment if for whatever reason it's not the default behavior
 
-hl.bind("CTRL + SHIFT + ALT + SUPER + Delete", hl.dsp.exec_cmd("systemctl poweroff"),
+hl.bind("CTRL + SHIFT + ALT + SUPER + Delete", hl.dsp.exec_cmd("/usr/bin/systemctl poweroff"),
     { description = "Session: Shut down" }) -- # [hidden] Power off
 
 

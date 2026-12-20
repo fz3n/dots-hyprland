@@ -135,10 +135,10 @@ Singleton {
                 property string network: "kcmshell6 kcm_networkmanagement"
                 property string manageUser: "kcmshell6 kcm_users"
                 property string networkEthernet: "kcmshell6 kcm_networkmanagement"
-                property string taskManager: "kitty -1 btop"
+                property string taskManager: "/usr/bin/kitty -1 /usr/bin/btop"
                 property string terminal: "kitty -1" // This is only for shell actions
                 property string update: "kitty -1 --hold=yes fish -i -c 'pkexec pacman -Syu'"
-                property string volumeMixer: "pavucontrol-qt"
+                property string volumeMixer: "/usr/bin/pavucontrol-qt"
             }
 
             property JsonObject background: JsonObject {
