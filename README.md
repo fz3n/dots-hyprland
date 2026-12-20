@@ -28,12 +28,17 @@ problems with this fork upstream.
   installer assumes an Arch-based system.
 - No AUR helper: packages that aren't in the official repos are vendored as PKGBUILDs under
   `sdata/dist-arch/vendored` and built with `makepkg`. These are fonts, themes,
-  `qt6-avif-image-plugin`, `gtksourceviewmm`, `python-materialyoucolor` and
+  `qt6-avif-image-plugin`, `mpvpaper`, `python-materialyoucolor` and
   `kde-material-you-colors`.
 - Quickshell comes from the official `quickshell` package (0.3.2), not a self-built
   `quickshell-git`.
 - The Python scripts run with `/usr/bin/python3` and pacman packages. There is no uv venv
   and no pip downloads.
+- The meta packages list only what the dotfiles use. Removed MicroTeX, fuzzel, wtype,
+  systemsettings, polkit-kde-agent, plasma-nm and unused Qt modules and build tools. Added
+  what was used but undeclared (grim, ffmpeg, easyeffects, mpvpaper, libnotify, libsecret,
+  xdg-utils) and an `illogical-impulse-apps` package with firefox, vim, libreoffice and btop.
+  Network settings open `nm-connection-editor`.
 
 ### Deterministic behavior
 - Each role uses one fixed program: kitty, dolphin, firefox, vim, libreoffice,

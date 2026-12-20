@@ -72,13 +72,9 @@ check_and_prompt_upscale() {
             img_height=$(/usr/bin/identify -format "%h" "$img" 2>/dev/null)
         fi
         if [[ "$img_width" -lt "$min_width_desired" || "$img_height" -lt "$min_height_desired" ]]; then
-            action=$(/usr/bin/notify-send "Upscale?" \
+            /usr/bin/notify-send "Low resolution wallpaper" \
                 "Image resolution (${img_width}x${img_height}) is lower than screen resolution (${min_width_desired}x${min_height_desired})" \
-                -A "open_upscayl=Open Upscayl"\
-                -a "Wallpaper switcher")
-            if [[ "$action" == "open_upscayl" ]]; then
-                /usr/bin/nohup /usr/bin/upscayl > /dev/null 2>&1 &
-            fi
+                -a "Wallpaper switcher"
         fi
     fi
 }

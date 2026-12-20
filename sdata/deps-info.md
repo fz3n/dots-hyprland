@@ -9,6 +9,17 @@ Tips:
 - For each package included in the local `PKGBUILD`s which name does **not** have prefix `illogical-impulse-`, for example `rsync`, it's either from [Arch Linux Packages](https://archlinux.org/packages) or vendored under `sdata/dist-arch/vendored/` (a local copy of a package that is not in the official repos). Search the package name on Arch Linux Packages, or read the vendored `PKGBUILD`, to get the info (e.g. what executable(s) the package provides).
 
 # Meta packages
+## illogical-impulse-apps
+The fixed apps that keybinds and the shell launch. Change them in `~/.config/hypr/custom/variables.lua`.
+- `firefox`
+  - Browser.
+- `vim`
+  - Text editor.
+- `libreoffice-fresh`
+  - Office suite.
+- `btop`
+  - Task manager.
+
 ## illogical-impulse-audio
 - `cava`
   - Used in Quickshell config.
@@ -17,11 +28,13 @@ Tips:
 - `wireplumber`
   - Not explicitly used.
 - `pipewire-pulse`
-  - not explicitly used.
-- `libdbusmenu-gtk3`
-  - not explicitly used.
+  - Not explicitly used.
 - `playerctl`
   - Used in Hyprland and Quickshell config.
+- `easyeffects`
+  - Used in Quickshell config (EasyEffects toggle).
+- `ffmpeg`
+  - Provides `ffplay`, used by Quickshell to play system sounds.
 
 ## illogical-impulse-backlight
 - `brightnessctl`
@@ -36,18 +49,16 @@ Tips:
   - Too many executables involved, not sure where been used.
 - `cliphist`
   - Used in Hyprland and Quickshell config.
-- `cmake`
-  - Used in building quickshell and MicroTeX.
-- `curl`
-  - Used in Quickshell config.
-- `wget`
-  - Used in Quickshell config.
-- `ripgrep`
-  - Not sure where been used.
 - `jq`
   - Widely used.
 - `xdg-user-dirs`
   - Used in Hyprland and Quickshell config.
+- `xdg-utils`
+  - Provides `xdg-open`, used in Quickshell config.
+- `libnotify`
+  - Provides `notify-send`, used in Hyprland and Quickshell scripts.
+- `libsecret`
+  - Provides `secret-tool`, used by the Quickshell keyring service.
 - `rsync`
   - Used in install script.
 - `go-yq`
@@ -66,10 +77,6 @@ Tips:
   - `darkly` is supposed to be set as the theme for Qt apps, just have not figured out how to properly set it yet.
 - `fontconfig`
   - Basic component which is nearly a must.
-- `kitty`
-  - Used in fuzzel, Hyprland, kdeglobals and Quickshell config; kitty config is also included as dots.
-- `matugen-bin`
-  - Used in Quickshell.
 - `otf-space-grotesk` (vendored)
   - [source](https://github.com/floriankarsten/space-grotesk)
   - Used in Quickshell and matugen config.
@@ -98,20 +105,9 @@ Tips:
 
 ## illogical-impulse-kde
 - `bluedevil`
-  - Provide command `kcmshell6 kcm_bluetooth` used by Quickshell bluetooth functionality.
-- `gnome-keyring`
-  - Provide executable `gnome-keyring-daemon`, used in Hyprland and Quickshell config.
-- `networkmanager`
-  - Basic component.
-- `plasma-nm`
-  - Provide command `kcmshell6 kcm_networkmanagement` used by Quickshell network functionality.
-- `polkit-kde-agent`
-  - Basic component.
+  - Provides `kcmshell6 kcm_bluetooth` used by Quickshell bluetooth functionality.
 - `dolphin`
   - Used in Hyprland and Quickshell config.
-- `systemsettings`
-  - Used in Hyprland `keybinds.conf`.
-
 
 ## illogical-impulse-portal
 - `xdg-desktop-portal`
@@ -135,6 +131,8 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
   - Used by the matugen KDE wrapper to theme Qt apps.
 
 ## illogical-impulse-screencapture
+- `grim`
+  - Used in Hyprland and Quickshell config for screenshots.
 - `slurp`
   - Used in Hyprland and Quickshell config.
 - `swappy`
@@ -146,18 +144,23 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
 - `wf-recorder`
   - Used in Quickshell config.
 
-
 ## illogical-impulse-toolkit
+- `kitty`
+  - The terminal. Used in Hyprland, kdeglobals and Quickshell config; kitty config is also included as dots.
+- `gnome-keyring`
+  - Provides `gnome-keyring-daemon`, used in Hyprland and Quickshell config.
+- `networkmanager`
+  - Basic component. Quickshell's network service uses `nmcli`.
+- `nm-connection-editor`
+  - Opened by the Quickshell network settings buttons.
 - `upower`
   - Used in Quickshell config.
-- `wtype`
-  - Used in Hyprland `scripts/fuzzel-emoji.sh`
 - `ydotool`
   - Used in Quickshell config.
 
 ## illogical-impulse-widgets
-- `fuzzel`
-  - Used in Hyprland and Quickshell config; its config is also included.
+- `matugen`
+  - Used in Quickshell.
 - `glib2`
   - Provides executable `gsettings`
   - Used in install script, also in matugen and quickshell config.
@@ -173,21 +176,18 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
 - `libqalculate`
   - Used in Quickshell config, providing math ability in searchbar.
   - Note that `qalc` is the needed executable, provided by [libqalculate](https://archlinux.org/packages/extra/x86_64/libqalculate).
-
+- `mpvpaper` (vendored)
+  - [source](https://github.com/GhostNaN/mpvpaper)
+  - Plays video wallpapers.
 
 # Actual packages
 ## illogical-impulse-quickshell
 - `quickshell`
   - The official Arch package (0.3.2 when this was written).
 - Extra dependencies (mainly Qt things) needed by the illogical-impulse Quickshell config:
-  `qt6-5compat`, `qt6-avif-image-plugin` (vendored), `qt6-imageformats`, `qt6-multimedia`,
-  `qt6-quicktimeline`, `qt6-sensors`, `qt6-svg`, `qt6-tools`, `qt6-translations`, `qt6-virtualkeyboard`,
-  `qt6-wayland`, `kirigami`, `kdialog`, `syntax-highlighting`
+  `qt6-5compat`, `qt6-avif-image-plugin` (vendored), `qt6-imageformats`, `qt6-svg`,
+  `qt6-translations`, `qt6-wayland`, `kirigami`, `kdialog`
 
 ## illogical-impulse-bibata-modern-classic-bin
 - [source](https://github.com/ful1e5/Bibata_Cursor)
 - Used in Hyprland config, not necessary.
-
-## illogical-impulse-microtex-git
-- [source](https://github.com/NanoMichael/MicroTeX)
-- This package will be installed as `/opt/MicroTeX`.

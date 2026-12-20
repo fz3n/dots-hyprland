@@ -1,16 +1,17 @@
 groups=(illogical-impulse)
 pkgname=illogical-impulse-widgets
 pkgver=1.0
-pkgrel=9
+pkgrel=10
 pkgdesc='Illogical Impulse Widget Dependencies'
 arch=(any)
 license=(None)
 depends=(
-  fuzzel
+  matugen
   glib2
   imagemagick
   hypridle
   hyprlock
   hyprpicker
   libqalculate
+  mpvpaper # video wallpapers (vendored)
 )
