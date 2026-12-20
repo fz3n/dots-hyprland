@@ -76,6 +76,16 @@ Variants {
         Item {
             anchors.fill: parent
 
+            // While locked, this surface sits on the overlay layer and is the only thing between the
+            // transparent lock surface and the session (Hyprland renders it through session_lock_xray).
+            // Keep it opaque even when the wallpaper is a video, is still loading or failed to load,
+            // so windows and layers below it can never show on the lock screen.
+            Rectangle {
+                anchors.fill: parent
+                visible: GlobalStates.screenLocked
+                color: Appearance.m3colors.m3background
+            }
+
             // Wallpaper
             StyledImage {
                 id: wallpaper

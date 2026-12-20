@@ -46,8 +46,9 @@ LockScreen {
             let dispatchers = [];
             for (const monitor of Hyprland.monitors.values) {
                 const wsId = monitor.activeWorkspace?.id;
+                // Skip only this monitor, so one monitor without a workspace doesn't leave the others' windows in place
                 if (wsId === undefined)
-                    return;
+                    continue;
                 saved[monitor.name] = wsId;
                 dispatchers.push(`hl.dsp.focus({monitor="${monitor.name}"})`);
                 dispatchers.push(`hl.dsp.focus({workspace=${2147483647 - wsId}})`);
