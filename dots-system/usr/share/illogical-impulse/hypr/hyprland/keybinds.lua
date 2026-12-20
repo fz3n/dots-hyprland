@@ -1,6 +1,6 @@
 require("hyprland.lib")
 require("hyprland.variables")
-if is_file_exists(HOME .. "/.config/hypr/custom/variables.lua") then
+if is_file_exists(HYPR_CONFIG_DIR .. "/custom/variables.lua") then
     require("custom.variables")
 end
 
