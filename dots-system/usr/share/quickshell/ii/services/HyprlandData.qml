@@ -219,28 +219,40 @@ Singleton {
     }
 
     // Quickshell has no layer objects, so ask Hyprland's request socket
-    // directly. Hyprland answers and closes the connection.
+    // directly. Hyprland closes the connection right after answering, which
+    // Quickshell would log as a PeerClosedError. So we close it ourselves as
+    // soon as the reply parses as complete JSON.
     Socket {
         id: layersSocket
         property bool rerun: false
         property string response: ""
+        property bool answered: false
         path: Hyprland.requestSocketPath
         parser: SplitParser {
             splitMarker: ""
-            onRead: data => layersSocket.response += data
+            onRead: data => {
+                layersSocket.response += data;
+                let parsed;
+                try {
+                    parsed = JSON.parse(layersSocket.response);
+                } catch (e) {
+                    return; // Partial reply; wait for more
+                }
+                root.layers = parsed;
+                layersSocket.answered = true;
+                layersSocket.connected = false;
+            }
         }
         onConnectedChanged: {
             if (connected) {
                 response = "";
+                answered = false;
                 write("j/layers");
                 flush();
                 return;
             }
-            try {
-                root.layers = JSON.parse(response);
-            } catch (e) {
-                console.warn("[HyprlandData] Could not parse layers:", e);
-            }
+            if (!answered)
+                console.warn("[HyprlandData] No complete layers reply from Hyprland");
             if (rerun) {
                 rerun = false;
                 connected = true;
