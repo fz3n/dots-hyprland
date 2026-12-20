@@ -7,12 +7,6 @@
 
 printf "${STY_CYAN}[$0]: Hi there! Before we start:${STY_RST}\n"
 printf "\n"
-printf "${STY_PURPLE}${STY_BOLD}[NEW] illogical-impulse is now powered by Quickshell.${STY_RST}\n"
-printf "${STY_PURPLE}"
-printf '# NOTE: illogical-impulse on AGS is no longer supported.\n'
-printf '# If you were using the old version with AGS and would like to keep it, do not run this script.\n'
-printf "\n"
-pause
 printf "${STY_CYAN}${STY_BOLD}Quick overview about what this script does:${STY_RST}\n"
 printf "${STY_CYAN}"
 printf "  1. Install dependencies.\n"
@@ -30,21 +24,17 @@ printf "${STY_RST}"
 printf "\n"
 pause
 
-case $ask in
-  false) true ;;
-  *) 
-    printf "${STY_BLUE}"
-    printf "${STY_BOLD}Do you want to confirm every time before a command executes?${STY_RST}\n"
-    printf "${STY_BLUE}"
-    printf "  y = Yes, ask me before executing each of them. (DEFAULT)\n"
-    printf "  n = No, I know everything this script will do, just execute them automatically.\n"
-    printf "  a = Abort.\n"
-    read -p "===> [Y/n/a]: " p
-    case $p in
-      n) ask=false ;;
-      a) exit 1 ;;
-      *) ask=true ;;
-    esac
-    printf "${STY_RST}"
-    ;;
-esac
+if [[ $ask == true ]]; then
+  printf "${STY_BLUE}"
+  printf "${STY_BOLD}Do you want to confirm every time before a command executes?${STY_RST}\n"
+  printf "${STY_BLUE}"
+  printf "  y = Yes, ask me before executing each of them. (DEFAULT)\n"
+  printf "  n = No, I know everything this script will do, just execute them automatically.\n"
+  printf "  a = Abort.\n"
+  read -p "===> [Y/n/a]: " p
+  case $p in
+    n) ask=false ;;
+    a) exit 1 ;;
+  esac
+  printf "${STY_RST}"
+fi

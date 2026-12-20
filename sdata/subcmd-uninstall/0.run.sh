@@ -27,13 +27,19 @@ function view_listfile(){
 
 function edit_listfile(){
   local listfile="$1"
-  for ed in "$EDITOR" nano vim nvim vi; do
-    if command -v $ed >/dev/null; then
-      x $ed "$listfile"
-      return
-    fi
-  done
-  printf "Failed to find an available editor, please manually edit \"$listfile\".\n"
+  if [[ -z "$EDITOR" ]]; then
+    printf "\$EDITOR is not set, please manually edit \"$listfile\".\n"
+    return
+  fi
+  x "$EDITOR" "$listfile"
+}
+
+function remove_target(){
+  if [[ -d "$1" ]]; then
+    x rm -r -- "$1"
+  else
+    x rm -- "$1"
+  fi
 }
 
 function delete_targets(){
@@ -44,32 +50,16 @@ function delete_targets(){
     if [[ ! -e "$path" ]]; then
       printf "${STY_YELLOW}Target \"$path\" inexists, skipping...${STY_RST}\n"
       continue
-    elif [[ "$path" == "$HOME"* ]]; then
-      if [[ -d "$path" ]]; then
-		x rm -r -- "$path"
-	else
-		x rm -- "$path"
-	fi
-
+    elif [[ "$path" == "$HOME"/* ]]; then
+      remove_target "$path"
     else
       while true; do
         printf "WARNING: Target \"$path\" is not under \$HOME. Still delete it?\ny=Yes, delete it;\nn=No, skip this one\n"
         read -n1 -p "> " ans < /dev/tty
         echo
         case "$ans" in
-          y|Y)
-	    if [[ -d "$path" ]]; then
-		    x rm -r -- "$path"
-	    else
-		    x rm -- "$path"
-	    fi
-            break 1
-            ;;
-          n|N)
-            break 1
-            ;;
-          *)
-            ;;
+          y|Y) remove_target "$path"; break ;;
+          n|N) break ;;
         esac
       done
     fi
@@ -104,12 +94,23 @@ function deletion_prompt(){
   done
 }
 
+# Folders that held installed files, e.g. ~/.config/kitty. After the deletion,
+# only these are scanned for empty folders, instead of all of ~/.config.
+installed_dirs=()
+while IFS= read -r path; do
+  for base in "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"; do
+    if [[ "$path" == "$base"/*/* ]]; then
+      rest="${path#"$base"/}"
+      installed_dirs+=("$base/${rest%%/*}")
+    fi
+  done
+done < "${INSTALLED_LISTFILE}"
+
 deletion_prompt "${INSTALLED_LISTFILE}"
 
 empty_dir_listfile=$(mktemp)
-scan_paths=(${XDG_CONFIG_HOME} "${XDG_DATA_HOME}"/konsole)
-for dir in "${scan_paths[@]}"; do
-  find "$dir" -type d -empty -print >> $empty_dir_listfile
+for dir in "${installed_dirs[@]}"; do
+  [[ -d "$dir" ]] && find "$dir" -type d -empty -print >> "$empty_dir_listfile"
 done
 x dedup_and_sort_listfile "$empty_dir_listfile" "$empty_dir_listfile"
 deletion_prompt "$empty_dir_listfile"
