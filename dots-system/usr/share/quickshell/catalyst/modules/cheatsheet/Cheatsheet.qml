@@ -26,11 +26,10 @@ Scope { // Scope
 
     Loader {
         id: cheatsheetLoader
-        active: false
+        active: GlobalStates.cheatsheetOpen
 
-        sourceComponent: PanelWindow { // Window
+        sourceComponent: PopupPanel {
             id: cheatsheetRoot
-            visible: cheatsheetLoader.active
 
             anchors {
                 top: true
@@ -40,31 +39,18 @@ Scope { // Scope
             }
 
             function hide() {
-                cheatsheetLoader.active = false;
+                GlobalStates.cheatsheetOpen = false;
             }
+            onDismissed: hide()
             exclusiveZone: 0
             implicitWidth: cheatsheetBackground.width + Appearance.sizes.elevationMargin * 2
             implicitHeight: cheatsheetBackground.height + Appearance.sizes.elevationMargin * 2
             WlrLayershell.namespace: "quickshell:cheatsheet"
             // Setting this value makes it take its sweet time to open
             // WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-            color: "transparent"
 
             mask: Region {
                 item: cheatsheetBackground
-            }
-
-            Component.onCompleted: {
-                GlobalFocusGrab.addDismissable(cheatsheetRoot);
-            }
-            Component.onDestruction: {
-                GlobalFocusGrab.removeDismissable(cheatsheetRoot);
-            }
-            Connections {
-                target: GlobalFocusGrab
-                function onDismissed() {
-                    cheatsheetRoot.hide();
-                }
             }
 
             // Background
@@ -178,46 +164,9 @@ Scope { // Scope
         }
     }
 
-    IpcHandler {
-        target: "cheatsheet"
-
-        function toggle(): void {
-            cheatsheetLoader.active = !cheatsheetLoader.active;
-        }
-
-        function close(): void {
-            cheatsheetLoader.active = false;
-        }
-
-        function open(): void {
-            cheatsheetLoader.active = true;
-        }
-    }
-
-    GlobalShortcut {
-        name: "cheatsheetToggle"
-        description: "Toggles cheatsheet on press"
-
-        onPressed: {
-            cheatsheetLoader.active = !cheatsheetLoader.active;
-        }
-    }
-
-    GlobalShortcut {
-        name: "cheatsheetOpen"
-        description: "Opens cheatsheet on press"
-
-        onPressed: {
-            cheatsheetLoader.active = true;
-        }
-    }
-
-    GlobalShortcut {
-        name: "cheatsheetClose"
-        description: "Closes cheatsheet on press"
-
-        onPressed: {
-            cheatsheetLoader.active = false;
-        }
+    PanelControls {
+        name: "cheatsheet"
+        stateName: "cheatsheetOpen"
+        description: "cheatsheet"
     }
 }

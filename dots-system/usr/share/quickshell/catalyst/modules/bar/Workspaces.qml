@@ -328,9 +328,6 @@ ButtonMouseArea {
                 root.superPressAndHeld = false;
             }
         }
-        function onSuperReleaseMightTriggerChanged() {
-            superPressAndHeldTimer.stop();
-        }
     }
 
     component WorkspaceLayout: Row {

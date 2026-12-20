@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.modules.common
 import qs.modules.common.functions
 
@@ -13,9 +12,24 @@ StyledImage {
     asynchronous: true
     fillMode: Image.PreserveAspectFit
 
+    // Icon by extension. This used to run `file --mime` once per file shown.
+    readonly property var mimeIconByExtension: ({
+        "gif": "image-gif",
+        "mp4": "video-mp4",
+        "webm": "video-webm",
+        "mkv": "video-x-matroska",
+        "avi": "video-x-msvideo",
+        "mov": "video-quicktime"
+    })
+
     source: {
-        if (!fileModelData.fileIsDir)
-            return Quickshell.iconPath("application-x-zerosize");
+        if (!fileModelData.fileIsDir) {
+            const name = fileModelData.fileName.toLowerCase();
+            if (Images.isValidImageByName(name))
+                return fileModelData.fileUrl;
+            const extension = name.includes(".") ? name.split(".").pop() : "";
+            return Quickshell.iconPath(root.mimeIconByExtension[extension] ?? "application-octet-stream", "image-missing");
+        }
 
         if ([Directories.documents, Directories.downloads, Directories.music, Directories.pictures, Directories.videos].some(dir => FileUtils.trimFileProtocol(dir) === fileModelData.filePath))
             return Quickshell.iconPath(`folder-${fileModelData.fileName.toLowerCase()}`);
@@ -26,16 +40,5 @@ StyledImage {
     onStatusChanged: {
         if (status === Image.Error)
             source = Quickshell.iconPath("error");
-    }
-
-    Process {
-        running: !fileModelData.fileIsDir
-        command: ["/usr/bin/file", "--mime", "-b", fileModelData.filePath]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const mime = text.split(";")[0].replace("/", "-");
-                root.source = Images.validImageTypes.some(t => mime === `image-${t}`) ? fileModelData.fileUrl : Quickshell.iconPath(mime, "image-missing");
-            }
-        }
     }
 }

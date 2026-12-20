@@ -293,46 +293,9 @@ Scope {
         }
     }
 
-    IpcHandler {
-        target: "session"
-
-        function toggle(): void {
-            GlobalStates.sessionOpen = !GlobalStates.sessionOpen;
-        }
-
-        function close(): void {
-            GlobalStates.sessionOpen = false;
-        }
-
-        function open(): void {
-            GlobalStates.sessionOpen = true;
-        }
-    }
-
-    GlobalShortcut {
-        name: "sessionToggle"
-        description: "Toggles session screen on press"
-
-        onPressed: {
-            GlobalStates.sessionOpen = !GlobalStates.sessionOpen;
-        }
-    }
-
-    GlobalShortcut {
-        name: "sessionOpen"
-        description: "Opens session screen on press"
-
-        onPressed: {
-            GlobalStates.sessionOpen = true;
-        }
-    }
-
-    GlobalShortcut {
-        name: "sessionClose"
-        description: "Closes session screen on press"
-
-        onPressed: {
-            GlobalStates.sessionOpen = false;
-        }
+    PanelControls {
+        name: "session"
+        stateName: "sessionOpen"
+        description: "session screen"
     }
 }

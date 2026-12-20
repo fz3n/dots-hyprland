@@ -53,7 +53,9 @@ Rectangle {
 
     Process {
         id: decodeImageProcess
-        command: ["/usr/bin/bash", "-c", `[ -f ${imageDecodeFilePath} ] || echo '${StringUtils.shellSingleQuoteEscape(root.entry)}' | ${Cliphist.cliphistBinary} decode > '${imageDecodeFilePath}'`]
+        // Decoded images stay in the runtime folder (cleared when the shell starts),
+        // so showing an entry again doesn't decode it again
+        command: ["/usr/bin/bash", "-c", `[ -f '${imageDecodeFilePath}' ] || { printf '%s' '${StringUtils.shellSingleQuoteEscape(root.entry)}' | ${Cliphist.cliphistBinary} decode > '${imageDecodeFilePath}.part' && /usr/bin/mv '${imageDecodeFilePath}.part' '${imageDecodeFilePath}'; }`]
         onExited: (exitCode, exitStatus) => {
             if (exitCode === 0) {
                 root.source = imageDecodeFilePath;
@@ -62,10 +64,6 @@ Rectangle {
                 root.source = "";
             }
         }
-    }
-
-    Component.onDestruction: {
-        Quickshell.execDetached(["/usr/bin/bash", "-c", `[ -f '${imageDecodeFilePath}' ] && /usr/bin/rm -f '${imageDecodeFilePath}'`]);
     }
 
     layer.enabled: true
