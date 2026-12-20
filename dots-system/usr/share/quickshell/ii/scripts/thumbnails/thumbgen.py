@@ -1,133 +1,67 @@
 #!/usr/bin/python3
+"""Create freedesktop thumbnails (~/.cache/thumbnails) for the files in a folder.
 
-# From https://github.com/difference-engine/thumbnail-generator-ubuntu (MIT License)
-# Since the script is small and the maintainers seem inactive to accept my PR (#11) I decided to just copy it over.
-# When it gets merged and the python package gets updated we can just use it
+Prints one line per file, which the shell reads for its progress bar:
+    PROGRESS <done>/<total> FILE <path>
 
+Based on https://github.com/difference-engine/thumbnail-generator-ubuntu (MIT License).
+"""
+import argparse
 import os
 import sys
-from multiprocessing import Pool
 from pathlib import Path
-from typing import List, Union
 
-import click
-
-# Use local file access only (this was set by the old venv wrapper script)
+# Local files only: don't load GVfs network backends
 os.environ["GIO_USE_VFS"] = "local"
 import gi
-from loguru import logger
-from tqdm import tqdm
 
 gi.require_version("GnomeDesktop", "4.0")
-from gi.repository import Gio, GLib, GnomeDesktop  # isort:skip
+from gi.repository import Gio, GLib, GnomeDesktop  # noqa: E402
 
-thumbnail_size_map = {
+SIZES = {
     "normal": GnomeDesktop.DesktopThumbnailSize.NORMAL,
     "large": GnomeDesktop.DesktopThumbnailSize.LARGE,
     "x-large": GnomeDesktop.DesktopThumbnailSize.XLARGE,
     "xx-large": GnomeDesktop.DesktopThumbnailSize.XXLARGE,
 }
 
-factory = None
-logger.remove()
-logger.add(sys.stdout, level="INFO")
-# $XDG_RUNTIME_DIR is private to the user (mode 700), unlike /tmp, where another user could plant a symlink
-logger.add(os.path.join(os.environ["XDG_RUNTIME_DIR"], "thumbgen.log"), level="DEBUG", rotation="100 MB")
 
-def init_worker(size: str) -> None:
-    # Each worker process builds its own factory. Python 3.14 starts workers with
-    # forkserver instead of fork, so a factory made in the parent is not inherited.
-    global factory
-    factory = GnomeDesktop.DesktopThumbnailFactory.new(thumbnail_size_map[size])
-
-
-def make_thumbnail(fpath: str) -> bool:
-    mtime = os.path.getmtime(fpath)
-    # Use Gio to determine the URI and mime type
-    f = Gio.file_new_for_path(str(fpath))
+def make_thumbnail(factory, path: Path) -> None:
+    """Create a thumbnail for path unless a fresh one exists or none can be made."""
+    mtime = int(path.stat().st_mtime)
+    f = Gio.File.new_for_path(str(path))
     uri = f.get_uri()
-    info = f.query_info("standard::content-type", Gio.FileQueryInfoFlags.NONE, None)
-    mime_type = info.get_content_type()
+    mime_type = f.query_info("standard::content-type", Gio.FileQueryInfoFlags.NONE, None).get_content_type()
 
     if factory.lookup(uri, mtime) is not None:
-        logger.debug("FRESH       {}".format(uri))
-        return False
-
+        return
     if not factory.can_thumbnail(uri, mime_type, mtime):
-        logger.debug("UNSUPPORTED {}".format(uri))
-        return False
-
+        return
     try:
         thumbnail = factory.generate_thumbnail(uri, mime_type)
     except GLib.Error as e:
-        # A thumbnailer that fails on one file should not stop the rest
-        logger.debug("ERROR       {} ({})".format(uri, e.message))
-        return False
-    if thumbnail is None:
-        logger.debug("ERROR       {}".format(uri))
-        return False
-
-    logger.debug("OK          {}".format(uri))
-    factory.save_thumbnail(thumbnail, uri, mtime)
-    return True
+        print(f"thumbgen: {path}: {e.message}", file=sys.stderr)
+        return
+    if thumbnail is not None:
+        factory.save_thumbnail(thumbnail, uri, mtime)
 
 
-@logger.catch()
-def thumbnail_folder(*, dir_path: Path, size: str, workers: int, only_images: bool, recursive: bool, machine_progress: bool = False) -> None:
-    all_files = get_all_files(dir_path=dir_path, recursive=recursive)
-    if only_images:
-        all_files = get_all_images(all_files=all_files)
-    all_files = [str(fpath) for fpath in all_files]
-    if machine_progress:
-        completed = 0
-        total = len(all_files)
-        with Pool(processes=workers, initializer=init_worker, initargs=(size,)) as p:
-            for result in p.imap(make_thumbnail, all_files):
-                completed += 1
-                print(f"PROGRESS {completed}/{total} FILE {all_files[completed-1]}")
-                sys.stdout.flush()
-    else:
-        with Pool(processes=workers, initializer=init_worker, initargs=(size,)) as p:
-            list(tqdm(p.imap(make_thumbnail, all_files), total=len(all_files)))
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("-s", "--size", choices=SIZES, default="normal", help="thumbnail size")
+    parser.add_argument("-d", "--dir", required=True, type=Path, help="folder with the files to thumbnail")
+    args = parser.parse_args()
 
+    if not args.dir.is_dir():
+        parser.error(f"{args.dir} is not a folder")
 
-def get_all_images(*, all_files: List[Path]) -> List[Path]:
-    img_suffixes = [".jpg", ".jpeg", ".png", ".gif"]
-    all_images = [fpath for fpath in all_files if fpath.suffix in img_suffixes]
-    print("Found {} images".format(len(all_images)))
-    return all_images
-
-
-def get_all_files(*, dir_path: Path, recursive: bool) -> List[Path]:
-    if not (dir_path.exists() and dir_path.is_dir()):
-        raise ValueError("{} doesn't exist or isn't a valid directory!".format(dir_path.resolve()))
-    if recursive:
-        all_files = dir_path.rglob("*")
-    else:
-        all_files = dir_path.glob("*")
-    all_files = [fpath for fpath in all_files if fpath.is_file()]
-    print("Found {} files in the directory: {}".format(len(all_files), dir_path.resolve()))
-    return all_files
-
-@click.command()
-@click.option(
-    "-d", "--img_dirs", required=True, multiple=True, help="directory to generate thumbnails for; repeat for more than one"
-)
-@click.option(
-    "-s", "--size", default="normal", type=click.Choice(["normal", "large", "x-large", "xx-large"]), help="Thumbnail size: normal, large, x-large, xx-large"
-)
-@click.option("-w", "--workers", default=1, help="no of cpus to use for processing")
-@click.option(
-    "-i", "--only_images", is_flag=True, default=False, help="Whether to only look for images to be thumbnailed"
-)
-@click.option("-r", "--recursive", is_flag=True, default=False, help="Whether to recursively look for files")
-@click.option("--machine_progress", is_flag=True, default=False, help="Print machine-readable progress lines instead of a progress bar")
-def main(img_dirs: tuple, size: str, workers: int, only_images: bool, recursive: bool, machine_progress: bool) -> None:
-    img_dirs = [Path(img_dir) for img_dir in img_dirs]
-    for img_dir in img_dirs:
-        thumbnail_folder(dir_path=img_dir, size=size, workers=workers, only_images=only_images, recursive=recursive, machine_progress=machine_progress)
-    print("Thumbnail Generation Completed!")
+    factory = GnomeDesktop.DesktopThumbnailFactory.new(SIZES[args.size])
+    files = sorted(p for p in args.dir.iterdir() if p.is_file())
+    for done, path in enumerate(files, start=1):
+        make_thumbnail(factory, path)
+        print(f"PROGRESS {done}/{len(files)} FILE {path}", flush=True)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
