@@ -20,6 +20,8 @@ problems with this fork upstream.
   translation and wallpaper styling, and website links in the UI.
 - Album art is no longer loaded, notifications drop remote images, `qalc` doesn't fetch
   exchange rates, and the shell never opens URLs.
+- Removed the Hyprland keybind that sent selected text to a local Ollama model, and the
+  GeoClue location agent (with `geoclue` and `qt6-positioning`).
 
 ### Arch only
 - Removed setup and config for Fedora, Gentoo and Nix, and removed distro detection. The
@@ -65,11 +67,6 @@ installs the `dots-system/usr/share` tree:
   in shared `/tmp`.
 - Removed `./setup exp-update` and `./setup exp-merge`, which pulled from git and merged a
   user-editable copy of the shell.
-
-### Still present
-- The `Super+Shift+Alt+right click` keybind that queries a local Ollama model
-  (`/usr/share/illogical-impulse/hypr/ai`).
-- The GeoClue agent started at login.
 
 ## Installing
 

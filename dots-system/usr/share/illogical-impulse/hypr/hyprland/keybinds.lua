@@ -7,7 +7,6 @@ end
 -- Shell code and helper scripts are installed root-owned by the illogical-impulse-shell package
 local qsPath = "/usr/share/quickshell/ii"
 local qsScripts = qsPath .. "/scripts"
-local hyprScripts = "/usr/share/illogical-impulse/hypr"
 local qsIpcCall = "/usr/bin/qs -p " .. qsPath .. " ipc call"
 
 local searchToggle = hl.dsp.exec_cmd(qsIpcCall .. " search toggle")
@@ -78,10 +77,6 @@ hl.bind("CTRL + Print", hl.dsp.exec_cmd(
     grimhyprctl .. " $(/usr/bin/xdg-user-dir PICTURES)/Screenshots/Screenshot_\"$(/usr/bin/date '+%Y-%m-%d_%H.%M.%S')\".png"
 ), { locked = true, non_consuming = true, description = "Utilities: Screenshot >> clipboard & file" })
 hl.bind("CTRL + Print", hl.dsp.exec_cmd(grimhyprctl .. " - | /usr/bin/wl-copy"), { locked = true, non_consuming = true })
---# AI
-hl.bind("SUPER + SHIFT + ALT + mouse:273", hl.dsp.exec_cmd(hyprScripts .. "/ai/primary-buffer-query.sh"),
-    { description = "Utilities: Generate AI summary for selected text" })
--- (requires a running ollama model)
 
 --##! Screen
 --# Zoom

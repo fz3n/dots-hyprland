@@ -2,7 +2,6 @@
 hl.on("hyprland.start", function ()
 
     -- Bar, wallpaper
-    hl.exec_cmd("/usr/share/illogical-impulse/hypr/start_geoclue_agent.sh")
     hl.exec_cmd("/usr/bin/qs -p /usr/share/quickshell/ii")
     hl.exec_cmd("/usr/share/quickshell/ii/scripts/colors/restore_video_wallpaper.sh")
 
