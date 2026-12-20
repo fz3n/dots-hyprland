@@ -1,87 +1,54 @@
 #!/usr/bin/bash
+# Fills the terminal color templates from material_colors.scss and applies them:
+# escape sequences to every open terminal, and a theme file for kitty.
 
 XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
-CACHE_DIR="$XDG_CACHE_HOME/quickshell"
 STATE_DIR="$XDG_STATE_HOME/quickshell"
 SCRIPT_DIR="$(cd "$(/usr/bin/dirname "${BASH_SOURCE[0]}")" && pwd)"
+GENERATED_DIR="$STATE_DIR/user/generated"
+CONFIG_FILE="$XDG_CONFIG_HOME/illogical-impulse/config.json"
 
-term_alpha=100 #Set this to < 100 make all your terminals transparent
-# sleep 0 # idk i wanted some delay or colors dont get applied properly
-if [ ! -d "$STATE_DIR"/user/generated ]; then
-  /usr/bin/mkdir -p "$STATE_DIR"/user/generated
-fi
+term_alpha=100 # Set this below 100 to make all terminals transparent
 
-colornames=''
-colorstrings=''
-colorlist=()
-colorvalues=()
+# The templates mark each color as "$name #"; replace that with the hex value without "#".
+# Build one sed script from lines like "$primary: #aabbcc;" so each template is filled by
+# a single sed run.
+build_sed_script() {
+  local name value
+  while IFS=': ;' read -r name value _; do
+    [[ "$name" == \$* && -n "$value" ]] || continue
+    printf 's|\\%s #|%s|g\n' "$name" "${value#\#}"
+  done < "$GENERATED_DIR/material_colors.scss"
+}
 
-colornames=$(/usr/bin/cat $STATE_DIR/user/generated/material_colors.scss | /usr/bin/cut -d: -f1)
-colorstrings=$(/usr/bin/cat $STATE_DIR/user/generated/material_colors.scss | /usr/bin/cut -d: -f2 | /usr/bin/cut -d ' ' -f2 | /usr/bin/cut -d ";" -f1)
-IFS=$'\n'
-colorlist=($colornames)     # Array of color names
-colorvalues=($colorstrings) # Array of color values
-
-apply_kitty() {  
-  # Check if terminal escape sequence template exists
-  if [ ! -f "$SCRIPT_DIR/terminal/kitty-theme.conf" ]; then
-    echo "Template file not found for Kitty theme. Skipping that."
-    return
-  fi
-  # Copy template
-  /usr/bin/mkdir -p "$STATE_DIR"/user/generated/terminal
-  /usr/bin/cp "$SCRIPT_DIR/terminal/kitty-theme.conf" "$STATE_DIR"/user/generated/terminal/kitty-theme.conf
-  # Apply colors
-  for i in "${!colorlist[@]}"; do
-    /usr/bin/sed -i "s/${colorlist[$i]} #/${colorvalues[$i]#\#}/g" "$STATE_DIR"/user/generated/terminal/kitty-theme.conf
-  done
-
+apply_kitty() {
+  /usr/bin/sed -f "$sed_script" "$SCRIPT_DIR/terminal/kitty-theme.conf" \
+    > "$GENERATED_DIR/terminal/kitty-theme.conf"
   # Reload running kitty instances (no-op when none are running)
   /usr/bin/pkill -USR1 -x kitty
 }
 
 apply_anyterm() {
-  # Check if terminal escape sequence template exists
-  if [ ! -f "$SCRIPT_DIR/terminal/sequences.txt" ]; then
-    echo "Template file not found for Terminal. Skipping that."
-    return
-  fi
-  # Copy template
-  /usr/bin/mkdir -p "$STATE_DIR"/user/generated/terminal
-  /usr/bin/cp "$SCRIPT_DIR/terminal/sequences.txt" "$STATE_DIR"/user/generated/terminal/sequences.txt
-  # Apply colors
-  for i in "${!colorlist[@]}"; do
-    /usr/bin/sed -i "s/${colorlist[$i]} #/${colorvalues[$i]#\#}/g" "$STATE_DIR"/user/generated/terminal/sequences.txt
-  done
-
-  /usr/bin/sed -i "s/\$alpha/$term_alpha/g" "$STATE_DIR/user/generated/terminal/sequences.txt"
-
-  for file in /dev/pts/*; do
-    if [[ $file =~ ^/dev/pts/[0-9]+$ ]]; then
-      {
-      /usr/bin/cat "$STATE_DIR"/user/generated/terminal/sequences.txt >"$file"
-      } & disown || true
-    fi
+  /usr/bin/sed -f "$sed_script" -e "s/\$alpha/$term_alpha/g" "$SCRIPT_DIR/terminal/sequences.txt" \
+    > "$GENERATED_DIR/terminal/sequences.txt"
+  local file
+  for file in /dev/pts/[0-9]*; do
+    [[ -c "$file" ]] || continue
+    # In the background, so a terminal that isn't reading can't hold this script up
+    /usr/bin/cat "$GENERATED_DIR/terminal/sequences.txt" > "$file" &
   done
 }
 
-apply_term() {
-  apply_anyterm &
-  apply_kitty &
-}
-
-# Check if terminal theming is enabled in config
-CONFIG_FILE="$XDG_CONFIG_HOME/illogical-impulse/config.json"
-if [ -f "$CONFIG_FILE" ]; then
-  enable_terminal=$(/usr/bin/jq -r '.appearance.wallpaperTheming.enableTerminal' "$CONFIG_FILE")
-  if [ "$enable_terminal" = "true" ]; then
-    apply_term &
-  fi
-else
-  echo "Config file not found at $CONFIG_FILE. Applying terminal theming by default."
-  apply_term &
+if [[ "$(/usr/bin/jq -r '.appearance.wallpaperTheming.enableTerminal' "$CONFIG_FILE")" != "true" ]]; then
+  exit 0
 fi
 
-# apply_qt & # Qt theming is already handled by kde-material-colors
+/usr/bin/mkdir -p "$GENERATED_DIR/terminal"
+sed_script=$(/usr/bin/mktemp)
+trap '/usr/bin/rm -f "$sed_script"' EXIT
+build_sed_script > "$sed_script"
+
+apply_anyterm
+apply_kitty
+exit 0

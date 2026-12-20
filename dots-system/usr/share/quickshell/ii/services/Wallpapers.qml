@@ -9,7 +9,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 /**
- * Provides a list of wallpapers and an "apply" action that calls the existing
+ * Provides a list of wallpapers and an "apply" action that calls the
  * switchwall.sh script. Pretty much a limited file browsing service.
  */
 Singleton {
@@ -35,13 +35,58 @@ Singleton {
     function load () {} // For forcing initialization
     
     function openFallbackPicker(darkMode = Appearance.m3colors.darkmode) {
-        Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--mode", darkMode ? "dark" : "light"]);
+        root.runSwitchwall(["--mode", darkMode ? "dark" : "light"]);
     }
 
     function apply(path, darkMode = Appearance.m3colors.darkmode) {
         if (!path || path.length === 0) return;
-        Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--mode", darkMode ? "dark" : "light", "--image", path]);
+        root.runSwitchwall(["--mode", darkMode ? "dark" : "light", "--image", path]);
         root.changed()
+    }
+
+    // Runs switchwall.sh with these arguments. Runs are queued so two never overlap;
+    // if several are requested while one runs, only the latest runs next.
+    function runSwitchwall(args) {
+        if (switchwallProc.running) {
+            switchwallProc.pendingArgs = args;
+            return;
+        }
+        switchwallProc.exec([Directories.wallpaperSwitchScriptPath, ...args]);
+    }
+
+    // switchwall.sh doesn't write config.json. It prints "@set<TAB>key<TAB>value" lines
+    // for the values below, and the shell saves them.
+    function applySwitchwallSetting(line) {
+        const parts = line.split("\t");
+        if (parts.length !== 3 || parts[0] !== "@set") return;
+        const value = parts[2];
+        switch (parts[1]) {
+            case "background.wallpaperPath":
+                Config.options.background.wallpaperPath = value;
+                break;
+            case "background.thumbnailPath":
+                Config.options.background.thumbnailPath = value;
+                break;
+            case "appearance.palette.accentColor":
+                Config.options.appearance.palette.accentColor = value;
+                break;
+            default:
+                console.warn("[Wallpapers] switchwall.sh asked to set an unknown key:", parts[1]);
+        }
+    }
+
+    Process {
+        id: switchwallProc
+        property var pendingArgs: null
+        stdout: SplitParser {
+            onRead: line => root.applySwitchwallSetting(line)
+        }
+        onExited: (exitCode, exitStatus) => {
+            if (pendingArgs === null) return;
+            const args = pendingArgs;
+            pendingArgs = null;
+            root.runSwitchwall(args);
+        }
     }
 
     Process {

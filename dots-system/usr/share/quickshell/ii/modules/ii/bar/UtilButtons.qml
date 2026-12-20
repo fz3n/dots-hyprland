@@ -1,6 +1,7 @@
 import qs
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.services
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -107,9 +108,9 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: event => {
                     if (Appearance.m3colors.darkmode) {
-                        Quickshell.execDetached(["/usr/bin/bash", "-c", `${Directories.wallpaperSwitchScriptPath} --mode light --noswitch`])
+                        Wallpapers.runSwitchwall(["--mode", "light", "--noswitch"])
                     } else {
-                        Quickshell.execDetached(["/usr/bin/bash", "-c", `${Directories.wallpaperSwitchScriptPath} --mode dark --noswitch`])
+                        Wallpapers.runSwitchwall(["--mode", "dark", "--noswitch"])
                     }
                 }
                 MaterialSymbol {

@@ -65,19 +65,19 @@ Singleton {
         {
             action: "accentcolor",
             execute: args => {
-                Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch", "--color", ...(args != '' ? [`${args}`] : [])]);
+                Wallpapers.runSwitchwall(["--noswitch", "--color", ...(args != '' ? [`${args}`] : [])]);
             }
         },
         {
             action: "dark",
             execute: () => {
-                Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--mode", "dark", "--noswitch"]);
+                Wallpapers.runSwitchwall(["--mode", "dark", "--noswitch"]);
             }
         },
         {
             action: "light",
             execute: () => {
-                Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--mode", "light", "--noswitch"]);
+                Wallpapers.runSwitchwall(["--mode", "light", "--noswitch"]);
             }
         },
         {

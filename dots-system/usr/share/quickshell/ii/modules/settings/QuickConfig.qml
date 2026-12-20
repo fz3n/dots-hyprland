@@ -20,7 +20,7 @@ ContentPage {
         toggled: Appearance.m3colors.darkmode === dark
         colBackground: Appearance.colors.colLayer2
         onClicked: {
-            Quickshell.execDetached(["/usr/bin/bash", "-c", `${Directories.wallpaperSwitchScriptPath} --mode ${dark ? "dark" : "light"} --noswitch`]);
+            Wallpapers.runSwitchwall(["--mode", dark ? "dark" : "light", "--noswitch"]);
         }
         contentItem: Item {
             anchors.centerIn: parent
@@ -81,7 +81,7 @@ ContentPage {
                         text: "Pick wallpaper image on your system"
                     }
                     onClicked: {
-                        Quickshell.execDetached(`${Directories.wallpaperSwitchScriptPath}`);
+                        Wallpapers.runSwitchwall([]);
                     }
                     mainContentComponent: Component {
                         RowLayout {
@@ -132,7 +132,7 @@ ContentPage {
             currentValue: Config.options.appearance.palette.type
             onSelected: newValue => {
                 Config.options.appearance.palette.type = newValue;
-                Quickshell.execDetached(["/usr/bin/bash", "-c", `${Directories.wallpaperSwitchScriptPath} --noswitch`]);
+                Wallpapers.runSwitchwall(["--noswitch"]);
             }
             options: [
                 {
