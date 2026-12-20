@@ -18,6 +18,9 @@ patterns:
   - from: "dots/.config/kitty"
     to: "$XDG_CONFIG_HOME/kitty"
     mode: "sync"
+  - from: "dots/.config/bash"
+    to: "$XDG_CONFIG_HOME/bash"
+    mode: "sync"
   # Hyprland    
   - from: "dots/.config/hypr"
     to: "$XDG_CONFIG_HOME/hypr"

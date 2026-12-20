@@ -226,6 +226,16 @@ esac
 showfun install_google_sans_flex
 v install_google_sans_flex
 
+# Start Hyprland on tty1 from bash login shells
+function ensure_bash_profile_autostart(){
+  local line='source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/auto-Hypr.sh"'
+  if ! grep -qxF "$line" "$HOME/.bash_profile" 2>/dev/null; then
+    echo "$line" >> "$HOME/.bash_profile"
+  fi
+}
+showfun ensure_bash_profile_autostart
+v ensure_bash_profile_autostart
+
 #####################################################################################
 
 v gen_firstrun

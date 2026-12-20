@@ -16,6 +16,9 @@ pause
 # Undo Step 3
 printf "${STY_CYAN}Undo install step 3...\n${STY_RST}"
 
+# Remove the Hyprland autostart line added to ~/.bash_profile
+v sed -i '\|^source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/auto-Hypr.sh"$|d' "$HOME/.bash_profile"
+
 function view_listfile(){
   local listfile="$1"
   if command -v less >/dev/null; then
