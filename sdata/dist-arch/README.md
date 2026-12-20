@@ -1,6 +1,6 @@
 # Install scripts for Arch Linux
 
-- See also [Install scripts | illogical-impulse](https://ii.clsty.link/en/dev/inst-script/)
+- See also [Install scripts | illogical-impulse (upstream)](https://ii.clsty.link/en/dev/inst-script/)
 
 ## Old Dependency Installation Method
 The old deps install method mainly involved `./sdata/dependencies.conf` (which has been removed now).

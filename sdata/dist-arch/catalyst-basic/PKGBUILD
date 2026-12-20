@@ -1,0 +1,17 @@
+groups=(catalyst)
+pkgname=catalyst-basic
+pkgver=1.0
+pkgrel=6
+pkgdesc='Catalyst Basic Dependencies'
+arch=(any)
+license=(None)
+depends=(
+  coreutils
+  cliphist
+  jq
+  xdg-user-dirs
+  xdg-utils
+  libnotify # notify-send
+  # Used in install script
+  rsync
+)

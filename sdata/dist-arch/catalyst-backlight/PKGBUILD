@@ -1,0 +1,12 @@
+groups=(catalyst)
+pkgname=catalyst-backlight
+pkgver=1.0
+pkgrel=3
+pkgdesc='Catalyst Backlight Dependencies'
+arch=(any)
+license=(None)
+depends=(
+  brightnessctl
+  ddcutil
+)
+

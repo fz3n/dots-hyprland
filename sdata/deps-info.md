@@ -3,13 +3,13 @@ This file contains information about the dependencies.
 It mainly describes about `sdata/dist-arch` which is actively maintained by the devs.
 
 Tips:
-- The packages which name has prefix `illogical-impulse-` are defined with local files `PKGBUILD`. There're two types:
+- The packages which name has prefix `catalyst-` are defined with local files `PKGBUILD`. There're two types:
   - **Meta packages**, which do not have actual content but only include other packages specified in the array `depends`.
   - **Actual packages**, which not only install dependencies listed in `depends`, but also build packages which have actual content to be installed later.
-- For each package included in the local `PKGBUILD`s which name does **not** have prefix `illogical-impulse-`, for example `rsync`, it's either from [Arch Linux Packages](https://archlinux.org/packages) or vendored under `sdata/dist-arch/vendored/` (a local copy of a package that is not in the official repos). Search the package name on Arch Linux Packages, or read the vendored `PKGBUILD`, to get the info (e.g. what executable(s) the package provides).
+- For each package included in the local `PKGBUILD`s which name does **not** have prefix `catalyst-`, for example `rsync`, it's either from [Arch Linux Packages](https://archlinux.org/packages) or vendored under `sdata/dist-arch/vendored/` (a local copy of a package that is not in the official repos). Search the package name on Arch Linux Packages, or read the vendored `PKGBUILD`, to get the info (e.g. what executable(s) the package provides).
 
 # Meta packages
-## illogical-impulse-apps
+## catalyst-apps
 The fixed apps that keybinds and the shell launch. Change them in `~/.config/hypr/custom/variables.lua`.
 - `firefox`
   - Browser.
@@ -20,7 +20,7 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
 - `btop`
   - Task manager.
 
-## illogical-impulse-audio
+## catalyst-audio
 - `cava`
   - Used in Quickshell config.
 - `pavucontrol-qt`
@@ -36,13 +36,13 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
 - `ffmpeg`
   - Provides `ffplay`, used by Quickshell to play system sounds.
 
-## illogical-impulse-backlight
+## catalyst-backlight
 - `brightnessctl`
   - Used in Hyprland and Quickshell config.
 - `ddcutil`
   - Used in Quickshell config.
 
-## illogical-impulse-basic
+## catalyst-basic
 - `coreutils`
   - Too many executables involved, not sure where been used.
 - `cliphist`
@@ -58,7 +58,7 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
 - `rsync`
   - Used in install script.
 
-## illogical-impulse-fonts-themes
+## catalyst-fonts-themes
 - `adw-gtk-theme`
   - [source](https://github.com/lassekongo83/adw-gtk3)
   - Used in Quickshell config.
@@ -86,7 +86,7 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
 - `ttf-twemoji` (vendored)
   - Not explicitly used, but it may help as fallback for displaying emoji characters.
 
-## illogical-impulse-hyprland
+## catalyst-hyprland
 - `hyprland`
   - Surely needed.
 - `hyprsunset`
@@ -94,13 +94,13 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
 - `wl-clipboard`
   - Surely needed.
 
-## illogical-impulse-kde
+## catalyst-kde
 - `bluedevil`
   - Provides `kcmshell6 kcm_bluetooth` used by Quickshell bluetooth functionality.
 - `dolphin`
   - Used in Hyprland and Quickshell config.
 
-## illogical-impulse-portal
+## catalyst-portal
 - `xdg-desktop-portal`
   - Basic component.
 - `xdg-desktop-portal-kde`
@@ -110,7 +110,7 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
 - `xdg-desktop-portal-hyprland`
   - Basic component.
 
-## illogical-impulse-python
+## catalyst-python
 The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
 - `python-numpy`, `python-pillow`
   - Used in `scripts/images/least_busy_region.py` and `scripts/colors/scheme_for_image.py`; Pillow also in `scripts/colors/generate_colors_material.py`.
@@ -120,7 +120,7 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
 - `kde-material-you-colors` (vendored)
   - Used by the matugen KDE wrapper to theme Qt apps.
 
-## illogical-impulse-screencapture
+## catalyst-screencapture
 - `grim`
   - Used in Hyprland and Quickshell config for screenshots.
 - `slurp`
@@ -134,7 +134,7 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
 - `wf-recorder`
   - Used in Quickshell config.
 
-## illogical-impulse-toolkit
+## catalyst-toolkit
 - `kitty`
   - The terminal. Used in Hyprland, kdeglobals and Quickshell config; kitty config is also included as dots.
 - `gnome-keyring`
@@ -148,7 +148,7 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
 - `ydotool`
   - Used in Quickshell config.
 
-## illogical-impulse-widgets
+## catalyst-widgets
 - `matugen`
   - Used in Quickshell.
 - `glib2`
@@ -171,13 +171,13 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
   - Plays video wallpapers.
 
 # Actual packages
-## illogical-impulse-quickshell
+## catalyst-quickshell
 - `quickshell`
   - The official Arch package (0.3.2 when this was written).
-- Extra dependencies (mainly Qt things) needed by the illogical-impulse Quickshell config:
+- Extra dependencies (mainly Qt things) needed by the catalyst Quickshell config:
   `qt6-5compat`, `qt6-avif-image-plugin` (vendored), `qt6-imageformats`, `qt6-svg`,
   `qt6-wayland`, `kirigami`, `kdialog`
 
-## illogical-impulse-bibata-modern-classic-bin
+## catalyst-bibata-modern-classic-bin
 - [source](https://github.com/ful1e5/Bibata_Cursor)
 - Used in Hyprland config, not necessary.

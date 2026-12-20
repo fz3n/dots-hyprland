@@ -1,0 +1,11 @@
+groups=(catalyst)
+pkgname=catalyst-kde
+pkgver=1.0
+pkgrel=4
+pkgdesc='Catalyst KDE Dependencies'
+arch=(any)
+license=(None)
+depends=(
+  bluedevil
+  dolphin
+)

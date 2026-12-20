@@ -1,0 +1,16 @@
+groups=(catalyst)
+pkgname=catalyst-python
+pkgver=2.0
+pkgrel=4
+pkgdesc='Catalyst Python Dependencies'
+arch=(any)
+license=(None)
+# The shell's Python scripts run with /usr/bin/python3 and these root-owned packages.
+# python-materialyoucolor and kde-material-you-colors are vendored under ../vendored.
+depends=(
+  python
+  python-numpy
+  python-pillow
+  python-materialyoucolor
+  kde-material-you-colors
+)

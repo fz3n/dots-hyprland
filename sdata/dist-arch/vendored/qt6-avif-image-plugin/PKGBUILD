@@ -1,7 +1,7 @@
 # Based on the AUR package qt6-avif-image-plugin (https://aur.archlinux.org/packages/qt6-avif-image-plugin)
 # AUR Maintainer: Marc ROGER de CAMPAGNOLLE <fora at mrdc dot fr>
 # The AUR version (pkgbase qt5-avif-image-plugin) also builds the Qt5 plugin;
-# only the Qt6 plugin is needed here (by illogical-impulse-quickshell).
+# only the Qt6 plugin is needed here (by catalyst-quickshell).
 
 _pkgname=qt-avif-image-plugin
 pkgname=qt6-avif-image-plugin

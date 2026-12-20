@@ -126,21 +126,10 @@ function install_shell_package(){
   # so they can only change through pacman. Settings and generated files stay in $HOME.
   local flags=()
   [[ $ask == true ]] || flags=(--noconfirm)
-  x pushd ./sdata/dist-arch/illogical-impulse-shell
+  x pushd ./sdata/dist-arch/catalyst-shell
   # No --needed: the version is fixed, so always reinstall to pick up changes
   x makepkg -Afsi "${flags[@]}"
   x popd
-  # Older installs copied the shell to ~/.config/quickshell/ii. Move that copy aside
-  # so it is not mistaken for the code that runs.
-  if [[ -d "$XDG_CONFIG_HOME/quickshell/ii" ]]; then
-    x mv "$XDG_CONFIG_HOME/quickshell/ii" "$XDG_CONFIG_HOME/quickshell/ii.old-$(date +%Y%m%d%H%M%S)"
-  fi
-}
-function remove_old_google_sans_flex(){
-  # Older installs cloned Google Sans Flex into the user font folder. It now comes
-  # from the ttf-google-sans-flex package, so remove the copy to avoid duplicates.
-  x rm -rf "${XDG_DATA_HOME}/fonts/illogical-impulse-google-sans-flex"
-  x fc-cache -f
 }
 
 #####################################################################################
@@ -172,11 +161,6 @@ if [[ $SKIP_QUICKSHELL != true ]]; then
 fi
 
 source sdata/subcmd-install/3.files-legacy.sh
-
-if [[ -d "${XDG_DATA_HOME}/fonts/illogical-impulse-google-sans-flex" ]]; then
-  showfun remove_old_google_sans_flex
-  v remove_old_google_sans_flex
-fi
 
 #####################################################################################
 

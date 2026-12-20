@@ -7,6 +7,9 @@ The fork removes features to make the desktop simpler and to keep the shell from
 to the Internet. It also installs everything that runs as code root-owned under `/usr/share`,
 so the home folder holds only settings and generated files. It runs on Arch Linux only.
 
+The fork's shell is called Catalyst. Its packages, install folders and settings folder use
+the `catalyst` name so they don't get mixed up with upstream illogical-impulse installs.
+
 All credit for the original design and code goes to the upstream project. Don't report
 problems with this fork upstream.
 
@@ -45,7 +48,7 @@ problems with this fork upstream.
   systemsettings, polkit-kde-agent, plasma-nm, bc, the Rubik font, qt6-translations and
   unused Qt modules and build tools. Added
   what was used but undeclared (grim, ffmpeg, easyeffects, mpvpaper, libnotify,
-  xdg-utils) and an `illogical-impulse-apps` package with firefox, vim, libreoffice and btop.
+  xdg-utils) and a `catalyst-apps` package with firefox, vim, libreoffice and btop.
   Network settings open `nm-connection-editor`.
 
 ### Deterministic behavior
@@ -57,21 +60,21 @@ problems with this fork upstream.
   kitty. Hyprland is meant to be started from a display manager such as SDDM.
 
 ### Code is root-owned, settings stay in home
-The local package `illogical-impulse-shell` (`sdata/dist-arch/illogical-impulse-shell`)
+The local package `catalyst-shell` (`sdata/dist-arch/catalyst-shell`)
 installs the `dots-system/usr/share` tree:
 
 | Installed to | Contents |
 |---|---|
-| `/usr/share/quickshell/ii` | The Quickshell config, its assets and scripts |
-| `/usr/share/illogical-impulse/hypr/hyprland` | The default Hyprland Lua config |
-| `/usr/share/illogical-impulse/{hypr,hyprlock,kitty,matugen}` | Helper scripts for Hyprland, hyprlock, kitty and matugen |
+| `/usr/share/quickshell/catalyst` | The Quickshell config, its assets and scripts |
+| `/usr/share/catalyst-shell/hypr/hyprland` | The default Hyprland Lua config |
+| `/usr/share/catalyst-shell/{hypr,hyprlock,kitty,matugen}` | Helper scripts for Hyprland, hyprlock, kitty and matugen |
 
-- The shell is started and addressed with `qs -p /usr/share/quickshell/ii`, so a copy in
+- The shell is started and addressed with `qs -p /usr/share/quickshell/catalyst`, so a copy in
   `~/.config/quickshell` can't take its place.
 - These stay in the home folder:
   - Lua config: `~/.config/hypr/hyprland.lua`, which loads the defaults from `/usr/share`, and
     `~/.config/hypr/custom/*.lua`
-  - Shell settings: `~/.config/illogical-impulse/config.json`
+  - Shell settings: `~/.config/catalyst/config.json`
   - Generated files: `~/.config/hypr/colors.lua`, `~/.config/hypr/shellOverrides/main.lua`
     and `~/.local/state/quickshell`
 - Nothing writes or runs generated scripts in the home folder. The video wallpaper is now
@@ -98,19 +101,19 @@ cd modified-dots
 reinstall the shell package and dotfiles after pulling changes. After an upgrade from an older
 layout:
 - Check `~/.config/hypr/custom/variables.lua`. Its `settingsApp` line should use
-  `/usr/share/quickshell/ii/settings.qml`.
+  `/usr/share/quickshell/catalyst/settings.qml`.
 - Review any `*.new` files the installer left next to existing configs.
 
 Useful keybinds: `Super+/` shows the keybind list, and `Super+Enter` opens a terminal.
 
 ## Development
 
-Run the shell from a clone with `qs -p dots-system/usr/share/quickshell/ii`. Keybinds that use
-`qs ipc` target `/usr/share/quickshell/ii`, so run `./setup install-files` to try changes
+Run the shell from a clone with `qs -p dots-system/usr/share/quickshell/catalyst`. Keybinds that use
+`qs ipc` target `/usr/share/quickshell/catalyst`, so run `./setup install-files` to try changes
 there.
 
 Python scripts use `/usr/bin/python3`. Add any new dependency to
-`sdata/dist-arch/illogical-impulse-python/PKGBUILD`, or vendor it if it isn't in the official
+`sdata/dist-arch/catalyst-python/PKGBUILD`, or vendor it if it isn't in the official
 repos. `sdata/deps-info.md` explains what each package is for.
 
 ## Credits and license

@@ -1,0 +1,15 @@
+groups=(catalyst)
+pkgname=catalyst-toolkit
+pkgver=1.0
+pkgrel=4
+pkgdesc='Catalyst Toolkit Dependencies'
+arch=(any)
+license=(None)
+depends=(
+  kitty
+  gnome-keyring
+  networkmanager
+  nm-connection-editor
+  upower
+  ydotool
+)

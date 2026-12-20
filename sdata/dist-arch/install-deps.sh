@@ -55,10 +55,10 @@ for i in "${vendoredpkgs[@]}"; do
 done
 
 # Install core dependencies from the meta-packages
-metapkgs=(./sdata/dist-arch/illogical-impulse-{apps,audio,backlight,basic,fonts-themes,kde,portal,python,screencapture,toolkit,widgets})
-metapkgs+=(./sdata/dist-arch/illogical-impulse-hyprland)
-metapkgs+=(./sdata/dist-arch/illogical-impulse-quickshell)
-metapkgs+=(./sdata/dist-arch/illogical-impulse-bibata-modern-classic-bin)
+metapkgs=(./sdata/dist-arch/catalyst-{apps,audio,backlight,basic,fonts-themes,kde,portal,python,screencapture,toolkit,widgets})
+metapkgs+=(./sdata/dist-arch/catalyst-hyprland)
+metapkgs+=(./sdata/dist-arch/catalyst-quickshell)
+metapkgs+=(./sdata/dist-arch/catalyst-bibata-modern-classic-bin)
 
 for i in "${metapkgs[@]}"; do
   v install-local-pkgbuild "$i" --needed "${installflags[@]}"

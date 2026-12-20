@@ -1,6 +1,6 @@
 # This script is meant to be sourced.
 # It's not for directly running.
 
-for i in illogical-impulse-{shell,quickshell,apps,audio,backlight,basic,bibata-modern-classic-bin,fonts-themes,hyprland,kde,portal,python,screencapture,toolkit,widgets} plasma-browser-integration; do
+for i in catalyst-{shell,quickshell,apps,audio,backlight,basic,bibata-modern-classic-bin,fonts-themes,hyprland,kde,portal,python,screencapture,toolkit,widgets} plasma-browser-integration; do
   v sudo pacman -Rns "$i"
 done
