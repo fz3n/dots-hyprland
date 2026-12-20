@@ -9,12 +9,14 @@ pkgdesc="A sans serif font family with slightly rounded corners: variable font v
 arch=("any")
 url="https://github.com/googlefonts/rubik"
 license=("OFL")
+_raw="https://raw.githubusercontent.com/googlefonts/rubik/${_commit}"
+# The local names keep the installed files from being called Rubik%5Bwght%5D.ttf
 source=(
-  "${url}/raw/${_commit}/fonts/variable/Rubik%5Bwght%5D.ttf"
-  "${url}/raw/${_commit}/fonts/variable/Rubik-Italic%5Bwght%5D.ttf"
-  "${url}/raw/${_commit}/OFL.txt"
-  "${url}/raw/${_commit}/AUTHORS.txt"
-  "${url}/raw/${_commit}/CONTRIBUTORS.txt"
+  "Rubik[wght].ttf::${_raw}/fonts/variable/Rubik%5Bwght%5D.ttf"
+  "Rubik-Italic[wght].ttf::${_raw}/fonts/variable/Rubik-Italic%5Bwght%5D.ttf"
+  "${_raw}/OFL.txt"
+  "${_raw}/AUTHORS.txt"
+  "${_raw}/CONTRIBUTORS.txt"
 )
 
 sha256sums=('1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88'
