@@ -147,7 +147,10 @@ Item {
         shownPropertyString: "showWifiDialog"
         dialog: WifiDialog {}
         onShownChanged: {
-            if (!shown) return;
+            if (!shown) {
+                Network.stopWifiScan();
+                return;
+            }
             Network.enableWifi();
             Network.rescanWifi();
         }
