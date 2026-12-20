@@ -315,30 +315,6 @@ ContentPage {
     }
 
     ContentSection {
-        icon: "point_scan"
-        title: "Overlay: Crosshair"
-
-        MaterialTextArea {
-            Layout.fillWidth: true
-            placeholderText: "Crosshair code (in Valorant's format)"
-            text: Config.options.crosshair.code
-            wrapMode: TextEdit.Wrap
-            onTextChanged: {
-                Config.options.crosshair.code = text;
-            }
-        }
-
-        RowLayout {
-            StyledText {
-                Layout.leftMargin: 10
-                color: Appearance.colors.colSubtext
-                font.pixelSize: Appearance.font.pixelSize.smallie
-                text: "Press Super+G to open the overlay and pin the crosshair"
-            }
-        }
-    }
-
-    ContentSection {
         icon: "screenshot_frame_2"
         title: "Region selector (screen snipping)"
 
