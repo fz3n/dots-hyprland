@@ -1,7 +1,7 @@
 groups=(illogical-impulse)
 pkgname=illogical-impulse-python
 pkgver=2.0
-pkgrel=2
+pkgrel=3
 pkgdesc='Illogical Impulse Python Dependencies'
 arch=(any)
 license=(None)
@@ -9,8 +9,6 @@ license=(None)
 # python-materialyoucolor and kde-material-you-colors are vendored under ../vendored.
 depends=(
   python
-  python-gobject
-  gnome-desktop-4
   python-numpy
   python-opencv
   python-pillow
