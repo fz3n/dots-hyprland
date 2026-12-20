@@ -95,7 +95,7 @@ set_gtk_mode() {
 apply_qt_colors() {
     [[ "$cfg_enable_qt_apps" == "false" ]] && return
     # kde-material-you-colors has no "auto"; the type is always resolved by now
-    /usr/share/catalyst/matugen/kde-material-you-colors-wrapper.sh --scheme-variant "$type_flag"
+    /usr/share/catalyst-shell/matugen/kde-material-you-colors-wrapper.sh --scheme-variant "$type_flag"
 }
 
 # Sets the wallpaper (image or video) and fills matugen_args/colorgen_args with its source

@@ -5,7 +5,7 @@ pkgrel=1
 pkgdesc='Catalyst default apps'
 arch=(any)
 license=(None)
-# The apps the default keybinds launch (see /usr/share/catalyst/hypr/hyprland/variables.lua).
+# The apps the default keybinds launch (see /usr/share/catalyst-shell/hypr/hyprland/variables.lua).
 # kitty is in catalyst-toolkit, dolphin in -kde and pavucontrol-qt in -audio.
 depends=(
   firefox

@@ -34,7 +34,7 @@ function create_if_not_exists(path)
       end
       f:write("-- This file will not be overwritten across dots-hyprland updates.\n"
          .. "-- The file name is for the sake of organization and does not matter\n"
-         .. "-- See the corresponding files in /usr/share/catalyst/hypr/hyprland for examples\n")
+         .. "-- See the corresponding files in /usr/share/catalyst-shell/hypr/hyprland for examples\n")
       f:close()
       return true
    end

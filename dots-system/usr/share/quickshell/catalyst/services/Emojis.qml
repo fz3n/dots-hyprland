@@ -12,7 +12,7 @@ import Quickshell.Io
  */
 Singleton {
     id: root
-    property string emojiFilePath: "/usr/share/catalyst/emoji.txt"
+    property string emojiFilePath: "/usr/share/catalyst-shell/emoji.txt"
 	property string lineBeforeData: "### DATA ###"
     property list<var> list
     readonly property var preparedEntries: list.map(a => ({

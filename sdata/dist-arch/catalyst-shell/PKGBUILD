@@ -33,7 +33,7 @@ package() {
   fi
 
   install -d "$pkgdir/usr/share"
-  cp -a --no-preserve=ownership "$src/quickshell" "$src/catalyst" "$pkgdir/usr/share/"
+  cp -a --no-preserve=ownership "$src/quickshell" "$src/catalyst-shell" "$pkgdir/usr/share/"
 
   # Drop git and Python cache leftovers from the working tree
   find "$pkgdir/usr/share" \( -name .git -o -name __pycache__ -o -name '*.py[cod]' -o -name .qmlls.ini \) -prune -exec rm -rf {} +

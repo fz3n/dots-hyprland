@@ -66,8 +66,8 @@ installs the `dots-system/usr/share` tree:
 | Installed to | Contents |
 |---|---|
 | `/usr/share/quickshell/catalyst` | The Quickshell config, its assets and scripts |
-| `/usr/share/catalyst/hypr/hyprland` | The default Hyprland Lua config |
-| `/usr/share/catalyst/{hypr,hyprlock,kitty,matugen}` | Helper scripts for Hyprland, hyprlock, kitty and matugen |
+| `/usr/share/catalyst-shell/hypr/hyprland` | The default Hyprland Lua config |
+| `/usr/share/catalyst-shell/{hypr,hyprlock,kitty,matugen}` | Helper scripts for Hyprland, hyprlock, kitty and matugen |
 
 - The shell is started and addressed with `qs -p /usr/share/quickshell/catalyst`, so a copy in
   `~/.config/quickshell` can't take its place.
