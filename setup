@@ -4,7 +4,6 @@ cd "$(dirname "$0")"
 REPO_ROOT="$(pwd)"
 source ./sdata/lib/environment-variables.sh
 source ./sdata/lib/functions.sh
-source ./sdata/lib/package-installers.sh
 
 prevent_sudo_or_root
 set -e

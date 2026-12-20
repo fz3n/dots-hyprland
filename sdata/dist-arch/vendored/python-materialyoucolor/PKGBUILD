@@ -1,0 +1,38 @@
+# Based on the AUR package python-materialyoucolor (https://aur.archlinux.org/packages/python-materialyoucolor)
+# Pinned to 2.0.10, the version the shell's color scripts and kde-material-you-colors 1.10.1
+# were written against (3.x changed the MaterialDynamicColors API), built from the PyPI sdist.
+# The sdist bundles pybind11 2.12 headers, which predate Python 3.13 support, so prepare()
+# points that folder at Arch's pybind11 headers instead. setup.py only downloads headers that
+# are missing, and every one it lists exists in Arch's pybind11, so nothing is downloaded.
+
+pkgname=python-materialyoucolor
+_name=materialyoucolor
+pkgver=2.0.10
+pkgrel=1
+pkgdesc="Material You color algorithms for Python"
+arch=('x86_64' 'aarch64')
+url="https://github.com/T-Dynamos/materialyoucolor-python"
+license=('MIT')
+depends=('glibc' 'gcc-libs' 'python')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel' 'pybind11')
+source=("https://files.pythonhosted.org/packages/83/b3/8835bacf50ea32bf000f9118f60da4c8e5febe80ab5929be18ce99a4baea/${_name}-${pkgver}.tar.gz")
+sha256sums=('31b4d407b9a4fd4b54b30559b0d0313f6d6da1f9d19b75546ed65da52671ea76')
+
+prepare() {
+  cd "${_name}-${pkgver}"
+  local inc
+  inc="$(python -c 'import pybind11; print(pybind11.get_include())')"
+  rm -rf materialyoucolor/quantize/pybind11
+  ln -s "$inc/pybind11" materialyoucolor/quantize/pybind11
+}
+
+build() {
+  cd "${_name}-${pkgver}"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "${_name}-${pkgver}"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

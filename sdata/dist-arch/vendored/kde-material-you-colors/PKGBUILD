@@ -1,0 +1,28 @@
+# Based on the AUR package kde-material-you-colors (https://aur.archlinux.org/packages/kde-material-you-colors)
+# Only the Python backend (the kde-material-you-colors command) is built here, from the
+# PyPI sdist, pinned to 1.10.1 like the old venv. The AUR package also builds the Plasma
+# widget, which needs libplasma, and pulls in pywal16, which is only for the optional CLI extra.
+
+pkgname=kde-material-you-colors
+_name=kde_material_you_colors
+pkgver=1.10.1
+pkgrel=1
+pkgdesc="Material You color generator for KDE/Qt apps (Python backend only)"
+arch=('any')
+url="https://github.com/luisbocanegra/kde-material-you-colors"
+license=('GPL-3.0-only')
+depends=('python' 'python-dbus' 'python-numpy' 'python-pillow' 'python-materialyoucolor')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("https://files.pythonhosted.org/packages/29/fd/6045dbd604ec83b010f8db31d3fe7345c3fc47c31a48ed1151a65247b8a9/${_name}-${pkgver}.tar.gz")
+sha256sums=('ef8ac3f235fcc780f7e6bbd9d082d120dfb0b50cf9489188d6343dc6f9b29d01')
+
+build() {
+  cd "${_name}-${pkgver}"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "${_name}-${pkgver}"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

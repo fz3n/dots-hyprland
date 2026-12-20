@@ -126,20 +126,15 @@ Tips:
   - Basic component.
 
 ## illogical-impulse-python
-- `clang`
-  - Some python package may need this to be built, e.g. #1235. This may varies on different distros though.
-- `uv`
-  - Used for python venv.
-- `gtk4`
-  - Not explicitly used.
-- `libadwaita`
-  - Not explicitly used.
-- `libsoup3`
-  - Not explicitly used.
-- `libportal-gtk4`
-  - Not explicitly used.
-- `gobject-introspection`
-  - Not explicitly used.
+The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
+- `python-click`, `python-loguru`, `python-tqdm`, `python-gobject`, `gnome-desktop-4`
+  - Used in `scripts/thumbnails/thumbgen.py`.
+- `python-numpy`, `python-opencv`
+  - Used in `scripts/images/*.py` and `scripts/colors/scheme_for_image.py`.
+- `python-pillow`, `python-materialyoucolor` (vendored)
+  - Used in `scripts/colors/generate_colors_material.py`.
+- `kde-material-you-colors` (vendored)
+  - Used by the matugen KDE wrapper to theme Qt apps.
 
 ## illogical-impulse-screencapture
 - `slurp`

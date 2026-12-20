@@ -229,10 +229,8 @@ switch() {
     fi
 
     /usr/bin/matugen "${matugen_args[@]}"
-    source "$(eval echo $ILLOGICAL_IMPULSE_VIRTUAL_ENV)/bin/activate"
-    "$(eval echo $ILLOGICAL_IMPULSE_VIRTUAL_ENV)/bin/python3" "$SCRIPT_DIR/generate_colors_material.py" "${generate_colors_material_args[@]}" \
+    /usr/bin/python3 "$SCRIPT_DIR/generate_colors_material.py" "${generate_colors_material_args[@]}" \
         > "$STATE_DIR"/user/generated/material_colors.scss
-    deactivate
     "$SCRIPT_DIR"/applycolor.sh
 
     # Pass screen width, height, and wallpaper path to post_process
@@ -262,9 +260,7 @@ main() {
 
     detect_scheme_type_from_image() {
         local img="$1"
-        source "$(eval echo $ILLOGICAL_IMPULSE_VIRTUAL_ENV)/bin/activate"
-        "$(eval echo $ILLOGICAL_IMPULSE_VIRTUAL_ENV)/bin/python3" "$SCRIPT_DIR"/scheme_for_image.py "$img" 2>/dev/null | /usr/bin/tr -d '\n'
-        deactivate
+        /usr/bin/python3 "$SCRIPT_DIR"/scheme_for_image.py "$img" 2>/dev/null | /usr/bin/tr -d '\n'
     }
 
     while [[ $# -gt 0 ]]; do

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 
 # From https://github.com/difference-engine/thumbnail-generator-ubuntu (MIT License)
 # Since the script is small and the maintainers seem inactive to accept my PR (#11) I decided to just copy it over.
@@ -11,6 +11,9 @@ from pathlib import Path
 from typing import List, Union
 
 import click
+
+# Use local file access only (this was set by the old venv wrapper script)
+os.environ["GIO_USE_VFS"] = "local"
 import gi
 from loguru import logger
 from tqdm import tqdm

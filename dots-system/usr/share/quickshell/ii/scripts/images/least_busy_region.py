@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 # Disclaimer: This script was ai-generated and went through minimal revision.
 
 import os

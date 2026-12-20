@@ -53,7 +53,7 @@ _Most stuff in the shell will work but not everything._
 - Hint for VSCode: Get the official "Qt Qml" extension, go to its settings and change custom exe path to `/usr/bin/qmlls6`.
 
 ## Python
-If your changes involves using python package or script, please use the virtual environment created by uv as described in `sdata/uv/README.md`.
+Python scripts run with `/usr/bin/python3` and packages from pacman. If a script needs a new package, add its `python-*` package to `sdata/dist-arch/illogical-impulse-python/PKGBUILD` (or vendor it under `sdata/dist-arch/vendored` if it isn't in the official repos).
 
 # Running
 
