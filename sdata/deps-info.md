@@ -33,8 +33,8 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
   - Used in Hyprland and Quickshell config.
 - `easyeffects`
   - Used in Quickshell config (EasyEffects toggle).
-- `ffmpeg`
-  - Provides `ffplay`, used by Quickshell to play system sounds.
+- `pipewire`
+  - Provides `pw-play`, used by Quickshell to play system sounds.
 
 ## catalyst-backlight
 - `brightnessctl`
@@ -169,6 +169,8 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
 - `mpvpaper` (vendored)
   - [source](https://github.com/GhostNaN/mpvpaper)
   - Plays video wallpapers.
+- `ffmpeg`
+  - Used in `scripts/colors/switchwall.sh` to grab the first frame of a video wallpaper.
 
 # Actual packages
 ## catalyst-quickshell

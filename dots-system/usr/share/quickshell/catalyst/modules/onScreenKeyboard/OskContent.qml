@@ -1,4 +1,5 @@
 import qs.modules.common
+import qs.services
 import "layouts.js" as Layouts
 import QtQuick
 import QtQuick.Layouts
@@ -6,8 +7,10 @@ import QtQuick.Layouts
 Item {
     id: root    
     property var layouts: Layouts.byName
-    property var activeLayoutName: (layouts.hasOwnProperty(Config.options?.osk.layout)) 
-        ? Config.options?.osk.layout 
+    // With several Hyprland layouts, follow the active one; otherwise use the configured layout
+    readonly property string xkbLayoutName: HyprlandXkb.layoutCodes.length > 1 ? HyprlandXkb.currentLayoutName.split(" (")[0] : ""
+    property var activeLayoutName: layouts.hasOwnProperty(xkbLayoutName) ? xkbLayoutName
+        : layouts.hasOwnProperty(Config.options?.osk.layout) ? Config.options.osk.layout
         : Layouts.defaultLayout
     property var currentLayout: layouts[activeLayoutName]
 

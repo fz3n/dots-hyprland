@@ -94,7 +94,7 @@ Item { // Window
         id: windowPreview
         anchors.fill: parent
         captureSource: GlobalStates.overviewOpen ? root.toplevel : null
-        live: true
+        live: false // One frame per open; streaming every window while the overview is open is costly
 
         // Color overlay for interactions
         Rectangle {

@@ -1,7 +1,7 @@
 groups=(catalyst)
 pkgname=catalyst-audio
 pkgver=1.0
-pkgrel=4
+pkgrel=5
 pkgdesc='Catalyst Audio Dependencies'
 arch=(any)
 license=(None)
@@ -12,6 +12,6 @@ depends=(
   pipewire-pulse
   playerctl
   easyeffects
-  ffmpeg # ffplay plays system sounds
+  pipewire # pw-play plays system sounds
 )
 

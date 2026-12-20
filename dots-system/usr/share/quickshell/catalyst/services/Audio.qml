@@ -116,11 +116,7 @@ Singleton {
 
     function playSystemSound(soundName) {
         const ogaPath = `/usr/share/sounds/${root.audioTheme}/stereo/${soundName}.oga`;
-        Quickshell.execDetached([
-            "/usr/bin/ffplay",
-            "-nodisp",
-            "-autoexit",
-            ogaPath
-        ]);
+        // pw-play ships with PipeWire and starts much lighter than ffplay
+        Quickshell.execDetached(["/usr/bin/pw-play", ogaPath]);
     }
 }
