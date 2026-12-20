@@ -3,12 +3,21 @@ pragma Singleton
 import Quickshell
 
 Singleton {
-    // Formats
-    readonly property list<string> validImageTypes: ["jpeg", "png", "webp", "tiff", "svg"]
-    readonly property list<string> validImageExtensions: ["jpg", "jpeg", "png", "webp", "tif", "tiff", "svg"]
+    // Formats the wallpaper selector lists and thumbnails (scripts/thumbnails/thumbgen.sh).
+    // Videos play with mpvpaper (scripts/colors/switchwall.sh has the same list).
+    readonly property list<string> validImageExtensions: ["jpg", "jpeg", "png", "webp", "avif", "bmp", "tif", "tiff", "svg"]
+    readonly property list<string> validVideoExtensions: ["mp4", "webm", "mkv", "avi", "mov"]
 
+    function extensionOf(name: string): string {
+        const lower = name.toLowerCase();
+        const dot = lower.lastIndexOf(".");
+        return dot < 0 ? "" : lower.slice(dot + 1);
+    }
     function isValidImageByName(name: string): bool {
-        return validImageExtensions.some(t => name.endsWith(`.${t}`));
+        return validImageExtensions.includes(extensionOf(name));
+    }
+    function isValidVideoByName(name: string): bool {
+        return validVideoExtensions.includes(extensionOf(name));
     }
 
     // Thumbnails

@@ -55,8 +55,10 @@ read_config() {
     cfg_term_fg_boost="${values[8]}"
 }
 
+# Same list as Images.validVideoExtensions, in any letter case
 is_video() {
-    case "${1##*.}" in
+    local ext="${1##*.}"
+    case "${ext,,}" in
         mp4|webm|mkv|avi|mov) return 0 ;;
         *) return 1 ;;
     esac

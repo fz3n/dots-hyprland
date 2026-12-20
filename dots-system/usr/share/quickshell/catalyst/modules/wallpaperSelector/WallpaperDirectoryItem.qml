@@ -10,7 +10,8 @@ MouseArea {
     id: root
     required property var fileModelData
     property bool isDirectory: fileModelData.fileIsDir
-    property bool useThumbnail: Images.isValidImageByName(fileModelData.fileName)
+    property bool isVideo: Images.isValidVideoByName(fileModelData.fileName)
+    property bool useThumbnail: isVideo || Images.isValidImageByName(fileModelData.fileName)
 
     property alias colBackground: background.color
     property alias colText: wallpaperItemName.color
@@ -89,6 +90,30 @@ MouseArea {
                                 height: wallpaperItemImageContainer.height
                                 radius: Appearance.rounding.small
                             }
+                        }
+                    }
+                }
+
+                // Marks video wallpapers, whose thumbnail is their first frame
+                Loader {
+                    active: root.isVideo && thumbnailImageLoader.item?.status === Image.Ready
+                    anchors {
+                        right: parent.right
+                        bottom: parent.bottom
+                        margins: 6
+                    }
+                    sourceComponent: Rectangle {
+                        implicitWidth: videoIcon.implicitWidth + 8
+                        implicitHeight: videoIcon.implicitHeight + 4
+                        radius: Appearance.rounding.full
+                        color: ColorUtils.transparentize(Appearance.m3colors.m3scrim, 0.4)
+                        MaterialSymbol {
+                            id: videoIcon
+                            anchors.centerIn: parent
+                            text: "play_arrow"
+                            fill: 1
+                            iconSize: Appearance.font.pixelSize.normal
+                            color: "white"
                         }
                     }
                 }
