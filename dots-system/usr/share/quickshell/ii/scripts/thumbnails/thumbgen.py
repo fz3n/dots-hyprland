@@ -31,7 +31,8 @@ thumbnail_size_map = {
 factory = None
 logger.remove()
 logger.add(sys.stdout, level="INFO")
-logger.add("/tmp/thumbgen.log", level="DEBUG", rotation="100 MB")
+# $XDG_RUNTIME_DIR is private to the user (mode 700), unlike /tmp, where another user could plant a symlink
+logger.add(os.path.join(os.environ["XDG_RUNTIME_DIR"], "thumbgen.log"), level="DEBUG", rotation="100 MB")
 
 def make_thumbnail(fpath: str) -> bool:
     mtime = os.path.getmtime(fpath)
