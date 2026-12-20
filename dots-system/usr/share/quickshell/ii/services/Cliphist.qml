@@ -110,21 +110,10 @@ Singleton {
         wipeProc.running = true;
     }
 
-    Connections {
-        target: Quickshell
-        function onClipboardTextChanged() {
-            delayedUpdateTimer.restart()
-        }
-    }
-
-    Timer {
-        id: delayedUpdateTimer
-        interval: Config.options.hacks.arbitraryRaceConditionDelay
-        repeat: false
-        onTriggered: {
-            root.refresh()
-        }
-    }
+    // Refreshed once per copy by the `cliphistService update` IPC call that
+    // follows `cliphist store` in Hyprland's wl-paste watchers (execs.lua).
+    // That covers text and images; reacting to clipboardTextChanged as well
+    // made every text copy read the history twice.
 
     Process {
         id: readProc

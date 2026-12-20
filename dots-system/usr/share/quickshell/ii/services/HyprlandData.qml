@@ -46,21 +46,82 @@ Singleton {
 
     // Internals
 
+    // Refreshing is scoped by event type and coalesced: a burst of events
+    // (Hyprland sends most of them twice, as v1 and v2) runs each needed
+    // hyprctl query once instead of five queries per event.
+    readonly property var eventScopes: ({
+        "openwindow": ["clients", "workspaces"],
+        "closewindow": ["clients", "workspaces"],
+        "movewindow": ["clients", "workspaces"],
+        "movewindowv2": ["clients", "workspaces"],
+        "windowtitle": ["clients"],
+        "windowtitlev2": ["clients"],
+        "activewindow": ["clients", "workspaces"],
+        "activewindowv2": ["clients", "workspaces"],
+        "fullscreen": ["clients", "workspaces"],
+        "changefloatingmode": ["clients"],
+        "pin": ["clients"],
+        "minimized": ["clients"],
+        "urgent": ["clients"],
+        "togglegroup": ["clients"],
+        "moveintogroup": ["clients"],
+        "moveoutofgroup": ["clients"],
+        "workspace": ["workspaces", "monitors"],
+        "workspacev2": ["workspaces", "monitors"],
+        "focusedmon": ["workspaces", "monitors"],
+        "focusedmonv2": ["workspaces", "monitors"],
+        "createworkspace": ["workspaces"],
+        "createworkspacev2": ["workspaces"],
+        "destroyworkspace": ["workspaces"],
+        "destroyworkspacev2": ["workspaces"],
+        "renameworkspace": ["workspaces"],
+        "moveworkspace": ["workspaces", "monitors"],
+        "moveworkspacev2": ["workspaces", "monitors"],
+        "activespecial": ["workspaces", "monitors"],
+        "activespecialv2": ["workspaces", "monitors"],
+        "openlayer": ["layers"],
+        "closelayer": ["layers"],
+        // Events that change nothing this service tracks
+        "activelayout": [],
+        "submap": [],
+        "screencast": [],
+        "bell": [],
+        "lockgroups": [],
+        "ignoregrouplock": [],
+    })
+    readonly property list<string> allScopes: ["clients", "workspaces", "monitors", "layers"]
+    property var pendingScopes: ({})
+
+    function requestUpdate(scopes) {
+        if (scopes.length === 0) return;
+        let pending = Object.assign({}, root.pendingScopes);
+        for (const scope of scopes) pending[scope] = true;
+        root.pendingScopes = pending;
+        if (!coalesceTimer.running) coalesceTimer.start();
+    }
+
+    // Starts a query, or marks it to run again if it is already running so
+    // that an event arriving mid-query is not lost.
+    function runQuery(proc) {
+        if (proc.running) proc.rerun = true;
+        else proc.running = true;
+    }
+
     function updateWindowList() {
-        getClients.running = true;
+        runQuery(getClients);
     }
 
     function updateLayers() {
-        getLayers.running = true;
+        runQuery(getLayers);
     }
 
     function updateMonitors() {
-        getMonitors.running = true;
+        runQuery(getMonitors);
     }
 
     function updateWorkspaces() {
-        getWorkspaces.running = true;
-        getActiveWorkspace.running = true;
+        runQuery(getWorkspaces);
+        runQuery(getActiveWorkspace);
     }
 
     function updateAll() {
@@ -83,17 +144,41 @@ Singleton {
         updateAll();
     }
 
+    Timer {
+        id: coalesceTimer
+        interval: 50
+        repeat: false
+        onTriggered: {
+            const pending = root.pendingScopes;
+            root.pendingScopes = ({});
+            if (pending["clients"]) root.updateWindowList();
+            if (pending["workspaces"]) root.updateWorkspaces();
+            if (pending["monitors"]) root.updateMonitors();
+            if (pending["layers"]) root.updateLayers();
+        }
+    }
+
     Connections {
         target: Hyprland
 
         function onRawEvent(event) {
-            // console.log("Hyprland raw event:", event.name);
-            if (["openlayer", "closelayer", "screencast"].includes(event.name)) return;
-            updateAll()
+            // Unknown events (monitor hotplug, config reload, ...) refresh everything
+            root.requestUpdate(root.eventScopes[event.name] ?? root.allScopes);
         }
     }
 
-    Process {
+    component HyprctlQuery: Process {
+        id: query
+        property bool rerun: false
+        onExited: {
+            if (query.rerun) {
+                query.rerun = false;
+                query.running = true;
+            }
+        }
+    }
+
+    HyprctlQuery {
         id: getClients
         command: ["/usr/bin/hyprctl", "clients", "-j"]
         stdout: StdioCollector {
@@ -111,7 +196,7 @@ Singleton {
         }
     }
 
-    Process {
+    HyprctlQuery {
         id: getMonitors
         command: ["/usr/bin/hyprctl", "monitors", "-j"]
         stdout: StdioCollector {
@@ -122,7 +207,7 @@ Singleton {
         }
     }
 
-    Process {
+    HyprctlQuery {
         id: getLayers
         command: ["/usr/bin/hyprctl", "layers", "-j"]
         stdout: StdioCollector {
@@ -133,7 +218,7 @@ Singleton {
         }
     }
 
-    Process {
+    HyprctlQuery {
         id: getWorkspaces
         command: ["/usr/bin/hyprctl", "workspaces", "-j"]
         stdout: StdioCollector {
@@ -153,7 +238,7 @@ Singleton {
         }
     }
 
-    Process {
+    HyprctlQuery {
         id: getActiveWorkspace
         command: ["/usr/bin/hyprctl", "activeworkspace", "-j"]
         stdout: StdioCollector {
