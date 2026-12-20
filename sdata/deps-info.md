@@ -24,8 +24,6 @@ Tips:
   - Used in Hyprland and Quickshell config.
 
 ## illogical-impulse-backlight
-- `geoclue`
-  - Which demo agent used in Quickshell config.
 - `brightnessctl`
   - Used in Hyprland and Quickshell config.
 - `ddcutil`
@@ -182,7 +180,7 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
 - `quickshell`
   - The official Arch package (0.3.2 when this was written).
 - Extra dependencies (mainly Qt things) needed by the illogical-impulse Quickshell config:
-  `qt6-5compat`, `qt6-avif-image-plugin` (vendored), `qt6-imageformats`, `qt6-multimedia`, `qt6-positioning`,
+  `qt6-5compat`, `qt6-avif-image-plugin` (vendored), `qt6-imageformats`, `qt6-multimedia`,
   `qt6-quicktimeline`, `qt6-sensors`, `qt6-svg`, `qt6-tools`, `qt6-translations`, `qt6-virtualkeyboard`,
   `qt6-wayland`, `kirigami`, `kdialog`, `syntax-highlighting`
 
