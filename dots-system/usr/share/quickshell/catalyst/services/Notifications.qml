@@ -75,17 +75,17 @@ Singleton {
         interval: 7000
         running: true
         onTriggered: () => {
-            const index = root.list.findIndex((notif) => notif.notificationId === notificationId);
-            const notifObject = root.list[index];
-            print("[Notifications] Notification timer triggered for ID: " + notificationId + ", transient: " + notifObject?.isTransient);
-            if (notifObject.isTransient) root.discardNotification(notificationId);
-            else root.timeoutNotification(notificationId);
+            const notifObject = root.list.find((notif) => notif.notificationId === notificationId);
+            if (notifObject?.isTransient) root.discardNotification(notificationId);
+            else if (notifObject) root.timeoutNotification(notificationId);
             destroy()
         }
     }
 
     property bool silent: false
     property int unread: 0
+    // Oldest notifications beyond this are dropped from the history
+    readonly property int historyLimit: 100
     property var filePath: Directories.notificationsPath
     property list<Notif> list: []
     property var popupList: list.filter((notif) => notif.popup);
@@ -101,7 +101,39 @@ Singleton {
     }
 
     function stringifyList(list) {
-        return JSON.stringify(list.map((notif) => notifToJSON(notif)), null, 2);
+        return JSON.stringify(list.map((notif) => notifToJSON(notif)));
+    }
+
+    // Writes are batched: a burst of notifications or dismissals saves the file once
+    function scheduleSave() {
+        saveTimer.restart();
+    }
+    Timer {
+        id: saveTimer
+        interval: 1000
+        onTriggered: notifFileView.setText(root.stringifyList(root.list))
+    }
+
+    // Frees a notification that left the list. Destroying is delayed so
+    // delegates still animating it out can read it.
+    function releaseNotif(notif) {
+        if (!notif) return;
+        if (notif.timer) {
+            notif.timer.destroy();
+            notif.timer = null;
+        }
+        notif.destroy(1000);
+    }
+
+    function trimHistory() {
+        if (root.list.length <= root.historyLimit) return;
+        const excess = root.list.length - root.historyLimit;
+        const dropped = root.list.slice(0, excess);
+        root.list = root.list.slice(excess);
+        dropped.forEach((notif) => {
+            notif.notification?.dismiss();
+            root.releaseNotif(notif);
+        });
     }
     
     onListChanged: {
@@ -178,6 +210,7 @@ Singleton {
                 "time": Date.now(),
             });
 			root.list = [...root.list, newNotifObject];
+            root.trimHistory();
 
             // Popup
             if (!root.popupInhibited) {
@@ -191,8 +224,7 @@ Singleton {
                 root.unread++;
             }
             root.notify(newNotifObject);
-            // console.log(notifToString(newNotifObject));
-            notifFileView.setText(stringifyList(root.list));
+            root.scheduleSave();
         }
     }
 
@@ -201,34 +233,37 @@ Singleton {
     }
 
     function discardNotification(id) {
-        console.log("[Notifications] Discarding notification with ID: " + id);
         const index = root.list.findIndex((notif) => notif.notificationId === id);
         const notifServerIndex = notifServer.trackedNotifications.values.findIndex((notif) => notif.id + root.idOffset === id);
+        let removed = null;
         if (index !== -1) {
+            removed = root.list[index];
             root.list.splice(index, 1);
-            notifFileView.setText(stringifyList(root.list));
+            root.scheduleSave();
             triggerListChange()
         }
         if (notifServerIndex !== -1) {
             notifServer.trackedNotifications.values[notifServerIndex].dismiss()
         }
         root.discard(id); // Emit signal
+        root.releaseNotif(removed);
     }
 
     function discardAllNotifications() {
+        const removed = root.list;
         root.list = []
         triggerListChange()
-        notifFileView.setText(stringifyList(root.list));
+        root.scheduleSave();
         notifServer.trackedNotifications.values.forEach((notif) => {
             notif.dismiss()
         })
         root.discardAll();
+        removed.forEach((notif) => root.releaseNotif(notif));
     }
 
     function cancelTimeout(id) {
         const index = root.list.findIndex((notif) => notif.notificationId === id);
-        if (root.list[index] != null)
-            root.list[index].timer.stop();
+        root.list[index]?.timer?.stop();
     }
 
     function timeoutNotification(id) {
@@ -301,13 +336,14 @@ Singleton {
 
             console.log("[Notifications] File loaded")
             root.idOffset = maxId
+            root.trimHistory()
             root.initDone()
         }
         onLoadFailed: (error) => {
             if(error == FileViewError.FileNotFound) {
                 console.log("[Notifications] File not found, creating new file.")
                 root.list = []
-                notifFileView.setText(stringifyList(root.list));
+                root.scheduleSave();
             } else {
                 console.log("[Notifications] Error loading file: " + error)
             }
