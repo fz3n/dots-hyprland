@@ -23,7 +23,7 @@ Singleton {
 
     Process {
         id: detectPackageManagerProc
-        command: ["bash", "-c", "pidof pacman yay paru || ls /var/lib/pacman/db.lck"]
+        command: ["bash", "-c", "pidof yay paru || ls /var/lib/pacman/db.lck"]
         onExited: (exitCode, exitStatus) => {
             root.packageManagerRunning = (exitCode === 0);
         }
