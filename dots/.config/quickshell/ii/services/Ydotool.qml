@@ -13,7 +13,7 @@ Singleton {
     function releaseAllKeys() {
         const keycodes = Array.from(Array(249).keys());
         Quickshell.execDetached([
-            "ydotool",
+            "/usr/bin/ydotool",
             "key", "--key-delay", "0",
             ...keycodes.map(keycode => `${keycode}:0`)
         ])
@@ -22,7 +22,7 @@ Singleton {
 
     function releaseShiftKeys() {
         Quickshell.execDetached([
-            "ydotool",
+            "/usr/bin/ydotool",
             "key", "--key-delay", "0",
             ...root.shiftKeys.map(keycode => `${keycode}:0`)
         ])
@@ -31,7 +31,7 @@ Singleton {
 
     function press(keycode) {
         Quickshell.execDetached([
-            "ydotool",
+            "/usr/bin/ydotool",
             "key", "--key-delay", "0",
             `${keycode}:1`
         ]);
@@ -39,7 +39,7 @@ Singleton {
 
     function release(keycode) {
         Quickshell.execDetached([
-            "ydotool",
+            "/usr/bin/ydotool",
             "key", "--key-delay", "0",
             `${keycode}:0`
         ]);

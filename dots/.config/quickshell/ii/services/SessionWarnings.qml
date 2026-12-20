@@ -23,7 +23,7 @@ Singleton {
 
     Process {
         id: detectPackageManagerProc
-        command: ["bash", "-c", "pidof yay paru || ls /var/lib/pacman/db.lck"]
+        command: ["/usr/bin/bash", "-c", "/usr/bin/pidof yay paru || /usr/bin/ls /var/lib/pacman/db.lck"]
         onExited: (exitCode, exitStatus) => {
             root.packageManagerRunning = (exitCode === 0);
         }
@@ -31,7 +31,7 @@ Singleton {
 
     Process {
         id: detectDownloadProc
-        command: ["bash", "-c", "pidof curl wget aria2c yt-dlp || ls ~/Downloads | grep -E '\.crdownload$|\.part$'"]
+        command: ["/usr/bin/bash", "-c", "/usr/bin/pidof curl wget aria2c yt-dlp || /usr/bin/ls ~/Downloads | /usr/bin/grep -E '\.crdownload$|\.part$'"]
         onExited: (exitCode, exitStatus) => {
             root.downloadRunning = (exitCode === 0);
         }

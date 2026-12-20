@@ -53,7 +53,7 @@ Singleton {
     onIsLowAndNotChargingChanged: {
         if (!root.available || !isLowAndNotCharging) return;
         Quickshell.execDetached([
-            "notify-send", 
+            "/usr/bin/notify-send", 
             Translation.tr("Low battery"), 
             Translation.tr("Consider plugging in your device"), 
             "-u", "critical",
@@ -67,7 +67,7 @@ Singleton {
     onIsCriticalAndNotChargingChanged: {
         if (!root.available || !isCriticalAndNotCharging) return;
         Quickshell.execDetached([
-            "notify-send", 
+            "/usr/bin/notify-send", 
             Translation.tr("Critically low battery"), 
             Translation.tr("Please charge!\nAutomatic suspend triggers at %1%").arg(Config.options.battery.suspend), 
             "-u", "critical",
@@ -80,14 +80,14 @@ Singleton {
 
     onIsSuspendingAndNotChargingChanged: {
         if (root.available && isSuspendingAndNotCharging) {
-            Quickshell.execDetached(["bash", "-c", `systemctl suspend || loginctl suspend`]);
+            Quickshell.execDetached(["/usr/bin/systemctl", "suspend"]);
         }
     }
 
     onIsFullAndChargingChanged: {
         if (!root.available || !isFullAndCharging) return;
         Quickshell.execDetached([
-            "notify-send",
+            "/usr/bin/notify-send",
             Translation.tr("Battery full"),
             Translation.tr("Please unplug the charger"),
             "-a", "Shell",

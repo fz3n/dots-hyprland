@@ -41,8 +41,8 @@ Singleton {
     property string userAvatarPathRicersAndWeirdSystems2: FileUtils.trimFileProtocol(`${Directories.home}.face.icon`)
     // Cleanup on init
     Component.onCompleted: {
-        Quickshell.execDetached(["mkdir", "-p", `${shellConfig}`])
-        Quickshell.execDetached(["bash", "-c", `rm -rf '${cliphistDecode}'; mkdir -p '${cliphistDecode}'`])
-        Quickshell.execDetached(["mkdir", "-p", `${userActions}`])
+        Quickshell.execDetached(["/usr/bin/mkdir", "-p", `${shellConfig}`])
+        Quickshell.execDetached(["/usr/bin/bash", "-c", `/usr/bin/rm -rf '${cliphistDecode}'; /usr/bin/mkdir -p '${cliphistDecode}'`])
+        Quickshell.execDetached(["/usr/bin/mkdir", "-p", `${userActions}`])
     }
 }

@@ -1,11 +1,11 @@
-#!/bin/bash
+#!/usr/bin/bash
 # Translation management script - convenient wrapper
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TRANSLATIONS_DIR="$(dirname "$SCRIPT_DIR")"
-SOURCE_DIR="$(dirname "$(dirname "$TRANSLATIONS_DIR")")"
+SCRIPT_DIR="$(cd "$(/usr/bin/dirname "${BASH_SOURCE[0]}")" && pwd)"
+TRANSLATIONS_DIR="$(/usr/bin/dirname "$SCRIPT_DIR")"
+SOURCE_DIR="$(/usr/bin/dirname "$(/usr/bin/dirname "$TRANSLATIONS_DIR")")"
 
 show_help() {
     echo "Translation Management Tool - Convenient Wrapper"
@@ -40,10 +40,10 @@ show_status() {
     
     # Extract current text count
     echo "=== Current Project Status ==="
-    python3 "$SCRIPT_DIR/translation-manager.py" \
+    /usr/bin/python3 "$SCRIPT_DIR/translation-manager.py" \
         --translations-dir "$TRANSLATIONS_DIR" \
         --source-dir "$SOURCE_DIR" \
-        --extract-only | grep "Extracted"
+        --extract-only | /usr/bin/grep "Extracted"
     
     echo ""
     echo "=== Translation File Status ==="
@@ -51,8 +51,8 @@ show_status() {
     if [ -d "$TRANSLATIONS_DIR" ]; then
         for file in "$TRANSLATIONS_DIR"/*.json; do
             if [ -f "$file" ]; then
-                lang=$(basename "$file" .json)
-                count=$(jq 'length' "$file" 2>/dev/null || echo "error")
+                lang=$(/usr/bin/basename "$file" .json)
+                count=$(/usr/bin/jq 'length' "$file" 2>/dev/null || echo "error")
                 echo "  $lang: $count keys"
             fi
         done
@@ -126,23 +126,23 @@ BASE_ARGS="--translations-dir $TRANSLATIONS_DIR --source-dir $SOURCE_DIR"
 case $COMMAND in
     extract)
         echo "Extracting translatable texts..."
-        python3 "$SCRIPT_DIR/translation-manager.py" $BASE_ARGS $YES_FLAG --extract-only --show-temp
+        /usr/bin/python3 "$SCRIPT_DIR/translation-manager.py" $BASE_ARGS $YES_FLAG --extract-only --show-temp
         ;;
     update)
         echo "Updating translation files..."
         if [ -n "$LANG_CODE" ]; then
-            python3 "$SCRIPT_DIR/translation-manager.py" $BASE_ARGS $YES_FLAG --language "$LANG_CODE"
+            /usr/bin/python3 "$SCRIPT_DIR/translation-manager.py" $BASE_ARGS $YES_FLAG --language "$LANG_CODE"
         else
-            python3 "$SCRIPT_DIR/translation-manager.py" $BASE_ARGS $YES_FLAG
+            /usr/bin/python3 "$SCRIPT_DIR/translation-manager.py" $BASE_ARGS $YES_FLAG
         fi
         ;;
     clean)
         echo "Cleaning unused translation keys..."
-        python3 "$SCRIPT_DIR/translation-cleaner.py" $BASE_ARGS $YES_FLAG --clean
+        /usr/bin/python3 "$SCRIPT_DIR/translation-cleaner.py" $BASE_ARGS $YES_FLAG --clean
         ;;
     sync)
         echo "Syncing translation keys..."
-        python3 "$SCRIPT_DIR/translation-cleaner.py" $BASE_ARGS $YES_FLAG --sync
+        /usr/bin/python3 "$SCRIPT_DIR/translation-cleaner.py" $BASE_ARGS $YES_FLAG --sync
         ;;
     status)
         show_status

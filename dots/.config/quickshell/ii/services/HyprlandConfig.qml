@@ -20,7 +20,7 @@ Singleton {
     readonly property string shellOverridesPath: FileUtils.trimFileProtocol(`${Directories.config}/hypr/hyprland/shellOverrides/main.lua`)
 
     function set(key: string, value: var) {
-        Quickshell.execDetached(["bash", "-c", //
+        Quickshell.execDetached(["/usr/bin/bash", "-c", //
             `${root.configuratorScriptPath} --file ${root.shellOverridesPath} --set "${key}" "${value}"` //
         ])
     }
@@ -30,13 +30,13 @@ Singleton {
         for (let key in entries) {
             args += `--set "${key}" "${entries[key]}" `
         }
-        Quickshell.execDetached(["bash", "-c", //
+        Quickshell.execDetached(["/usr/bin/bash", "-c", //
             `${root.configuratorScriptPath} --file ${root.shellOverridesPath} ${args}` //
         ])
     }
     
     function reset(key: string) {
-        Quickshell.execDetached(["bash", "-c", //
+        Quickshell.execDetached(["/usr/bin/bash", "-c", //
             `${root.configuratorScriptPath} --file ${root.shellOverridesPath} --reset "${key}"` //
         ])
     }
@@ -46,7 +46,7 @@ Singleton {
         for (let i = 0; i < keys.length; i++) {
             args += `--reset "${keys[i]}" `
         }
-        Quickshell.execDetached(["bash", "-c", //
+        Quickshell.execDetached(["/usr/bin/bash", "-c", //
             `${root.configuratorScriptPath} --file ${root.shellOverridesPath} ${args}` //
         ])
     }

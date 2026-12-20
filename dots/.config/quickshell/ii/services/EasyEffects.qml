@@ -25,12 +25,12 @@ Singleton {
 
     function disable() {
         root.active = false
-        Quickshell.execDetached(["bash", "-c", "pkill easyeffects || flatpak pkill com.github.wwmm.easyeffects"])
+        Quickshell.execDetached(["/usr/bin/pkill", "/usr/bin/easyeffects"])
     }
 
     function enable() {
         root.active = true
-        Quickshell.execDetached(["bash", "-c", "easyeffects --hide-window --service-mode || flatpak run com.github.wwmm.easyeffects --hide-window --service-mode"])
+        Quickshell.execDetached(["/usr/bin/easyeffects", "--hide-window", "--service-mode"])
     }
 
     function toggle() {
@@ -44,7 +44,7 @@ Singleton {
     Process {
         id: fetchAvailabilityProc
         running: true
-        command: ["bash", "-c", "command -v easyeffects || flatpak info com.github.wwmm.easyeffects > /dev/null 2>&1"]
+        command: ["/usr/bin/test", "-x", "/usr/bin/easyeffects"]
         onExited: (exitCode, exitStatus) => {
             root.available = exitCode === 0
         }
@@ -53,7 +53,7 @@ Singleton {
     Process {
         id: fetchActiveStateProc
         running: true
-        command: ["bash", "-c", "pidof easyeffects || flatpak ps | grep com.github.wwmm.easyeffects > /dev/null 2>&1"]
+        command: ["/usr/bin/pidof", "/usr/bin/easyeffects"]
         onExited: (exitCode, exitStatus) => {
             root.active = exitCode === 0
         }

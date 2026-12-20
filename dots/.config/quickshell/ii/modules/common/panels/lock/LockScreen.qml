@@ -39,7 +39,7 @@ Scope {
             environment: ({
                 "UNLOCK_PASSWORD": lockContext.currentText
             }),
-            command: ["bash", "-c", Quickshell.shellPath("scripts/keyring/unlock.sh")]
+            command: ["/usr/bin/bash", "-c", Quickshell.shellPath("scripts/keyring/unlock.sh")]
         })
     }
 
@@ -94,7 +94,7 @@ Scope {
 
     function lock() {
         if (Config.options.lock.useHyprlock) {
-            Quickshell.execDetached(["bash", "-c", "pidof hyprlock || hyprlock"]);
+            Quickshell.execDetached(["/usr/bin/bash", "-c", "/usr/bin/pidof hyprlock || /usr/bin/hyprlock"]);
             return;
         }
         GlobalStates.screenLocked = true;

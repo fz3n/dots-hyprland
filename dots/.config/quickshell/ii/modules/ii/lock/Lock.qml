@@ -24,11 +24,11 @@ LockScreen {
                 var monName = Quickshell.screens[j].name
                 var wsId = root.savedWorkspaces[monName]
                 if (wsId !== undefined) {
-                    batch += `hyprctl dispatch 'hl.dsp.focus({monitor="${monName}"})'; hyprctl dispatch 'hl.dsp.focus({workspace=${wsId}})';`
+                    batch += `/usr/bin/hyprctl dispatch 'hl.dsp.focus({monitor="${monName}"})'; /usr/bin/hyprctl dispatch 'hl.dsp.focus({workspace=${wsId}})';`
                 }
             }
             if (batch.length > 0) {
-                Quickshell.execDetached(["bash", "-c", batch])
+                Quickshell.execDetached(["/usr/bin/bash", "-c", batch])
             }
         }
     }
@@ -53,10 +53,10 @@ LockScreen {
                     }
                     var ws = (mData?.activeWorkspace?.id ?? 1)
                     next[mon] = ws
-                    batch += `hyprctl dispatch 'hl.dsp.focus({monitor="${mon}"})'; hyprctl dispatch 'hl.dsp.focus({workspace=${2147483647 - ws}})';`
+                    batch += `/usr/bin/hyprctl dispatch 'hl.dsp.focus({monitor="${mon}"})'; /usr/bin/hyprctl dispatch 'hl.dsp.focus({workspace=${2147483647 - ws}})';`
                 }
                 root.savedWorkspaces = next
-                Quickshell.execDetached(["bash", "-c", batch])
+                Quickshell.execDetached(["/usr/bin/bash", "-c", batch])
             } else {
                 restoreTimer.start()
             }

@@ -30,7 +30,7 @@ StyledImage {
 
     Process {
         running: !fileModelData.fileIsDir
-        command: ["file", "--mime", "-b", fileModelData.filePath]
+        command: ["/usr/bin/file", "--mime", "-b", fileModelData.filePath]
         stdout: StdioCollector {
             onStreamFinished: {
                 const mime = text.split(";")[0].replace("/", "-");

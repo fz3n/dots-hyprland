@@ -8,47 +8,47 @@ Singleton {
 
     function closeAllWindows() {
         HyprlandData.windowList.map(w => w.pid).forEach(pid => {
-            Quickshell.execDetached(["kill", pid]);
+            Quickshell.execDetached(["/usr/bin/kill", pid]);
         });
     }
 
     function changePassword() {
-        Quickshell.execDetached(["bash", "-c", `${Config.options.apps.changePassword}`]);
+        Quickshell.execDetached(["/usr/bin/bash", "-c", `${Config.options.apps.changePassword}`]);
     }
 
     function lock() {
-        Quickshell.execDetached(["loginctl", "lock-session"]);
+        Quickshell.execDetached(["/usr/bin/loginctl", "lock-session"]);
     }
 
     function suspend() {
-        Quickshell.execDetached(["bash", "-c", "systemctl suspend || loginctl suspend"]);
+        Quickshell.execDetached(["/usr/bin/systemctl", "suspend"]);
     }
 
     function logout() {
         closeAllWindows();
-        Quickshell.execDetached(["pkill", "-i", "Hyprland"]);
+        Quickshell.execDetached(["/usr/bin/pkill", "-i", "Hyprland"]);
     }
 
     function launchTaskManager() {
-        Quickshell.execDetached(["bash", "-c", `${Config.options.apps.taskManager}`]);
+        Quickshell.execDetached(["/usr/bin/bash", "-c", `${Config.options.apps.taskManager}`]);
     }
 
     function hibernate() {
-        Quickshell.execDetached(["bash", "-c", `systemctl hibernate || loginctl hibernate`]);
+        Quickshell.execDetached(["/usr/bin/systemctl", "hibernate"]);
     }
 
     function poweroff() {
         closeAllWindows();
-        Quickshell.execDetached(["bash", "-c", `systemctl poweroff || loginctl poweroff`]);
+        Quickshell.execDetached(["/usr/bin/systemctl", "poweroff"]);
     }
 
     function reboot() {
         closeAllWindows();
-        Quickshell.execDetached(["bash", "-c", `reboot || loginctl reboot`]);
+        Quickshell.execDetached(["/usr/bin/systemctl", "reboot"]);
     }
 
     function rebootToFirmware() {
         closeAllWindows();
-        Quickshell.execDetached(["bash", "-c", `systemctl reboot --firmware-setup || loginctl reboot --firmware-setup`]);
+        Quickshell.execDetached(["/usr/bin/systemctl", "reboot", "--firmware-setup"]);
     }
 }

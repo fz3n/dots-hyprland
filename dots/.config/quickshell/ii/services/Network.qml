@@ -56,7 +56,7 @@ Singleton {
     // Control
     function enableWifi(enabled = true): void {
         const cmd = enabled ? "on" : "off";
-        enableWifiProc.exec(["nmcli", "radio", "wifi", cmd]);
+        enableWifiProc.exec(["/usr/bin/nmcli", "radio", "wifi", cmd]);
     }
 
     function toggleWifi(): void {
@@ -72,12 +72,12 @@ Singleton {
         accessPoint.askingPassword = false;
         root.wifiConnectTarget = accessPoint;
         // We use this instead of `nmcli connection up SSID` because this also creates a connection profile
-        connectProc.exec(["nmcli", "dev", "wifi", "connect", accessPoint.ssid])
+        connectProc.exec(["/usr/bin/nmcli", "dev", "wifi", "connect", accessPoint.ssid])
 
     }
 
     function disconnectWifiNetwork(): void {
-        if (active) disconnectProc.exec(["nmcli", "connection", "down", active.ssid]);
+        if (active) disconnectProc.exec(["/usr/bin/nmcli", "connection", "down", active.ssid]);
     }
 
     function changePassword(network: WifiAccessPoint, password: string, username = ""): void {
@@ -88,7 +88,7 @@ Singleton {
                 "PASSWORD": password,
                 "SSID": network.ssid
             },
-            "command": ["bash", "-c", 'nmcli connection modify "$SSID" wifi-sec.psk "$PASSWORD"']
+            "command": ["/usr/bin/bash", "-c", '/usr/bin/nmcli connection modify "$SSID" wifi-sec.psk "$PASSWORD"']
         })
     }
 
@@ -139,7 +139,7 @@ Singleton {
 
     Process {
         id: rescanProcess
-        command: ["nmcli", "dev", "wifi", "list", "--rescan", "yes"]
+        command: ["/usr/bin/nmcli", "dev", "wifi", "list", "--rescan", "yes"]
         stdout: SplitParser {
             onRead: {
                 wifiScanning = false;
@@ -159,7 +159,7 @@ Singleton {
     Process {
         id: subscriber
         running: true
-        command: ["nmcli", "monitor"]
+        command: ["/usr/bin/nmcli", "monitor"]
         stdout: SplitParser {
             onRead: root.update()
         }
@@ -168,7 +168,7 @@ Singleton {
     Process {
         id: updateConnectionType
         property string buffer
-        command: ["sh", "-c", "nmcli -t -f TYPE,STATE d status && nmcli -t -f CONNECTIVITY g"]
+        command: ["/usr/bin/sh", "-c", "/usr/bin/nmcli -t -f TYPE,STATE d status && /usr/bin/nmcli -t -f CONNECTIVITY g"]
         running: true
         function startCheck() {
             buffer = "";
@@ -217,7 +217,7 @@ Singleton {
 
     Process {
         id: updateNetworkName
-        command: ["sh", "-c", "nmcli -t -f NAME c show --active | head -1"]
+        command: ["/usr/bin/sh", "-c", "/usr/bin/nmcli -t -f NAME c show --active | /usr/bin/head -1"]
         running: true
         stdout: SplitParser {
             onRead: data => {
@@ -229,7 +229,7 @@ Singleton {
     Process {
         id: updateNetworkStrength
         running: true
-        command: ["sh", "-c", "nmcli -f IN-USE,SIGNAL,SSID device wifi | awk '/^\\*/{if (NR!=1) {print $2}}'"]
+        command: ["/usr/bin/sh", "-c", "/usr/bin/nmcli -f IN-USE,SIGNAL,SSID device wifi | /usr/bin/awk '/^\\*/{if (NR!=1) {print $2}}'"]
         stdout: SplitParser {
             onRead: data => {
                 root.networkStrength = parseInt(data);
@@ -239,7 +239,7 @@ Singleton {
 
     Process {
         id: wifiStatusProcess
-        command: ["nmcli", "radio", "wifi"]
+        command: ["/usr/bin/nmcli", "radio", "wifi"]
         Component.onCompleted: running = true
         environment: ({
             LANG: "C",
@@ -255,7 +255,7 @@ Singleton {
     Process {
         id: getNetworks
         running: true
-        command: ["nmcli", "-g", "ACTIVE,SIGNAL,FREQ,SSID,BSSID,SECURITY", "d", "w"]
+        command: ["/usr/bin/nmcli", "-g", "ACTIVE,SIGNAL,FREQ,SSID,BSSID,SECURITY", "d", "w"]
         environment: ({
             LANG: "C",
             LC_ALL: "C"

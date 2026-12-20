@@ -84,7 +84,7 @@ Singleton {
     }
 
     function startHyprsunset() {
-        Quickshell.execDetached(["bash", "-c", `pidof hyprsunset || hyprsunset`]);
+        Quickshell.execDetached(["/usr/bin/bash", "-c", `/usr/bin/pidof hyprsunset || /usr/bin/hyprsunset`]);
     }
 
     function load() {
@@ -107,13 +107,13 @@ Singleton {
 
         // console.log("[Hyprsunset] Enabling");
         root.startHyprsunset();
-        Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset temperature ${root.colorTemperature}`]);
+        Quickshell.execDetached(["/usr/bin/bash", "-c", `/usr/bin/hyprctl hyprsunset temperature ${root.colorTemperature}`]);
     }
 
     function disableTemperature() {
         root.temperatureActive = false;
         // console.log("[Hyprsunset] Disabling");
-        Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset temperature ${root.defaultColorTemperature}`]);
+        Quickshell.execDetached(["/usr/bin/bash", "-c", `/usr/bin/hyprctl hyprsunset temperature ${root.defaultColorTemperature}`]);
     }
 
     function setGamma(gamma) {
@@ -122,7 +122,7 @@ Singleton {
         root.gammaChangeAttempt();
 
         root.startHyprsunset();
-        Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset gamma ${root.gamma}`]);
+        Quickshell.execDetached(["/usr/bin/bash", "-c", `/usr/bin/hyprctl hyprsunset gamma ${root.gamma}`]);
     }
 
     function fetchState() {
@@ -132,7 +132,7 @@ Singleton {
     Process {
         id: fetchProc
         running: true
-        command: ["bash", "-c", "hyprctl hyprsunset temperature"]
+        command: ["/usr/bin/bash", "-c", "/usr/bin/hyprctl hyprsunset temperature"]
         stdout: StdioCollector {
             id: stateCollector
             onStreamFinished: {
@@ -166,7 +166,7 @@ Singleton {
         target: Config.options.light.night
         function onColorTemperatureChanged() {
             if (!root.temperatureActive) return;
-            Quickshell.execDetached(["hyprctl", "hyprsunset", "temperature", `${Config.options.light.night.colorTemperature}`]);
+            Quickshell.execDetached(["/usr/bin/hyprctl", "/usr/bin/hyprsunset", "temperature", `${Config.options.light.night.colorTemperature}`]);
         }
     }
 }

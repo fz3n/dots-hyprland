@@ -320,7 +320,7 @@ PanelWindow {
         WToolbarIconButton {
             icon.name: "eyedropper"
             onClicked: {
-                Quickshell.execDetached(["bash", "-c", "sleep 0.2; hyprpicker -a"]);
+                Quickshell.execDetached(["/usr/bin/bash", "-c", "/usr/bin/sleep 0.2; /usr/bin/hyprpicker -a"]);
                 root.closed();
             }
             WToolTip {

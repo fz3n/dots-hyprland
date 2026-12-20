@@ -34,7 +34,7 @@ ALPHANUM_PATTERN = re.compile(r"[\w\d]+")
 
 
 def call_remote_control(args: list[str]) -> None:
-    subprocess.run(["kitty", "@", *args], capture_output=True)
+    subprocess.run(["/usr/bin/kitty", "@", *args], capture_output=True)
 
 
 def reindex(

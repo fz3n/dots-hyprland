@@ -1,10 +1,10 @@
-#!/usr/bin/env bash
+#!/usr/bin/bash
 
 XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 
-color=$(tr -d '\n' < "$XDG_STATE_HOME/quickshell/user/generated/color.txt")
+color=$(/usr/bin/tr -d '\n' < "$XDG_STATE_HOME/quickshell/user/generated/color.txt")
 
-current_mode=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'")
+current_mode=$(/usr/bin/gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | /usr/bin/tr -d "'")
 if [[ "$current_mode" == "prefer-dark" ]]; then
     mode_flag="-d"
 else
@@ -44,5 +44,5 @@ case "$scheme_variant_str" in
 esac
 
 source "$(eval echo $ILLOGICAL_IMPULSE_VIRTUAL_ENV)/bin/activate"
-kde-material-you-colors "$mode_flag" --color "$color" -sv "$sv_num"
+"$(eval echo $ILLOGICAL_IMPULSE_VIRTUAL_ENV)/bin/kde-material-you-colors" "$mode_flag" --color "$color" -sv "$sv_num"
 deactivate

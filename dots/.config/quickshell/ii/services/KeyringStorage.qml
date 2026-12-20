@@ -77,7 +77,7 @@ Singleton {
     Process {
         id: saveData
         command: [
-            "secret-tool", "store", "--label=" + keyringLabel,
+            "/usr/bin/secret-tool", "store", "--label=" + keyringLabel,
             ...propertiesAsArgs,
         ]
         onRunningChanged: {
@@ -93,7 +93,7 @@ Singleton {
     Process {
         id: getData
         command: [ // We need to use echo for a newline so splitparser does parse
-            "bash", "-c", `${Directories.scriptPath}/keyring/try_lookup.sh 2> /dev/null`,
+            "/usr/bin/bash", "-c", `${Directories.scriptPath}/keyring/try_lookup.sh 2> /dev/null`,
         ]
         stdout: StdioCollector {
             id: keyringDataOutputCollector

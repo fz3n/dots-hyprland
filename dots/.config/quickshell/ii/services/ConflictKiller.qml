@@ -24,7 +24,7 @@ Singleton {
 
     Process {
         id: checkConflictsProc
-        command: ["bash", "-c", `echo "$(pidof kded6);$(pidof mako dunst)"`]
+        command: ["/usr/bin/bash", "-c", `echo "$(/usr/bin/pidof kded6);$(/usr/bin/pidof mako dunst)"`]
         stdout: StdioCollector {
             onStreamFinished: {
                 const output = this.text;
@@ -33,14 +33,14 @@ Singleton {
                 var openDialog = false;
                 if (conflictingTrays) {
                     if (!Config.options.conflictKiller.autoKillTrays) openDialog = true;
-                    else Quickshell.execDetached(["killall", "kded6"])
+                    else Quickshell.execDetached(["/usr/bin/killall", "kded6"])
                 }
                 if (conflictingNotifications) {
                     if (!Config.options.conflictKiller.autoKillNotificationDaemons) openDialog = true;
-                    else Quickshell.execDetached(["killall", "mako", "dunst"])
+                    else Quickshell.execDetached(["/usr/bin/killall", "mako", "dunst"])
                 }
                 if (openDialog) {
-                    Quickshell.execDetached(["qs", "-p", root.killDialogQmlPath])
+                    Quickshell.execDetached(["/usr/bin/qs", "-p", root.killDialogQmlPath])
                 }
             }
         }

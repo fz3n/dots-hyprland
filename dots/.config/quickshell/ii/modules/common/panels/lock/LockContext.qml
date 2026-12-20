@@ -80,7 +80,7 @@ Scope {
     Process {
         id: fingerprintCheckProc
         running: true
-        command: ["bash", "-c", "fprintd-list $(whoami)"]
+        command: ["/usr/bin/bash", "-c", "/usr/bin/fprintd-list $(/usr/bin/whoami)"]
         stdout: StdioCollector {
             id: fingerprintOutputCollector
             onStreamFinished: {

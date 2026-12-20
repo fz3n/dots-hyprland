@@ -30,7 +30,7 @@ Singleton {
     Process {
         id: getKeybinds
         running: true
-        command: ["hyprctl", "binds", "-j"]
+        command: ["/usr/bin/hyprctl", "binds", "-j"]
         
         stdout: StdioCollector {
             onStreamFinished: {
