@@ -4,9 +4,11 @@ if is_file_exists(HOME .. "/.config/hypr/custom/variables.lua") then
     require("custom.variables")
 end
 
-local qsScripts = "$HOME/.config/quickshell/$qsConfig/scripts"
-local hyprScripts = "$HOME/.config/hypr/hyprland/scripts"
-local qsIpcCall = "/usr/bin/qs -c $qsConfig ipc call"
+-- Shell code and helper scripts are installed root-owned by the illogical-impulse-shell package
+local qsPath = "/usr/share/quickshell/ii"
+local qsScripts = qsPath .. "/scripts"
+local hyprScripts = "/usr/share/illogical-impulse/hypr"
+local qsIpcCall = "/usr/bin/qs -p " .. qsPath .. " ipc call"
 
 local searchToggle = hl.dsp.exec_cmd(qsIpcCall .. " search toggle")
 hl.bind("SUPER + SUPER_L", searchToggle,
@@ -30,7 +32,7 @@ hl.bind("SUPER + M", hl.dsp.global("quickshell:mediaControlsToggle"), { descript
 hl.bind("SUPER + G", hl.dsp.global("quickshell:overlayToggle"), { description = "Shell: Toggle widget overlay" })
 hl.bind("CTRL + ALT + Delete", hl.dsp.global("quickshell:sessionToggle"), { description = "Shell: Toggle session menu" })
 hl.bind("SUPER + J", hl.dsp.global("quickshell:barToggle"), { description = "Shell: Toggle bar" })
-hl.bind("SHIFT + SUPER + ALT + Slash", hl.dsp.exec_cmd("/usr/bin/qs -p $HOME/.config/quickshell/$qsConfig/welcome.qml"))
+hl.bind("SHIFT + SUPER + ALT + Slash", hl.dsp.exec_cmd("/usr/bin/qs -p " .. qsPath .. "/welcome.qml"))
 
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(qsIpcCall .. " brightness increment"),
     { locked = true, repeating = true })
@@ -47,7 +49,7 @@ hl.bind("CTRL + SUPER + ALT + T", hl.dsp.global("quickshell:wallpaperSelectorRan
     { description = "Shell: Random wallpaper" })
 hl.bind("CTRL + SUPER + SHIFT + D", hl.dsp.global("quickshell:toggleLightDark"),
     { description = "Shell: Toggle light/dark mode" })
-hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("/usr/bin/killall ydotool qs quickshell; /usr/bin/qs -c $qsConfig &"),
+hl.bind("CTRL + SUPER + R", hl.dsp.exec_cmd("/usr/bin/killall ydotool qs quickshell; /usr/bin/qs -p " .. qsPath .. " &"),
     { description = "Shell: Restart widgets" })
 hl.bind("CTRL + SUPER + P", hl.dsp.global("quickshell:panelFamilyCycle"), { description = "Shell: Cycle panel family" })
 

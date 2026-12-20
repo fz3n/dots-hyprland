@@ -5,10 +5,8 @@
 __pycache__/
 *.py[cod]
 
-/dots/.config/quickshell/ii/.qmlls.ini
+/dots-system/usr/share/quickshell/ii/.qmlls.ini
 
-# exp-update
-/.update-lock
 
 
 # Emacs auto backup file

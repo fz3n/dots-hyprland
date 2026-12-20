@@ -1,0 +1,47 @@
+# Local package for the illogical-impulse shell code.
+# It installs the Quickshell config, the default Hyprland Lua config and the helper scripts
+# that Hyprland, hyprlock, kitty and the shell run, root-owned under /usr/share, so that code
+# can't change without root.
+# User settings and generated files stay in $HOME (~/.config/illogical-impulse, ~/.local/state/quickshell).
+#
+# There is no download: the files come from dots-system/usr/share in this repository.
+# The version is fixed: the installer always reinstalls this package (no --needed), so a
+# rebuild picks up every change. There is no pkgver(), because makepkg would rewrite this
+# tracked file on every build.
+
+pkgname=illogical-impulse-shell
+pkgver=1
+pkgrel=1
+pkgdesc='illogical-impulse Quickshell config, Hyprland defaults and helper scripts, installed root-owned under /usr/share'
+arch=(any)
+license=('GPL-3.0-only')
+depends=(illogical-impulse-quickshell-git)
+
+_repo() {
+  realpath "$startdir/../../.."
+}
+
+package() {
+  local repo src
+  repo="$(_repo)"
+  src="$repo/dots-system/usr/share"
+
+  # The rounded shapes widgets are a git submodule; the shell does not load without them.
+  if [[ ! -f "$src/quickshell/ii/modules/common/widgets/shapes/ShapeCanvas.qml" ]]; then
+    echo "The shapes submodule is missing. Run 'git submodule update --init' in $repo first." >&2
+    return 1
+  fi
+
+  install -d "$pkgdir/usr/share"
+  cp -a --no-preserve=ownership "$src/quickshell" "$src/illogical-impulse" "$pkgdir/usr/share/"
+
+  # Drop git and Python cache leftovers from the working tree
+  find "$pkgdir/usr/share" \( -name .git -o -name __pycache__ -o -name '*.py[cod]' -o -name .qmlls.ini \) -prune -exec rm -rf {} +
+
+  # Directories 755, executables 755, everything else 644
+  find "$pkgdir/usr/share" -type d -exec chmod 755 {} +
+  find "$pkgdir/usr/share" -type f -perm /111 -exec chmod 755 {} +
+  find "$pkgdir/usr/share" -type f ! -perm /111 -exec chmod 644 {} +
+
+  install -Dm644 "$repo/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
