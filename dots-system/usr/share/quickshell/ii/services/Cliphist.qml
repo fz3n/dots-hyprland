@@ -1,6 +1,7 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
+import qs
 import qs.modules.common
 import qs.modules.common.functions
 import QtQuick
@@ -110,10 +111,17 @@ Singleton {
         wipeProc.running = true;
     }
 
-    // Refreshed once per copy by the `cliphistService update` IPC call that
-    // follows `cliphist store` in Hyprland's wl-paste watchers (execs.lua).
-    // That covers text and images; reacting to clipboardTextChanged as well
-    // made every text copy read the history twice.
+    // The history is only read when a panel that shows it opens, so copying
+    // costs nothing beyond `cliphist store` in Hyprland's wl-paste watchers.
+    Connections {
+        target: GlobalStates
+        function onOverviewOpenChanged() {
+            if (GlobalStates.overviewOpen) root.refresh()
+        }
+        function onWallpaperSelectorOpenChanged() {
+            if (GlobalStates.wallpaperSelectorOpen) root.refresh()
+        }
+    }
 
     Process {
         id: readProc
@@ -133,14 +141,6 @@ Singleton {
             } else {
                 console.error("[Cliphist] Failed to refresh with code", exitCode, "and status", exitStatus)
             }
-        }
-    }
-
-    IpcHandler {
-        target: "cliphistService"
-
-        function update(): void {
-            root.refresh()
         }
     }
 }

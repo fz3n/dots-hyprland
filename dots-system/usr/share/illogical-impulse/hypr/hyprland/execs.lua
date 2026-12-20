@@ -16,8 +16,8 @@ hl.on("hyprland.start", function ()
 
     -- Clipboard: history
     --hl.exec_cmd("/usr/bin/wl-paste --watch /usr/bin/cliphist store")
-    hl.exec_cmd("/usr/bin/wl-paste --type text --watch /usr/bin/bash -c '/usr/bin/cliphist store && /usr/bin/qs -p /usr/share/quickshell/ii ipc call cliphistService update'")
-    hl.exec_cmd("/usr/bin/wl-paste --type image --watch /usr/bin/bash -c '/usr/bin/cliphist store && /usr/bin/qs -p /usr/share/quickshell/ii ipc call cliphistService update'")
+    hl.exec_cmd("/usr/bin/wl-paste --type text --watch /usr/bin/cliphist store")
+    hl.exec_cmd("/usr/bin/wl-paste --type image --watch /usr/bin/cliphist store")
 
     -- Cursor
     hl.exec_cmd("/usr/bin/hyprctl setcursor Bibata-Modern-Classic 24")
