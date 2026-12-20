@@ -60,8 +60,9 @@ Singleton {
     }
 
 	Timer {
-		interval: 1
-        running: true 
+		interval: Config.options?.resources?.updateInterval ?? 3000
+        triggeredOnStart: true
+        running: true
         repeat: true
 		onTriggered: {
             // Reload files
@@ -93,26 +94,19 @@ Singleton {
             }
 
             root.updateHistories()
-            interval = Config.options?.resources?.updateInterval ?? 3000
         }
 	}
 
 	FileView { id: fileMeminfo; path: "/proc/meminfo" }
     FileView { id: fileStat; path: "/proc/stat" }
 
-    Process {
-        id: findCpuMaxFreqProc
-        environment: ({
-            LANG: "C",
-            LC_ALL: "C"
-        })
-        command: ["/usr/bin/bash", "-c", "/usr/bin/lscpu | /usr/bin/grep 'CPU max MHz' | /usr/bin/awk '{print $4}'"]
-        running: true
-        stdout: StdioCollector {
-            id: outputCollector
-            onStreamFinished: {
-                root.maxAvailableCpuString = (parseFloat(outputCollector.text) / 1000).toFixed(0) + " GHz"
-            }
+    FileView {
+        path: "/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq" // kHz
+        printErrors: false // Missing in some VMs; the string stays "--"
+        onLoaded: {
+            const khz = parseInt(text())
+            if (khz > 0)
+                root.maxAvailableCpuString = (khz / 1000000).toFixed(1) + " GHz"
         }
     }
 }

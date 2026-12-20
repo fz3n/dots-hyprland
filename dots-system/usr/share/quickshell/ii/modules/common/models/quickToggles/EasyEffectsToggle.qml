@@ -9,7 +9,6 @@ import qs.modules.common.widgets
 QuickToggleModel {
     name: "EasyEffects"
 
-    available: EasyEffects.available
     toggled: EasyEffects.active
     icon: "graphic_eq"
 

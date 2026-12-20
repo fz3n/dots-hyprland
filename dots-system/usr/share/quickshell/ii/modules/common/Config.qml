@@ -478,10 +478,6 @@ Singleton {
                 property bool centerTitle: true
             }
 
-            property JsonObject hacks: JsonObject {
-                property int arbitraryRaceConditionDelay: 20 // milliseconds
-            }
-
         }
     }
 }

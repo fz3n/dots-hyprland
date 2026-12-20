@@ -8,7 +8,6 @@ import Quickshell.Hyprland
 
 QuickToggleButton {
     id: root
-    visible: EasyEffects.available
     toggled: EasyEffects.active
     buttonIcon: "instant_mix"
 
