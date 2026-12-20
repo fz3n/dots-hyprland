@@ -15,7 +15,7 @@ source=(
   "${_raw}/fonts/otf/SpaceGrotesk-Regular.otf"
   "${_raw}/fonts/otf/SpaceGrotesk-Medium.otf"
   "${_raw}/fonts/otf/SpaceGrotesk-Bold.otf"
-  "${_raw}/OFL.txt"
+  "${pkgname}-OFL.txt::${_raw}/OFL.txt"  # local name avoids clashes in a shared SRCDEST
 )
 sha256sums=(
   '9574afe24b3100b5fe792844afc9d752300202bd57adfafef7ece7d08731cc2f'
@@ -27,5 +27,5 @@ sha256sums=(
 
 package() {
   install -Dm644 -t "${pkgdir}/usr/share/fonts/OTF/" "${srcdir}"/SpaceGrotesk-*.otf
-  install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}/" "${srcdir}/OFL.txt"
+  install -Dm644 "${srcdir}/${pkgname}-OFL.txt" "${pkgdir}/usr/share/licenses/${pkgname}/OFL.txt"
 }
