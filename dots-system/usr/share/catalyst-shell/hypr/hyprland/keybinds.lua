@@ -7,9 +7,10 @@ end
 -- Shell code and helper scripts are installed root-owned by the catalyst-shell package
 local qsPath = "/usr/share/quickshell/catalyst"
 local qsScripts = qsPath .. "/scripts"
-local qsIpcCall = "/usr/bin/qs -p " .. qsPath .. " ipc call"
 
-local searchToggle = hl.dsp.exec_cmd(qsIpcCall .. " search toggle")
+-- Shell actions go through global shortcuts, which reach the running shell
+-- directly. "qs ipc call" would start a new qs process on every press.
+local searchToggle = hl.dsp.global("quickshell:searchToggle")
 hl.bind("SUPER + SUPER_L", searchToggle,
     { release = true, description = "Shell: Toggle search" })
 hl.bind("SUPER + SUPER_R", searchToggle, { release = true })
@@ -31,9 +32,9 @@ hl.bind("SUPER + G", hl.dsp.global("quickshell:overlayToggle"), { description = 
 hl.bind("CTRL + ALT + Delete", hl.dsp.global("quickshell:sessionToggle"), { description = "Shell: Toggle session menu" })
 hl.bind("SUPER + J", hl.dsp.global("quickshell:barToggle"), { description = "Shell: Toggle bar" })
 
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(qsIpcCall .. " brightness increment"),
+hl.bind("XF86MonBrightnessUp", hl.dsp.global("quickshell:brightnessIncrease"),
     { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(qsIpcCall .. " brightness decrement"),
+hl.bind("XF86MonBrightnessDown", hl.dsp.global("quickshell:brightnessDecrease"),
     { locked = true, repeating = true })
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("/usr/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.5"),
     { locked = true, repeating = true })

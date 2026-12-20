@@ -7,9 +7,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 
 /**
- * Simple hyprsunset service with automatic mode.
- * In theory we don't need this because hyprsunset has a config file, but it somehow doesn't work.
- * It should also be possible to control it via hyprctl, but it doesn't work consistently either so we're just killing and launching.
+ * Simple hyprsunset service with automatic mode, controlled through "hyprctl hyprsunset".
  */
 Singleton {
     id: root
@@ -83,8 +81,14 @@ Singleton {
         }
     }
 
+    // hyprsunset is started once and then controlled with "hyprctl hyprsunset".
+    // A missing instance is restarted only when night light is turned on.
     function startHyprsunset() {
-        Quickshell.execDetached(["/usr/bin/bash", "-c", `/usr/bin/pidof hyprsunset || /usr/bin/hyprsunset`]);
+        Quickshell.execDetached(["/usr/bin/sh", "-c", "/usr/bin/pidof hyprsunset >/dev/null || exec /usr/bin/hyprsunset"]);
+    }
+
+    function hyprsunsetCtl(args) {
+        Quickshell.execDetached(["/usr/bin/hyprctl", "hyprsunset", ...args]);
     }
 
     function load() {
@@ -92,37 +96,39 @@ Singleton {
         root.ensureState();
     }
 
-    Timer {
-        id: updateHyprsunset
-        interval: 100
-        repeat: false
-        onTriggered: {
-            root.ensureState();
-            root.setGamma(root.gamma);
-        }
-    }
-
     function enableTemperature() {
         root.temperatureActive = true;
-
-        // console.log("[Hyprsunset] Enabling");
         root.startHyprsunset();
-        Quickshell.execDetached(["/usr/bin/bash", "-c", `/usr/bin/hyprctl hyprsunset temperature ${root.colorTemperature}`]);
+        root.hyprsunsetCtl(["temperature", `${root.colorTemperature}`]);
     }
 
     function disableTemperature() {
         root.temperatureActive = false;
-        // console.log("[Hyprsunset] Disabling");
-        Quickshell.execDetached(["/usr/bin/bash", "-c", `/usr/bin/hyprctl hyprsunset temperature ${root.defaultColorTemperature}`]);
+        root.hyprsunsetCtl(["temperature", `${root.defaultColorTemperature}`]);
     }
 
+    // Scrolling and slider drags call this many times a second. The value updates
+    // right away; hyprctl runs at most once per gammaThrottle interval, with the latest value.
     function setGamma(gamma) {
         root.gamma = Math.max(root.gammaLowerLimit, Math.min(100, gamma));
-
         root.gammaChangeAttempt();
-
-        root.startHyprsunset();
-        Quickshell.execDetached(["/usr/bin/bash", "-c", `/usr/bin/hyprctl hyprsunset gamma ${root.gamma}`]);
+        if (!gammaThrottle.running) {
+            root.hyprsunsetCtl(["gamma", `${root.gamma}`]);
+            root.sentGamma = root.gamma;
+            gammaThrottle.start();
+        }
+    }
+    property int sentGamma: 100
+    Timer {
+        id: gammaThrottle
+        interval: 100
+        onTriggered: {
+            if (root.sentGamma !== root.gamma) {
+                root.hyprsunsetCtl(["gamma", `${root.gamma}`]);
+                root.sentGamma = root.gamma;
+                gammaThrottle.start();
+            }
+        }
     }
 
     function fetchState() {
@@ -132,7 +138,7 @@ Singleton {
     Process {
         id: fetchProc
         running: true
-        command: ["/usr/bin/bash", "-c", "/usr/bin/hyprctl hyprsunset temperature"]
+        command: ["/usr/bin/hyprctl", "hyprsunset", "temperature"]
         stdout: StdioCollector {
             id: stateCollector
             onStreamFinished: {
@@ -141,7 +147,6 @@ Singleton {
                     root.temperatureActive = false;
                 else
                     root.temperatureActive = (output != root.defaultColorTemperature); // 6000 is the default when off
-                // console.log("[Hyprsunset] Fetched state:", output, "->", root.temperatureActive);
             }
         }
     }
@@ -166,7 +171,7 @@ Singleton {
         target: Config.options.light.night
         function onColorTemperatureChanged() {
             if (!root.temperatureActive) return;
-            Quickshell.execDetached(["/usr/bin/hyprctl", "/usr/bin/hyprsunset", "temperature", `${Config.options.light.night.colorTemperature}`]);
+            root.hyprsunsetCtl(["temperature", `${Config.options.light.night.colorTemperature}`]);
         }
     }
 }

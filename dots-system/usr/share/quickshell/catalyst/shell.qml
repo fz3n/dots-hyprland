@@ -6,33 +6,60 @@
 // Remove two slashes below and adjust the value to change the UI scale
 ////@ pragma Env QT_SCALE_FACTOR=1
 
-import "modules/common"
-import "services"
-import "panelFamilies"
+import qs.modules.common
+import qs.services
+
+import qs.modules.background
+import qs.modules.bar
+import qs.modules.cheatsheet
+import qs.modules.lock
+import qs.modules.mediaControls
+import qs.modules.notificationPopup
+import qs.modules.onScreenDisplay
+import qs.modules.onScreenKeyboard
+import qs.modules.overlay
+import qs.modules.overview
+import qs.modules.polkit
+import qs.modules.regionSelector
+import qs.modules.screenCorners
+import qs.modules.sessionScreen
+import qs.modules.sidebarRight
+import qs.modules.wallpaperSelector
 
 import QtQuick
-import QtQuick.Window
 import Quickshell
-import Quickshell.Io
-import Quickshell.Hyprland
 
 ShellRoot {
     id: root
 
-    // Stuff for every panel family
     ReloadPopup {}
 
     Component.onCompleted: {
         MaterialThemeLoader.reapplyTheme()
         Hyprsunset.load()
         FirstRunExperience.load()
-        Wallpapers.load()
     }
 
-
+    // Every panel, created once the config file has been read.
     LazyLoader {
         active: Config.ready
-        component: CatalystFamily {}
+        component: Scope {
+            Background {}
+            Bar {}
+            Cheatsheet {}
+            Lock {}
+            MediaControls {}
+            NotificationPopup {}
+            OnScreenDisplay {}
+            OnScreenKeyboard {}
+            Overlay {}
+            Overview {}
+            Polkit {}
+            RegionSelector {}
+            ScreenCorners {}
+            SessionScreen {}
+            SidebarRight {}
+            WallpaperSelector {}
+        }
     }
 }
-

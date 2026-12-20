@@ -1,3 +1,4 @@
+import qs
 import qs.modules.common
 import qs.modules.common.models
 import qs.modules.common.functions
@@ -16,15 +17,19 @@ Singleton {
     id: root
 
     property string thumbgenScriptPath: `${FileUtils.trimFileProtocol(Directories.scriptPath)}/thumbnails/thumbgen.sh`
-    property alias directory: folderModel.folder
-    readonly property string effectiveDirectory: FileUtils.trimFileProtocol(folderModel.folder.toString())
     property url defaultFolder: Qt.resolvedUrl(`${Directories.pictures}/Wallpapers`)
-    property alias folderModel: folderModel // Expose for direct binding when needed
+    property url directory: defaultFolder // The folder being browsed
+    readonly property string effectiveDirectory: FileUtils.trimFileProtocol(root.directory.toString())
+    // The folder is only listed once something needs it (the selector, a random pick),
+    // not at startup. Null until then; call ensureFolderModel() to create it.
+    property FolderListModelWithHistory folderModel: null
     property string searchQuery: ""
     readonly property list<string> extensions: [ // TODO: add videos
         "jpg", "jpeg", "png", "webp", "avif", "bmp", "svg"
     ]
-    property list<string> wallpapers: [] // List of absolute file paths (without file://)
+    // The current wallpaper as an image: video wallpapers use their thumbnail
+    readonly property bool currentIsVideo: /\.(mp4|webm|mkv|avi|mov)$/i.test(Config.options.background.wallpaperPath)
+    readonly property string currentImagePath: currentIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath
     readonly property bool thumbnailGenerationRunning: thumbgenProc.running
     property real thumbnailGenerationProgress: 0
 
@@ -32,8 +37,22 @@ Singleton {
     signal thumbnailGenerated(directory: string)
     signal thumbnailGeneratedFile(filePath: string)
 
-    function load () {} // For forcing initialization
-    
+    function ensureFolderModel() {
+        if (!root.folderModel)
+            root.folderModel = folderModelComponent.createObject(root, { "folder": root.directory });
+        return root.folderModel;
+    }
+    onDirectoryChanged: {
+        if (root.folderModel && root.folderModel.folder.toString() !== root.directory.toString())
+            root.folderModel.folder = root.directory;
+    }
+    Connections {
+        target: GlobalStates
+        function onWallpaperSelectorOpenChanged() {
+            if (GlobalStates.wallpaperSelectorOpen) root.ensureFolderModel();
+        }
+    }
+
     function openFallbackPicker(darkMode = Appearance.m3colors.darkmode) {
         root.runSwitchwall(["--mode", darkMode ? "dark" : "light"]);
     }
@@ -111,34 +130,38 @@ Singleton {
         selectProc.select(filePath, darkMode);
     }
 
+    // Picks a random entry once the folder listing is ready
+    property var pendingRandomDarkMode: undefined
     function randomFromCurrentFolder(darkMode = Appearance.m3colors.darkmode) {
-        if (folderModel.count === 0) return;
-        const randomIndex = Math.floor(Math.random() * folderModel.count);
-        const filePath = folderModel.get(randomIndex, "filePath");
-        print("Randomly selected wallpaper:", filePath);
+        const model = root.ensureFolderModel();
+        if (model.status !== FolderListModel.Ready) {
+            root.pendingRandomDarkMode = darkMode;
+            return;
+        }
+        if (model.count === 0) return;
+        const randomIndex = Math.floor(Math.random() * model.count);
+        const filePath = model.get(randomIndex, "filePath");
         root.select(filePath, darkMode);
     }
 
+    // Opens a folder, or the folder that contains a file. Other paths are ignored.
     Process {
         id: validateDirProc
         property string nicePath: ""
         function setDirectoryIfValid(path) {
             validateDirProc.nicePath = FileUtils.trimFileProtocol(path).replace(/\/+$/, "")
             if (/^\/*$/.test(validateDirProc.nicePath)) validateDirProc.nicePath = "/";
-            validateDirProc.exec([
-                "/usr/bin/bash", "-c",
-                `if [ -d "${validateDirProc.nicePath}" ]; then echo dir; elif [ -f "${validateDirProc.nicePath}" ]; then echo file; else echo invalid; fi`
-            ])
+            if (!validateDirProc.nicePath.startsWith("/")) return;
+            // The path is always absolute, so find can't read it as an option. %y is "d" or "f".
+            validateDirProc.exec(["/usr/bin/find", "-L", validateDirProc.nicePath, "-maxdepth", "0", "-printf", "%y"])
         }
         stdout: StdioCollector {
             onStreamFinished: {
+                const type = text.trim()
+                if (type === "d") {
                     root.directory = Qt.resolvedUrl(validateDirProc.nicePath)
-                const result = text.trim()
-                if (result === "dir") {
-                } else if (result === "file") {
+                } else if (type === "f") {
                     root.directory = Qt.resolvedUrl(FileUtils.parentDirectory(validateDirProc.nicePath))
-                } else {
-                    // Ignore
                 }
             }
         }
@@ -147,31 +170,35 @@ Singleton {
         validateDirProc.setDirectoryIfValid(path)
     }
     function navigateUp() {
-        folderModel.navigateUp()
+        root.ensureFolderModel().navigateUp()
     }
     function navigateBack() {
-        folderModel.navigateBack()
+        root.ensureFolderModel().navigateBack()
     }
     function navigateForward() {
-        folderModel.navigateForward()
+        root.ensureFolderModel().navigateForward()
     }
 
     // Folder model
-    FolderListModelWithHistory {
-        id: folderModel
-        folder: Qt.resolvedUrl(root.defaultFolder)
-        caseSensitive: false
-        nameFilters: root.extensions.map(ext => `*${searchQuery.split(" ").filter(s => s.length > 0).map(s => `*${s}*`)}*.${ext}`)
-        showDirs: true
-        showDotAndDotDot: false
-        showOnlyReadable: true
-        sortField: FolderListModel.Time
-        sortReversed: false
-        onCountChanged: {
-            root.wallpapers = []
-            for (let i = 0; i < folderModel.count; i++) {
-                const path = folderModel.get(i, "filePath") || FileUtils.trimFileProtocol(folderModel.get(i, "fileURL"))
-                if (path && path.length) root.wallpapers.push(path)
+    Component {
+        id: folderModelComponent
+        FolderListModelWithHistory {
+            caseSensitive: false
+            nameFilters: root.extensions.map(ext => `*${root.searchQuery.split(" ").filter(s => s.length > 0).map(s => `*${s}*`)}*.${ext}`)
+            showDirs: true
+            showDotAndDotDot: false
+            showOnlyReadable: true
+            sortField: FolderListModel.Time
+            sortReversed: false
+            onFolderChanged: {
+                if (root.directory.toString() !== folder.toString())
+                    root.directory = folder;
+            }
+            onStatusChanged: {
+                if (status !== FolderListModel.Ready || root.pendingRandomDarkMode === undefined) return;
+                const darkMode = root.pendingRandomDarkMode;
+                root.pendingRandomDarkMode = undefined;
+                root.randomFromCurrentFolder(darkMode);
             }
         }
     }

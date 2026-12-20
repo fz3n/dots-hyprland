@@ -100,48 +100,6 @@ ContentPage {
         }
     }
     ContentSection {
-        icon: "call_to_action"
-        title: "Dock"
-
-        ConfigSwitch {
-            buttonIcon: "check"
-            text: "Enable"
-            checked: Config.options.dock.enable
-            onCheckedChanged: {
-                Config.options.dock.enable = checked;
-            }
-        }
-
-        ConfigRow {
-            uniform: true
-            ConfigSwitch {
-                buttonIcon: "highlight_mouse_cursor"
-                text: "Hover to reveal"
-                checked: Config.options.dock.hoverToReveal
-                onCheckedChanged: {
-                    Config.options.dock.hoverToReveal = checked;
-                }
-            }
-            ConfigSwitch {
-                buttonIcon: "keep"
-                text: "Pinned on startup"
-                checked: Config.options.dock.pinnedOnStartup
-                onCheckedChanged: {
-                    Config.options.dock.pinnedOnStartup = checked;
-                }
-            }
-        }
-        ConfigSwitch {
-            buttonIcon: "colors"
-            text: "Tint app icons"
-            checked: Config.options.dock.monochromeIcons
-            onCheckedChanged: {
-                Config.options.dock.monochromeIcons = checked;
-            }
-        }
-    }
-
-    ContentSection {
         icon: "lock"
         title: "Lock screen"
 
@@ -374,43 +332,10 @@ ContentPage {
         icon: "side_navigation"
         title: "Sidebars"
 
-        ConfigSwitch {
-            buttonIcon: "memory"
-            text: 'Keep right sidebar loaded'
-            checked: Config.options.sidebar.keepRightSidebarLoaded
-            onCheckedChanged: {
-                Config.options.sidebar.keepRightSidebarLoaded = checked;
-            }
-            StyledToolTip {
-                text: "When enabled keeps the content of the right sidebar loaded to reduce the delay when opening,\nat the cost of around 15MB of consistent RAM usage. Delay significance depends on your system's performance.\nUsing a custom kernel like linux-cachyos might help"
-            }
-        }
-
         ContentSubsection {
             title: "Quick toggles"
             
-            ConfigSelectionArray {
-                Layout.fillWidth: false
-                currentValue: Config.options.sidebar.quickToggles.style
-                onSelected: newValue => {
-                    Config.options.sidebar.quickToggles.style = newValue;
-                }
-                options: [
-                    {
-                        displayName: "Classic",
-                        icon: "password_2",
-                        value: "classic"
-                    },
-                    {
-                        displayName: "Android",
-                        icon: "action_key",
-                        value: "android"
-                    }
-                ]
-            }
-
             ConfigSpinBox {
-                enabled: Config.options.sidebar.quickToggles.style === "android"
                 icon: "splitscreen_left"
                 text: "Columns"
                 value: Config.options.sidebar.quickToggles.android.columns

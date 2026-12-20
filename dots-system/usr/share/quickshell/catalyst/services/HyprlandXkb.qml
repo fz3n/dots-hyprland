@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
-import qs.modules.common
 
 /**
  * Exposes the active Hyprland Xkb keyboard layout name and code for indicators.
@@ -17,79 +16,71 @@ Singleton {
     property string currentLayoutName: ""
     property string currentLayoutCode: ""
     // For the service
-    property var baseLayoutFilePath: "/usr/share/X11/xkb/rules/base.lst"
+    readonly property string baseLayoutFilePath: "/usr/share/X11/xkb/rules/base.lst"
     property bool needsLayoutRefresh: false
+    property bool baseListLoaded: false
 
     // Update the layout code according to the layout name (Hyprland gives the name not the code)
     onCurrentLayoutNameChanged: root.updateLayoutCode()
     function updateLayoutCode() {
         if (cachedLayoutCodes.hasOwnProperty(currentLayoutName)) {
             root.currentLayoutCode = cachedLayoutCodes[currentLayoutName];
+        } else if (root.baseListLoaded) {
+            root.lookUpLayoutCode();
         } else {
-            getLayoutProc.running = true;
+            baseList.path = root.baseLayoutFilePath; // onLoaded does the lookup
         }
     }
 
-    // Get the layout code from the base.lst file by grabbing the line with the current layout name
-    Process {
-        id: getLayoutProc
-        command: ["/usr/bin/cat", root.baseLayoutFilePath]
+    // Find the layout code for the current layout name in base.lst
+    function lookUpLayoutCode() {
+        const targetDescription = root.currentLayoutName;
+        const lines = baseList.text().split("\n");
+        for (const line of lines) {
+            const trimmed = line.trim();
+            // Skip comment lines and empty lines
+            if (!trimmed || trimmed.startsWith('!'))
+                continue;
 
-        stdout: StdioCollector {
-            id: layoutCollector
+            // Match layout: (whitespace + ) key + whitespace + description
+            const matchLayout = line.match(/^\s*(\S+)\s+(.+)$/);
+            if (matchLayout && matchLayout[2] === targetDescription) {
+                root.cachedLayoutCodes[matchLayout[2]] = matchLayout[1];
+                root.currentLayoutCode = matchLayout[1];
+                return;
+            }
 
-            onStreamFinished: {
-                const lines = layoutCollector.text.split("\n");
-                const targetDescription = root.currentLayoutName;
-                const foundLine = lines.find(line => {
-                    // Skip comment lines and empty lines
-                    if (!line.trim() || line.trim().startsWith('!'))
-                        return false;
-
-                    // Match layout: (whitespace + ) key + whitespace + description
-                    const matchLayout = line.match(/^\s*(\S+)\s+(.+)$/);
-                    if (matchLayout && matchLayout[2] === targetDescription) {
-                        root.cachedLayoutCodes[matchLayout[2]] = matchLayout[1];
-                        root.currentLayoutCode = matchLayout[1];
-                        return true;
-                    }
-
-                    // Match variant: (whitespace + ) variant + whitespace + key + whitespace + description
-                    const matchVariant = line.match(/^\s*(\S+)\s+(\S+)\s+(.+)$/);
-                    if (matchVariant && matchVariant[3] === targetDescription) {
-                        const complexLayout = matchVariant[2] + matchVariant[1];
-                        root.cachedLayoutCodes[matchVariant[3]] = complexLayout;
-                        root.currentLayoutCode = complexLayout;
-                        return true;
-                    }
-                    
-                    return false;
-                });
-                // console.log("[HyprlandXkb] Found line:", foundLine);
-                // console.log("[HyprlandXkb] Layout:", root.currentLayoutName, "| Code:", root.currentLayoutCode);
-                // console.log("[HyprlandXkb] Cached layout codes:", JSON.stringify(root.cachedLayoutCodes, null, 2));
+            // Match variant: (whitespace + ) variant + whitespace + key + whitespace + description
+            const matchVariant = line.match(/^\s*(\S+)\s+(\S+)\s+(.+)$/);
+            if (matchVariant && matchVariant[3] === targetDescription) {
+                const complexLayout = matchVariant[2] + matchVariant[1];
+                root.cachedLayoutCodes[matchVariant[3]] = complexLayout;
+                root.currentLayoutCode = complexLayout;
+                return;
             }
         }
     }
 
-    // Find out available layouts and current active layout. Should only be necessary on init
-    Process {
-        id: fetchLayoutsProc
-        running: true
-        command: ["/usr/bin/hyprctl", "-j", "devices"]
-
-        stdout: StdioCollector {
-            id: devicesCollector
-            onStreamFinished: {
-                const parsedOutput = JSON.parse(devicesCollector.text);
-                const hyprlandKeyboard = parsedOutput["keyboards"].find(kb => kb.main === true);
-                root.layoutCodes = hyprlandKeyboard["layout"].split(",");
-                root.currentLayoutName = hyprlandKeyboard["active_keymap"];
-                // console.log("[HyprlandXkb] Fetched | Layouts (multiple: " + (root.layoutCodes.length > 1) + "): "
-                //     + root.layoutCodes.join(", ") + " | Active: " + root.currentLayoutName);
-            }
+    // Read on the first lookup only
+    FileView {
+        id: baseList
+        onLoaded: {
+            root.baseListLoaded = true;
+            root.lookUpLayoutCode();
         }
     }
+
+    // Find out available layouts and current active layout. Only needed on init and config reload
+    function fetchLayouts() {
+        HyprlandIpc.requestJson("devices", devices => {
+            const hyprlandKeyboard = devices?.keyboards?.find(kb => kb.main === true);
+            if (!hyprlandKeyboard)
+                return;
+            root.layoutCodes = hyprlandKeyboard.layout.split(",");
+            root.currentLayoutName = hyprlandKeyboard.active_keymap;
+        });
+    }
+    Component.onCompleted: fetchLayouts()
 
     // Update the layout name when it changes
     Connections {
@@ -98,7 +89,7 @@ Singleton {
             if (event.name === "activelayout") {
                 if (root.needsLayoutRefresh) {
                     root.needsLayoutRefresh = false;
-                    fetchLayoutsProc.running = true;
+                    root.fetchLayouts();
                 }
 
                 // If there's only one layout, the updated layout is always the same
@@ -107,9 +98,6 @@ Singleton {
                 // Update when layout might have changed
                 const dataString = event.data;
                 root.currentLayoutName = dataString.substring(dataString.indexOf(",") + 1);
-
-                // Update layout for on-screen keyboard (osk)
-                Config.options.osk.layout = root.currentLayoutName.split(" (")[0];
             } else if (event.name == "configreloaded") {
                 // Mark layout code list to be updated when config is reloaded
                 root.needsLayoutRefresh = true;

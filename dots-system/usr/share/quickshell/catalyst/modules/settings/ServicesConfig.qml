@@ -26,6 +26,20 @@ ContentPage {
     }
 
     ContentSection {
+        icon: "brightness_medium"
+        title: "Brightness"
+
+        ConfigSwitch {
+            buttonIcon: "desktop_windows"
+            text: "Control external monitors over DDC/CI (ddcutil)"
+            checked: Config.options.light.ddc.enable
+            onCheckedChanged: {
+                Config.options.light.ddc.enable = checked;
+            }
+        }
+    }
+
+    ContentSection {
         icon: "file_open"
         title: "Save paths"
 
