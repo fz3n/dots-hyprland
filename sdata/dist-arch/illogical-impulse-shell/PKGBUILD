@@ -15,7 +15,7 @@ pkgrel=1
 pkgdesc='illogical-impulse Quickshell config, Hyprland defaults and helper scripts, installed root-owned under /usr/share'
 arch=(any)
 license=('GPL-3.0-only')
-depends=(illogical-impulse-quickshell-git)
+depends=(illogical-impulse-quickshell)
 
 _repo() {
   realpath "$startdir/../../.."

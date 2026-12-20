@@ -1,0 +1,27 @@
+groups=(illogical-impulse)
+pkgname=illogical-impulse-quickshell
+pkgver=1.0
+pkgrel=1
+pkgdesc='Quickshell from the Arch repos, plus the Qt and KDE modules the illogical-impulse config uses'
+arch=(any)
+license=(None)
+# Quickshell itself comes from the official `quickshell` package (0.3.2 at the time of writing,
+# the same commit the old self-built illogical-impulse-quickshell-git pinned).
+depends=(
+  quickshell
+  qt6-5compat
+  qt6-avif-image-plugin
+  qt6-imageformats
+  qt6-multimedia
+  qt6-positioning
+  qt6-quicktimeline
+  qt6-sensors
+  qt6-svg
+  qt6-tools
+  qt6-translations
+  qt6-virtualkeyboard
+  qt6-wayland
+  kirigami
+  kdialog
+  syntax-highlighting
+)

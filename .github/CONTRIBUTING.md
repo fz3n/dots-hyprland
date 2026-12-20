@@ -45,7 +45,7 @@ _Might not be necessary depending on what you change, but this is recommended._
 
 _Most stuff in the shell will work but not everything._
 
-- Install Hyprland (`sudo pacman -S hyprland`) and the pinned development version of Quickshell (`cd sdata/dist-arch/illogical-impulse-quickshell-git && makepkg -si`).
+- Install Hyprland (`sudo pacman -S hyprland`) Quickshell and the Qt modules the config uses (`cd sdata/dist-arch/illogical-impulse-quickshell && makepkg -si`).
 - Run the shell straight from this repository (see Running below). The installer puts it root-owned under `/usr/share/quickshell/ii` with the `illogical-impulse-shell` package.
 
 ## Extra setup for Quickshell
@@ -53,7 +53,7 @@ _Most stuff in the shell will work but not everything._
 - Hint for VSCode: Get the official "Qt Qml" extension, go to its settings and change custom exe path to `/usr/bin/qmlls6`.
 
 ## Python
-If your changes involves using python package or script, please use the virtual environment created by uv as described in `sdata/uv/README.md`.
+Python scripts run with `/usr/bin/python3` and packages from pacman. If a script needs a new package, add its `python-*` package to `sdata/dist-arch/illogical-impulse-python/PKGBUILD` (or vendor it under `sdata/dist-arch/vendored` if it isn't in the official repos).
 
 # Running
 

@@ -1,16 +1,22 @@
 groups=(illogical-impulse)
 pkgname=illogical-impulse-python
-pkgver=1.1
-pkgrel=5
+pkgver=2.0
+pkgrel=1
 pkgdesc='Illogical Impulse Python Dependencies'
 arch=(any)
 license=(None)
+# The shell's Python scripts run with /usr/bin/python3 and these root-owned packages.
+# python-materialyoucolor and kde-material-you-colors are vendored under ../vendored.
 depends=(
-  clang
-  uv
-  gtk4
-  libadwaita
-  libsoup3
-  libportal-gtk4
-  gobject-introspection
+  python
+  python-click
+  python-gobject
+  gnome-desktop-4
+  python-loguru
+  python-numpy
+  python-opencv
+  python-pillow
+  python-tqdm
+  python-materialyoucolor
+  kde-material-you-colors
 )

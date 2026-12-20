@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 
 # From https://github.com/difference-engine/thumbnail-generator-ubuntu (MIT License)
 # Since the script is small and the maintainers seem inactive to accept my PR (#11) I decided to just copy it over.
@@ -11,6 +11,9 @@ from pathlib import Path
 from typing import List, Union
 
 import click
+
+# Use local file access only (this was set by the old venv wrapper script)
+os.environ["GIO_USE_VFS"] = "local"
 import gi
 from loguru import logger
 from tqdm import tqdm
@@ -28,7 +31,8 @@ thumbnail_size_map = {
 factory = None
 logger.remove()
 logger.add(sys.stdout, level="INFO")
-logger.add("/tmp/thumbgen.log", level="DEBUG", rotation="100 MB")
+# $XDG_RUNTIME_DIR is private to the user (mode 700), unlike /tmp, where another user could plant a symlink
+logger.add(os.path.join(os.environ["XDG_RUNTIME_DIR"], "thumbgen.log"), level="DEBUG", rotation="100 MB")
 
 def make_thumbnail(fpath: str) -> bool:
     mtime = os.path.getmtime(fpath)

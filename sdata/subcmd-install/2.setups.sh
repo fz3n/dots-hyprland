@@ -8,9 +8,11 @@ function setup_user_group(){
   x sudo usermod -aG video,i2c,input "$(whoami)"
 }
 #####################################################################################
-# These python packages are installed using uv into the venv (virtual environment). Once the folder of the venv gets deleted, they are all gone cleanly. So it's considered as setups, not dependencies.
-showfun install-python-packages
-v install-python-packages
+# Python packages come from pacman (illogical-impulse-python); there is no venv anymore.
+# Move aside the venv that older installs created, so nothing uses it by mistake.
+if [[ -d "$XDG_STATE_HOME/quickshell/.venv" ]]; then
+  v mv "$XDG_STATE_HOME/quickshell/.venv" "$XDG_STATE_HOME/quickshell/.venv.old-$(date +%Y%m%d%H%M%S)"
+fi
 
 showfun setup_user_group
 v setup_user_group

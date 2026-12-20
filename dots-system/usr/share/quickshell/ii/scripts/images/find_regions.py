@@ -1,12 +1,10 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3
 
 import argparse
 import cv2
 import json
 import numpy as np
 import sys
-
-DEFAULT_IMAGE_PATH = '/tmp/quickshell/media/screenshot/image'
 
 def iou(boxA, boxB):
     # Compute intersection over union for two boxes
@@ -79,7 +77,7 @@ def draw_regions(image, regions, output_path):
 
 def main():
     parser = argparse.ArgumentParser(description='Find regions of interest in an image using selective search.')
-    parser.add_argument('-i', '--image', default=DEFAULT_IMAGE_PATH, help='Path to input image')
+    parser.add_argument('-i', '--image', required=True, help='Path to input image')
     parser.add_argument('-do', '--debug-output', help='Path to save debug image with rectangles')
     parser.add_argument('--min-width', type=int, default=200, help='Minimum width of detected region')
     parser.add_argument('--min-height', type=int, default=100, help='Minimum height of detected region')

@@ -36,11 +36,6 @@ _exec() {
   "$@"
   err=$?;if [ ! $err -eq 0 ];then echo "[---EXIT $err---]";else echo "[---SUCCESS---]";fi
 }
-_check_venv() {
-  source $(eval echo $ILLOGICAL_IMPULSE_VIRTUAL_ENV)/bin/activate
-  which python
-  deactivate
-}
 _check_quickshell_version() {
   pacman -Q | grep -E 'quickshell|qt6-base'
 }
@@ -59,16 +54,11 @@ x declare -p XDG_CACHE_HOME # ~/.cache
 x declare -p XDG_CONFIG_HOME # ~/.config
 x declare -p XDG_DATA_HOME # ~/.local/share
 x declare -p XDG_STATE_HOME # ~/.local/state
-x declare -p ILLOGICAL_IMPULSE_VIRTUAL_ENV # $XDG_STATE_HOME/quickshell/.venv
-
-e "Checking directories/files"
-x ls -l ~/.local/state/quickshell/.venv
 
 #e "Checking command existence"
 #commands=(pacman)
 #commands+=(ags agsv1)
 #commands+=(Hyprland hypr{ctl,idle,lock,picker})
-#commands+=(uv)
 #for i in "${commands[@]}";do x command -v $i;done
 
 e "Checking versions"
