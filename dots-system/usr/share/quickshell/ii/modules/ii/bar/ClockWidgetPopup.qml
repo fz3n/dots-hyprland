@@ -22,7 +22,7 @@ StyledPopup {
 
         StyledPopupValueRow {
             icon: "timelapse"
-            label: Translation.tr("System uptime:")
+            label: "System uptime:"
             value: root.formattedUptime
         }
     }

@@ -9,11 +9,11 @@ ContentPage {
 
     ContentSection {
         icon: "sync_alt"
-        title: Translation.tr("Parallax")
+        title: "Parallax"
 
         ConfigSwitch {
             buttonIcon: "unfold_more_double"
-            text: Translation.tr("Vertical")
+            text: "Vertical"
             checked: Config.options.background.parallax.vertical
             onCheckedChanged: {
                 Config.options.background.parallax.vertical = checked;
@@ -24,7 +24,7 @@ ContentPage {
             uniform: true
             ConfigSwitch {
                 buttonIcon: "counter_1"
-                text: Translation.tr("Depends on workspace")
+                text: "Depends on workspace"
                 checked: Config.options.background.parallax.enableWorkspace
                 onCheckedChanged: {
                     Config.options.background.parallax.enableWorkspace = checked;
@@ -32,7 +32,7 @@ ContentPage {
             }
             ConfigSwitch {
                 buttonIcon: "side_navigation"
-                text: Translation.tr("Depends on sidebars")
+                text: "Depends on sidebars"
                 checked: Config.options.background.parallax.enableSidebar
                 onCheckedChanged: {
                     Config.options.background.parallax.enableSidebar = checked;
@@ -41,7 +41,7 @@ ContentPage {
         }
         ConfigSpinBox {
             icon: "loupe"
-            text: Translation.tr("Preferred wallpaper zoom (%)")
+            text: "Preferred wallpaper zoom (%)"
             value: Config.options.background.parallax.workspaceZoom * 100
             from: 10
             to: 200
@@ -55,7 +55,7 @@ ContentPage {
     ContentSection {
         id: settingsClock
         icon: "clock_loader_40"
-        title: Translation.tr("Widget: Clock")
+        title: "Widget: Clock"
 
         function stylePresent(styleName) {
             if (!Config.options.background.widgets.clock.showOnlyWhenLocked && Config.options.background.widgets.clock.style === styleName) {
@@ -76,7 +76,7 @@ ContentPage {
             ConfigSwitch {
                 Layout.fillWidth: false
                 buttonIcon: "check"
-                text: Translation.tr("Enable")
+                text: "Enable"
                 checked: Config.options.background.widgets.clock.enable
                 onCheckedChanged: {
                     Config.options.background.widgets.clock.enable = checked;
@@ -93,17 +93,17 @@ ContentPage {
                 }
                 options: [
                     {
-                        displayName: Translation.tr("Draggable"),
+                        displayName: "Draggable",
                         icon: "drag_pan",
                         value: "free"
                     },
                     {
-                        displayName: Translation.tr("Least busy"),
+                        displayName: "Least busy",
                         icon: "category",
                         value: "leastBusy"
                     },
                     {
-                        displayName: Translation.tr("Most busy"),
+                        displayName: "Most busy",
                         icon: "shapes",
                         value: "mostBusy"
                     },
@@ -113,7 +113,7 @@ ContentPage {
 
         ConfigSwitch {
             buttonIcon: "lock_clock"
-            text: Translation.tr("Show only when locked")
+            text: "Show only when locked"
             checked: Config.options.background.widgets.clock.showOnlyWhenLocked
             onCheckedChanged: {
                 Config.options.background.widgets.clock.showOnlyWhenLocked = checked;
@@ -123,7 +123,7 @@ ContentPage {
         ConfigRow {
             ContentSubsection {
                 visible: !Config.options.background.widgets.clock.showOnlyWhenLocked
-                title: Translation.tr("Clock style")
+                title: "Clock style"
                 Layout.fillWidth: true
                 ConfigSelectionArray {
                     currentValue: Config.options.background.widgets.clock.style
@@ -132,12 +132,12 @@ ContentPage {
                     }
                     options: [
                         {
-                            displayName: Translation.tr("Digital"),
+                            displayName: "Digital",
                             icon: "timer_10",
                             value: "digital"
                         },
                         {
-                            displayName: Translation.tr("Cookie"),
+                            displayName: "Cookie",
                             icon: "cookie",
                             value: "cookie"
                         }
@@ -146,7 +146,7 @@ ContentPage {
             }
 
             ContentSubsection {
-                title: Translation.tr("Clock style (locked)")
+                title: "Clock style (locked)"
                 Layout.fillWidth: false
                 ConfigSelectionArray {
                     currentValue: Config.options.background.widgets.clock.styleLocked
@@ -155,12 +155,12 @@ ContentPage {
                     }
                     options: [
                         {
-                            displayName: Translation.tr("Digital"),
+                            displayName: "Digital",
                             icon: "timer_10",
                             value: "digital"
                         },
                         {
-                            displayName: Translation.tr("Cookie"),
+                            displayName: "Cookie",
                             icon: "cookie",
                             value: "cookie"
                         }
@@ -171,14 +171,14 @@ ContentPage {
 
         ContentSubsection {
             visible: settingsClock.digitalPresent
-            title: Translation.tr("Digital clock settings")
-            tooltip: Translation.tr("Font width and roundness settings are only available for some fonts like Google Sans Flex")
+            title: "Digital clock settings"
+            tooltip: "Font width and roundness settings are only available for some fonts like Google Sans Flex"
 
             ConfigRow {
                 uniform: true
                 ConfigSwitch {
                     buttonIcon: "vertical_distribute"
-                    text: Translation.tr("Vertical")
+                    text: "Vertical"
                     checked: Config.options.background.widgets.clock.digital.vertical
                     onCheckedChanged: {
                         Config.options.background.widgets.clock.digital.vertical = checked;
@@ -186,7 +186,7 @@ ContentPage {
                 }
                 ConfigSwitch {
                     buttonIcon: "animation"
-                    text: Translation.tr("Animate time change")
+                    text: "Animate time change"
                     checked: Config.options.background.widgets.clock.digital.animateChange
                     onCheckedChanged: {
                         Config.options.background.widgets.clock.digital.animateChange = checked;
@@ -199,7 +199,7 @@ ContentPage {
 
                 ConfigSwitch {
                     buttonIcon: "date_range"
-                    text: Translation.tr("Show date")
+                    text: "Show date"
                     checked: Config.options.background.widgets.clock.digital.showDate
                     onCheckedChanged: {
                         Config.options.background.widgets.clock.digital.showDate = checked;
@@ -207,20 +207,20 @@ ContentPage {
                 }
                 ConfigSwitch {
                     buttonIcon: "activity_zone"
-                    text: Translation.tr("Use adaptive alignment")
+                    text: "Use adaptive alignment"
                     checked: Config.options.background.widgets.clock.digital.adaptiveAlignment
                     onCheckedChanged: {
                         Config.options.background.widgets.clock.digital.adaptiveAlignment = checked;
                     }
                     StyledToolTip {
-                        text: Translation.tr("Aligns the date and quote to left, center or right depending on its position on the screen.")
+                        text: "Aligns the date and quote to left, center or right depending on its position on the screen."
                     }
                 }
             }
 
             MaterialTextArea {
                 Layout.fillWidth: true
-                placeholderText: Translation.tr("Font family")
+                placeholderText: "Font family"
                 text: Config.options.background.widgets.clock.digital.font.family
                 wrapMode: TextEdit.Wrap
                 onTextChanged: {
@@ -229,7 +229,7 @@ ContentPage {
             }
 
             ConfigSlider {
-                text: Translation.tr("Font weight")
+                text: "Font weight"
                 value: Config.options.background.widgets.clock.digital.font.weight
                 usePercentTooltip: false
                 buttonIcon: "format_bold"
@@ -242,7 +242,7 @@ ContentPage {
             }
 
             ConfigSlider {
-                text: Translation.tr("Font size")
+                text: "Font size"
                 value: Config.options.background.widgets.clock.digital.font.size
                 usePercentTooltip: false
                 buttonIcon: "format_size"
@@ -255,7 +255,7 @@ ContentPage {
             }
 
             ConfigSlider {
-                text: Translation.tr("Font width")
+                text: "Font width"
                 value: Config.options.background.widgets.clock.digital.font.width
                 usePercentTooltip: false
                 buttonIcon: "fit_width"
@@ -267,7 +267,7 @@ ContentPage {
                 }
             }
             ConfigSlider {
-                text: Translation.tr("Font roundness")
+                text: "Font roundness"
                 value: Config.options.background.widgets.clock.digital.font.roundness
                 usePercentTooltip: false
                 buttonIcon: "line_curve"
@@ -281,23 +281,23 @@ ContentPage {
 
         ContentSubsection {
             visible: settingsClock.cookiePresent
-            title: Translation.tr("Cookie clock settings")
+            title: "Cookie clock settings"
 
             ConfigSwitch {
                 buttonIcon: "airwave"
-                text: Translation.tr("Use old sine wave cookie implementation")
+                text: "Use old sine wave cookie implementation"
                 checked: Config.options.background.widgets.clock.cookie.useSineCookie
                 onCheckedChanged: {
                     Config.options.background.widgets.clock.cookie.useSineCookie = checked;
                 }
                 StyledToolTip {
-                    text: Translation.tr("Looks a bit softer and more consistent with different number of sides,\nbut has less impressive morphing")
+                    text: "Looks a bit softer and more consistent with different number of sides,\nbut has less impressive morphing"
                 }
             }
 
             ConfigSpinBox {
                 icon: "add_triangle"
-                text: Translation.tr("Sides")
+                text: "Sides"
                 value: Config.options.background.widgets.clock.cookie.sides
                 from: 0
                 to: 40
@@ -309,13 +309,13 @@ ContentPage {
 
             ConfigSwitch {
                 buttonIcon: "autoplay"
-                text: Translation.tr("Constantly rotate")
+                text: "Constantly rotate"
                 checked: Config.options.background.widgets.clock.cookie.constantlyRotate
                 onCheckedChanged: {
                     Config.options.background.widgets.clock.cookie.constantlyRotate = checked;
                 }
                 StyledToolTip {
-                    text: Translation.tr("Makes the clock always rotate. This is extremely expensive\n(expect 50% usage on Intel UHD Graphics) and thus impractical.")
+                    text: "Makes the clock always rotate. This is extremely expensive\n(expect 50% usage on Intel UHD Graphics) and thus impractical."
                 }
             }
 
@@ -324,7 +324,7 @@ ContentPage {
                 ConfigSwitch {
                     enabled: Config.options.background.widgets.clock.cookie.dialNumberStyle === "dots" || Config.options.background.widgets.clock.cookie.dialNumberStyle === "full"
                     buttonIcon: "brightness_7"
-                    text: Translation.tr("Hour marks")
+                    text: "Hour marks"
                     checked: Config.options.background.widgets.clock.cookie.hourMarks
                     onEnabledChanged: {
                         checked = Config.options.background.widgets.clock.cookie.hourMarks;
@@ -333,14 +333,14 @@ ContentPage {
                         Config.options.background.widgets.clock.cookie.hourMarks = checked;
                     }
                     StyledToolTip {
-                        text: Translation.tr("Can only be turned on using the 'Dots' or 'Full' dial style for aesthetic reasons")
+                        text: "Can only be turned on using the 'Dots' or 'Full' dial style for aesthetic reasons"
                     }
                 }
 
                 ConfigSwitch {
                     enabled: Config.options.background.widgets.clock.cookie.dialNumberStyle !== "numbers"
                     buttonIcon: "timer_10"
-                    text: Translation.tr("Digits in the middle")
+                    text: "Digits in the middle"
                     checked: Config.options.background.widgets.clock.cookie.timeIndicators
                     onEnabledChanged: {
                         checked = Config.options.background.widgets.clock.cookie.timeIndicators;
@@ -349,7 +349,7 @@ ContentPage {
                         Config.options.background.widgets.clock.cookie.timeIndicators = checked;
                     }
                     StyledToolTip {
-                        text: Translation.tr("Can't be turned on when using 'Numbers' dial style for aesthetic reasons")
+                        text: "Can't be turned on when using 'Numbers' dial style for aesthetic reasons"
                     }
                 }
             }
@@ -357,7 +357,7 @@ ContentPage {
 
         ContentSubsection {
             visible: settingsClock.cookiePresent
-            title: Translation.tr("Dial style")
+            title: "Dial style"
             ConfigSelectionArray {
                 currentValue: Config.options.background.widgets.clock.cookie.dialNumberStyle
                 onSelected: newValue => {
@@ -376,17 +376,17 @@ ContentPage {
                         value: "none"
                     },
                     {
-                        displayName: Translation.tr("Dots"),
+                        displayName: "Dots",
                         icon: "graph_6",
                         value: "dots"
                     },
                     {
-                        displayName: Translation.tr("Full"),
+                        displayName: "Full",
                         icon: "history_toggle_off",
                         value: "full"
                     },
                     {
-                        displayName: Translation.tr("Numbers"),
+                        displayName: "Numbers",
                         icon: "counter_1",
                         value: "numbers"
                     }
@@ -396,7 +396,7 @@ ContentPage {
 
         ContentSubsection {
             visible: settingsClock.cookiePresent
-            title: Translation.tr("Hour hand")
+            title: "Hour hand"
             ConfigSelectionArray {
                 currentValue: Config.options.background.widgets.clock.cookie.hourHandStyle
                 onSelected: newValue => {
@@ -409,17 +409,17 @@ ContentPage {
                         value: "hide"
                     },
                     {
-                        displayName: Translation.tr("Classic"),
+                        displayName: "Classic",
                         icon: "radio",
                         value: "classic"
                     },
                     {
-                        displayName: Translation.tr("Hollow"),
+                        displayName: "Hollow",
                         icon: "circle",
                         value: "hollow"
                     },
                     {
-                        displayName: Translation.tr("Fill"),
+                        displayName: "Fill",
                         icon: "eraser_size_5",
                         value: "fill"
                     },
@@ -429,7 +429,7 @@ ContentPage {
 
         ContentSubsection {
             visible: settingsClock.cookiePresent
-            title: Translation.tr("Minute hand")
+            title: "Minute hand"
 
             ConfigSelectionArray {
                 currentValue: Config.options.background.widgets.clock.cookie.minuteHandStyle
@@ -443,22 +443,22 @@ ContentPage {
                         value: "hide"
                     },
                     {
-                        displayName: Translation.tr("Classic"),
+                        displayName: "Classic",
                         icon: "radio",
                         value: "classic"
                     },
                     {
-                        displayName: Translation.tr("Thin"),
+                        displayName: "Thin",
                         icon: "line_end",
                         value: "thin"
                     },
                     {
-                        displayName: Translation.tr("Medium"),
+                        displayName: "Medium",
                         icon: "eraser_size_2",
                         value: "medium"
                     },
                     {
-                        displayName: Translation.tr("Bold"),
+                        displayName: "Bold",
                         icon: "eraser_size_4",
                         value: "bold"
                     },
@@ -468,7 +468,7 @@ ContentPage {
 
         ContentSubsection {
             visible: settingsClock.cookiePresent
-            title: Translation.tr("Second hand")
+            title: "Second hand"
 
             ConfigSelectionArray {
                 currentValue: Config.options.background.widgets.clock.cookie.secondHandStyle
@@ -482,17 +482,17 @@ ContentPage {
                         value: "hide"
                     },
                     {
-                        displayName: Translation.tr("Classic"),
+                        displayName: "Classic",
                         icon: "radio",
                         value: "classic"
                     },
                     {
-                        displayName: Translation.tr("Line"),
+                        displayName: "Line",
                         icon: "line_end",
                         value: "line"
                     },
                     {
-                        displayName: Translation.tr("Dot"),
+                        displayName: "Dot",
                         icon: "adjust",
                         value: "dot"
                     },
@@ -502,7 +502,7 @@ ContentPage {
 
         ContentSubsection {
             visible: settingsClock.cookiePresent
-            title: Translation.tr("Date style")
+            title: "Date style"
 
             ConfigSelectionArray {
                 currentValue: Config.options.background.widgets.clock.cookie.dateStyle
@@ -516,17 +516,17 @@ ContentPage {
                         value: "hide"
                     },
                     {
-                        displayName: Translation.tr("Bubble"),
+                        displayName: "Bubble",
                         icon: "bubble_chart",
                         value: "bubble"
                     },
                     {
-                        displayName: Translation.tr("Border"),
+                        displayName: "Border",
                         icon: "rotate_right",
                         value: "border"
                     },
                     {
-                        displayName: Translation.tr("Rect"),
+                        displayName: "Rect",
                         icon: "rectangle",
                         value: "rect"
                     }
@@ -535,11 +535,11 @@ ContentPage {
         }
 
         ContentSubsection {
-            title: Translation.tr("Quote")
+            title: "Quote"
 
             ConfigSwitch {
                 buttonIcon: "check"
-                text: Translation.tr("Enable")
+                text: "Enable"
                 checked: Config.options.background.widgets.clock.quote.enable
                 onCheckedChanged: {
                     Config.options.background.widgets.clock.quote.enable = checked;
@@ -547,7 +547,7 @@ ContentPage {
             }
             MaterialTextArea {
                 Layout.fillWidth: true
-                placeholderText: Translation.tr("Quote")
+                placeholderText: "Quote"
                 text: Config.options.background.widgets.clock.quote.text
                 wrapMode: TextEdit.Wrap
                 onTextChanged: {

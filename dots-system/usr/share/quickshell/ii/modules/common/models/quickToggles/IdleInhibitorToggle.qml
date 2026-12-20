@@ -7,12 +7,12 @@ import qs.modules.common.functions
 import qs.modules.common.widgets
 
 QuickToggleModel {
-    name: Translation.tr("Keep awake")
+    name: "Keep awake"
 
     toggled: Idle.inhibit
     icon: "coffee"
     mainAction: () => {
         Idle.toggleInhibit()
     }
-    tooltipText: Translation.tr("Keep system awake")
+    tooltipText: "Keep system awake"
 }

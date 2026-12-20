@@ -59,7 +59,7 @@ AppButton {
                 visible: root.expandedForm
                 anchors.verticalCenter: parent.verticalCenter
                 WText {
-                    text: Translation.tr("Widgets")
+                    text: "Widgets"
                 }
             }
         }
@@ -67,6 +67,6 @@ AppButton {
 
     BarToolTip {
         extraVisibleCondition: root.shouldShowTooltip
-        text: Translation.tr("Widgets")
+        text: "Widgets"
     }
 }
