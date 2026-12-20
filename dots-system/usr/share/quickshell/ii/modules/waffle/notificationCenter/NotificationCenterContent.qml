@@ -87,12 +87,6 @@ WBarAttachedPanelContent {
                         property alias source: root.collapsed
                     }
                 }
-
-                WPanelSeparator {}
-
-                FocusFooter {
-                    Layout.fillWidth: true
-                }
             }
         }
     }
