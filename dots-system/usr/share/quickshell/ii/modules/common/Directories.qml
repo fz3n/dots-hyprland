@@ -19,6 +19,7 @@ Singleton {
     readonly property string pictures: StandardPaths.standardLocations(StandardPaths.PicturesLocation)[0]
     readonly property string music: StandardPaths.standardLocations(StandardPaths.MusicLocation)[0]
     readonly property string videos: StandardPaths.standardLocations(StandardPaths.MoviesLocation)[0]
+    readonly property string runtime: StandardPaths.standardLocations(StandardPaths.RuntimeLocation)[0] // $XDG_RUNTIME_DIR
 
     // Other dirs used by the shell, without "file://"
     property string assetsPath: Quickshell.shellPath("assets")
@@ -31,8 +32,11 @@ Singleton {
 	property string conflictCachePath: FileUtils.trimFileProtocol(`${Directories.cache}/conflict-killer`)
     property string notificationsPath: FileUtils.trimFileProtocol(`${Directories.cache}/notifications/notifications.json`)
     property string generatedMaterialThemePath: FileUtils.trimFileProtocol(`${Directories.state}/user/generated/colors.json`)
-    property string cliphistDecode: FileUtils.trimFileProtocol(`/tmp/quickshell/media/cliphist`)
-    property string screenshotTemp: "/tmp/quickshell/media/screenshot"
+    // Temporary files (decoded clipboard images, screenshots) go in $XDG_RUNTIME_DIR, which only
+    // this user can access, not in shared /tmp where another user could create the folder first
+    property string runtimeTemp: FileUtils.trimFileProtocol(`${Directories.runtime}/illogical-impulse`)
+    property string cliphistDecode: `${Directories.runtimeTemp}/media/cliphist`
+    property string screenshotTemp: `${Directories.runtimeTemp}/media/screenshot`
     property string wallpaperSwitchScriptPath: FileUtils.trimFileProtocol(`${Directories.scriptPath}/colors/switchwall.sh`)
     property string userActions: FileUtils.trimFileProtocol(`${Directories.shellConfig}/actions`)
     property string recordScriptPath: FileUtils.trimFileProtocol(`${Directories.scriptPath}/videos/record.sh`)
