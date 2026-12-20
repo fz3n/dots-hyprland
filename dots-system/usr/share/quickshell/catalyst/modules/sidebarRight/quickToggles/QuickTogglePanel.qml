@@ -47,9 +47,17 @@ Rectangle {
     readonly property real baseCellHeight: 56
 
     // Toggles
-    readonly property list<string> availableToggleTypes: ["network", "bluetooth", "idleInhibitor", "easyEffects", "nightLight", "darkMode", "gameMode", "screenSnip", "colorPicker", "onScreenKeyboard", "mic", "audio", "notifications", "powerProfile"]
+    readonly property list<string> availableToggleTypes: ["network", "bluetooth", "idleInhibitor", "easyEffects", "nightLight", "darkMode", "gameMode", "screenSnip", "colorPicker", "mic", "audio", "notifications", "powerProfile"]
     readonly property int columns: Config.options.sidebar.quickToggles.android.columns
     readonly property list<var> toggles: Config.ready ? Config.options.sidebar.quickToggles.android.toggles : []
+    // Drop saved toggles whose type no longer exists (the on-screen keyboard was removed),
+    // so edit mode's indexes keep matching the config list
+    Component.onCompleted: {
+        const saved = Config.options.sidebar.quickToggles.android.toggles;
+        const known = saved.filter(toggle => toggle && root.availableToggleTypes.includes(toggle.type));
+        if (known.length !== saved.length)
+            Config.options.sidebar.quickToggles.android.toggles = known;
+    }
     readonly property list<var> toggleRows: toggleRowsForList(toggles)
     readonly property list<var> unusedToggles: {
         const types = availableToggleTypes.filter(type => !toggles.some(toggle => (toggle && toggle.type === type)))

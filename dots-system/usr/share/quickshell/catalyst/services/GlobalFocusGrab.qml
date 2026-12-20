@@ -6,7 +6,7 @@ import Quickshell.Hyprland
 
 /**
  * Manages a HyprlandFocusGrab that's to be shared by all windows.
- * "Persistent" is for windows that should always be included but not closed on dismiss, like bar and onscreen keyboard.
+ * "Persistent" is for windows that should always be included but not closed on dismiss, like the bar.
  * "Dismissable" is for stuff like sidebars
  */ 
 Singleton {
