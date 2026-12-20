@@ -213,14 +213,6 @@ ContentPage {
                     Config.options.sounds.battery = checked;
                 }
             }
-            ConfigSwitch {
-                buttonIcon: "av_timer"
-                text: Translation.tr("Pomodoro")
-                checked: Config.options.sounds.pomodoro
-                onCheckedChanged: {
-                    Config.options.sounds.pomodoro = checked;
-                }
-            }
         }
     }
 
