@@ -112,8 +112,6 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
 
 ## illogical-impulse-python
 The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
-- `python-gobject`, `gnome-desktop-4`
-  - Used in `scripts/thumbnails/thumbgen.py`.
 - `python-numpy`, `python-opencv`
   - Used in `scripts/images/*.py` and `scripts/colors/scheme_for_image.py`.
 - `python-pillow`, `python-materialyoucolor` (vendored)
@@ -157,7 +155,7 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
   - Used in install script, also in matugen and quickshell config.
 - `imagemagick`
   - Provides executable: `magick`
-  - Used in Quickshell config.
+  - Used in Quickshell config and `scripts/thumbnails/thumbgen.sh` (wallpaper selector thumbnails).
 - `hypridle`
   - Used for loginctl to lock session.
 - `hyprlock`
