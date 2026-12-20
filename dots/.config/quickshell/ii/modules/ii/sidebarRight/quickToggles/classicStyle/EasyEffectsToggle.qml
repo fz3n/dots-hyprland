@@ -21,7 +21,7 @@ QuickToggleButton {
     }
 
     altAction: () => {
-        Quickshell.execDetached(["bash", "-c", "flatpak run com.github.wwmm.easyeffects || easyeffects"])
+        Quickshell.execDetached(["easyeffects"])
         GlobalStates.sidebarRightOpen = false
     }
 
