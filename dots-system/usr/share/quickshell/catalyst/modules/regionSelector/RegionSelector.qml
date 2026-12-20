@@ -92,9 +92,4 @@ Scope {
         description: "Records the selected region"
         onPressed: root.record()
     }
-    GlobalShortcut {
-        name: "regionRecordWithSound"
-        description: "Records the selected region with sound"
-        onPressed: root.recordWithSound()
-    }
 }

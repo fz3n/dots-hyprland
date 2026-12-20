@@ -14,90 +14,103 @@ import Quickshell.Hyprland
 Scope {
     id: overviewScope
     property bool dontAutoCancelSearch: false
+    property bool openedOnce: false
 
-    PanelWindow {
-        id: panelWindow
-        property string searchingText: ""
-        readonly property HyprlandMonitor monitor: Hyprland.monitorFor(panelWindow.screen)
-        property bool monitorIsFocused: (Hyprland.focusedMonitor?.id == monitor?.id)
-        visible: GlobalStates.overviewOpen
+    // The window is created on first open, then kept
+    Loader {
+        id: overviewWindowLoader
+        active: GlobalStates.overviewOpen || overviewScope.openedOnce
+        onLoaded: overviewScope.openedOnce = true
 
-        WlrLayershell.namespace: "quickshell:overview"
-        WlrLayershell.layer: WlrLayer.Top
-        WlrLayershell.keyboardFocus: GlobalStates.overviewOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-        color: "transparent"
+        sourceComponent: PanelWindow {
+            id: panelWindow
+            property string searchingText: ""
+            readonly property HyprlandMonitor monitor: Hyprland.monitorFor(panelWindow.screen)
+            property bool monitorIsFocused: (Hyprland.focusedMonitor?.id == monitor?.id)
+            visible: GlobalStates.overviewOpen
 
-        mask: Region {
-            item: GlobalStates.overviewOpen ? columnLayout : null
-        }
+            WlrLayershell.namespace: "quickshell:overview"
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.keyboardFocus: GlobalStates.overviewOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            color: "transparent"
 
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
+            mask: Region {
+                item: GlobalStates.overviewOpen ? columnLayout : null
+            }
 
-        Connections {
-            target: GlobalStates
-            function onOverviewOpenChanged() {
-                if (!GlobalStates.overviewOpen) {
-                    searchWidget.disableExpandAnimation();
-                    overviewScope.dontAutoCancelSearch = false;
-                    GlobalFocusGrab.dismiss();
-                } else {
-                    if (!overviewScope.dontAutoCancelSearch) {
-                        searchWidget.cancelSearch();
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+
+            Connections {
+                target: GlobalStates
+                function onOverviewOpenChanged() {
+                    if (!GlobalStates.overviewOpen) {
+                        searchWidget.disableExpandAnimation();
+                        overviewScope.dontAutoCancelSearch = false;
+                        GlobalFocusGrab.dismiss();
+                    } else {
+                        if (!overviewScope.dontAutoCancelSearch) {
+                            searchWidget.cancelSearch();
+                        }
+                        GlobalFocusGrab.addDismissable(panelWindow);
                     }
-                    GlobalFocusGrab.addDismissable(panelWindow);
                 }
             }
-        }
-
-        Connections {
-            target: GlobalFocusGrab
-            function onDismissed() {
-                GlobalStates.overviewOpen = false;
+            // Opening is what creates the window, so the handler above misses the first open
+            Component.onCompleted: {
+                if (GlobalStates.overviewOpen)
+                    GlobalFocusGrab.addDismissable(panelWindow);
             }
-        }
-        implicitWidth: columnLayout.implicitWidth
-        implicitHeight: columnLayout.implicitHeight
 
-        function setSearchingText(text) {
-            searchWidget.setSearchingText(text);
-            searchWidget.focusFirstItem();
-        }
-
-        Column {
-            id: columnLayout
-            visible: GlobalStates.overviewOpen
-            anchors {
-                horizontalCenter: parent.horizontalCenter
-                top: parent.top
-            }
-            spacing: -8
-
-            Keys.onPressed: event => {
-                if (event.key === Qt.Key_Escape) {
+            Connections {
+                target: GlobalFocusGrab
+                function onDismissed() {
                     GlobalStates.overviewOpen = false;
                 }
             }
+            implicitWidth: columnLayout.implicitWidth
+            implicitHeight: columnLayout.implicitHeight
 
-            SearchWidget {
-                id: searchWidget
-                anchors.horizontalCenter: parent.horizontalCenter
-                Synchronizer on searchingText {
-                    property alias source: panelWindow.searchingText
-                }
+            function setSearchingText(text) {
+                searchWidget.setSearchingText(text);
+                searchWidget.focusFirstItem();
             }
 
-            Loader {
-                id: overviewLoader
-                anchors.horizontalCenter: parent.horizontalCenter
-                active: GlobalStates.overviewOpen && (Config?.options.overview.enable ?? true)
-                visible: (panelWindow.searchingText == "")
-                sourceComponent: OverviewWidget {
-                    screen: panelWindow.screen
+            Column {
+                id: columnLayout
+                visible: GlobalStates.overviewOpen
+                anchors {
+                    horizontalCenter: parent.horizontalCenter
+                    top: parent.top
+                }
+                spacing: -8
+
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Escape) {
+                        GlobalStates.overviewOpen = false;
+                    }
+                }
+
+                SearchWidget {
+                    id: searchWidget
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    Synchronizer on searchingText {
+                        property alias source: panelWindow.searchingText
+                    }
+                }
+
+                Loader {
+                    id: overviewLoader
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    active: GlobalStates.overviewOpen && (Config?.options.overview.enable ?? true)
+                    visible: (panelWindow.searchingText == "")
+                    sourceComponent: OverviewWidget {
+                        screen: panelWindow.screen
+                    }
                 }
             }
         }
@@ -109,8 +122,8 @@ Scope {
             return;
         }
         overviewScope.dontAutoCancelSearch = true;
-        panelWindow.setSearchingText(Config.options.search.prefix.clipboard);
-        GlobalStates.overviewOpen = true;
+        GlobalStates.overviewOpen = true; // Creates the window on first use
+        overviewWindowLoader.item?.setSearchingText(Config.options.search.prefix.clipboard);
     }
 
     function toggleEmojis() {
@@ -119,8 +132,8 @@ Scope {
             return;
         }
         overviewScope.dontAutoCancelSearch = true;
-        panelWindow.setSearchingText(Config.options.search.prefix.emojis);
-        GlobalStates.overviewOpen = true;
+        GlobalStates.overviewOpen = true; // Creates the window on first use
+        overviewWindowLoader.item?.setSearchingText(Config.options.search.prefix.emojis);
     }
 
     IpcHandler {
@@ -138,9 +151,6 @@ Scope {
         function open() {
             GlobalStates.overviewOpen = true;
         }
-        function toggleReleaseInterrupt() {
-            GlobalStates.superReleaseMightTrigger = false;
-        }
         function clipboardToggle() {
             overviewScope.toggleClipboard();
         }
@@ -155,43 +165,11 @@ Scope {
         }
     }
     GlobalShortcut {
-        name: "overviewWorkspacesClose"
-        description: "Closes overview on press"
-
-        onPressed: {
-            GlobalStates.overviewOpen = false;
-        }
-    }
-    GlobalShortcut {
         name: "overviewWorkspacesToggle"
         description: "Toggles overview on press"
 
         onPressed: {
             GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
-        }
-    }
-    GlobalShortcut {
-        name: "searchToggleRelease"
-        description: "Toggles search on release"
-
-        onPressed: {
-            GlobalStates.superReleaseMightTrigger = true;
-        }
-
-        onReleased: {
-            if (!GlobalStates.superReleaseMightTrigger) {
-                GlobalStates.superReleaseMightTrigger = true;
-                return;
-            }
-            GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
-        }
-    }
-    GlobalShortcut {
-        name: "searchToggleReleaseInterrupt"
-        description: "Interrupts possibility of search being toggled on release. " + "This is necessary because GlobalShortcut.onReleased in quickshell triggers whether or not you press something else while holding the key. " + "To make sure this works consistently, use binditn = MODKEYS, catchall in an automatically triggered submap that includes everything."
-
-        onPressed: {
-            GlobalStates.superReleaseMightTrigger = false;
         }
     }
     GlobalShortcut {

@@ -218,20 +218,4 @@ Scope {
             GlobalStates.osdVolumeOpen = !GlobalStates.osdVolumeOpen;
         }
     }
-    GlobalShortcut {
-        name: "osdVolumeTrigger"
-        description: "Triggers volume OSD on press"
-
-        onPressed: {
-            root.triggerOsd();
-        }
-    }
-    GlobalShortcut {
-        name: "osdVolumeHide"
-        description: "Hides volume OSD on press"
-
-        onPressed: {
-            GlobalStates.osdVolumeOpen = false;
-        }
-    }
 }

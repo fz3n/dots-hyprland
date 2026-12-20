@@ -17,8 +17,9 @@ Scope {
         id: wallpaperSelectorLoader
         active: GlobalStates.wallpaperSelectorOpen
 
-        sourceComponent: PanelWindow {
+        sourceComponent: PopupPanel {
             id: panelWindow
+            onDismissed: GlobalStates.wallpaperSelectorOpen = false
             readonly property HyprlandMonitor monitor: Hyprland.monitorFor(panelWindow.screen)
             property bool monitorIsFocused: (Hyprland.focusedMonitor?.id == monitor?.id)
 
@@ -26,7 +27,6 @@ Scope {
             WlrLayershell.namespace: "quickshell:wallpaperSelector"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-            color: "transparent"
 
             anchors.top: true
             margins {
@@ -39,19 +39,6 @@ Scope {
 
             implicitHeight: Appearance.sizes.wallpaperSelectorHeight
             implicitWidth: Appearance.sizes.wallpaperSelectorWidth
-
-            Component.onCompleted: {
-                GlobalFocusGrab.addDismissable(panelWindow);
-            }
-            Component.onDestruction: {
-                GlobalFocusGrab.removeDismissable(panelWindow);
-            }
-            Connections {
-                target: GlobalFocusGrab
-                function onDismissed() {
-                    GlobalStates.wallpaperSelectorOpen = false;
-                }
-            }
 
             WallpaperSelectorContent {
                 id: content

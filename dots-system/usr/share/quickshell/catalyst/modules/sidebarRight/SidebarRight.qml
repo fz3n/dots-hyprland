@@ -71,44 +71,9 @@ Scope {
         }
     }
 
-    IpcHandler {
-        target: "sidebarRight"
-
-        function toggle(): void {
-            GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
-        }
-
-        function close(): void {
-            GlobalStates.sidebarRightOpen = false;
-        }
-
-        function open(): void {
-            GlobalStates.sidebarRightOpen = true;
-        }
-    }
-
-    GlobalShortcut {
-        name: "sidebarRightToggle"
-        description: "Toggles right sidebar on press"
-
-        onPressed: {
-            GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
-        }
-    }
-    GlobalShortcut {
-        name: "sidebarRightOpen"
-        description: "Opens right sidebar on press"
-
-        onPressed: {
-            GlobalStates.sidebarRightOpen = true;
-        }
-    }
-    GlobalShortcut {
-        name: "sidebarRightClose"
-        description: "Closes right sidebar on press"
-
-        onPressed: {
-            GlobalStates.sidebarRightOpen = false;
-        }
+    PanelControls {
+        name: "sidebarRight"
+        stateName: "sidebarRightOpen"
+        description: "right sidebar"
     }
 }

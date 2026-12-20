@@ -72,15 +72,14 @@ Scope {
         id: mediaControlsLoader
         active: GlobalStates.mediaControlsOpen
 
-        sourceComponent: PanelWindow {
+        sourceComponent: PopupPanel {
             id: panelWindow
-            visible: true
+            onDismissed: GlobalStates.mediaControlsOpen = false
 
             exclusionMode: ExclusionMode.Ignore
             exclusiveZone: 0
             implicitWidth: root.widgetWidth
             implicitHeight: playerColumnLayout.implicitHeight
-            color: "transparent"
             WlrLayershell.namespace: "quickshell:mediaControls"
 
             anchors {
@@ -97,19 +96,6 @@ Scope {
 
             mask: Region {
                 item: playerColumnLayout
-            }
-
-            Component.onCompleted: {
-                GlobalFocusGrab.addDismissable(panelWindow);
-            }
-            Component.onDestruction: {
-                GlobalFocusGrab.removeDismissable(panelWindow);
-            }
-            Connections {
-                target: GlobalFocusGrab
-                function onDismissed() {
-                    GlobalStates.mediaControlsOpen = false;
-                }
             }
 
             ColumnLayout {
@@ -179,47 +165,18 @@ Scope {
         }
     }
 
-    IpcHandler {
-        target: "mediaControls"
-
-        function toggle(): void {
-            GlobalStates.mediaControlsOpen = !GlobalStates.mediaControlsOpen;
+    // Notification popups sit where the media controls open, so clear them
+    Connections {
+        target: GlobalStates
+        function onMediaControlsOpenChanged() {
             if (GlobalStates.mediaControlsOpen)
                 Notifications.timeoutAll();
         }
-
-        function close(): void {
-            GlobalStates.mediaControlsOpen = false;
-        }
-
-        function open(): void {
-            GlobalStates.mediaControlsOpen = true;
-            Notifications.timeoutAll();
-        }
     }
 
-    GlobalShortcut {
-        name: "mediaControlsToggle"
-        description: "Toggles media controls on press"
-
-        onPressed: {
-            GlobalStates.mediaControlsOpen = !GlobalStates.mediaControlsOpen;
-        }
-    }
-    GlobalShortcut {
-        name: "mediaControlsOpen"
-        description: "Opens media controls on press"
-
-        onPressed: {
-            GlobalStates.mediaControlsOpen = true;
-        }
-    }
-    GlobalShortcut {
-        name: "mediaControlsClose"
-        description: "Closes media controls on press"
-
-        onPressed: {
-            GlobalStates.mediaControlsOpen = false;
-        }
+    PanelControls {
+        name: "mediaControls"
+        stateName: "mediaControlsOpen"
+        description: "media controls"
     }
 }

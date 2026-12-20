@@ -6,8 +6,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Bluetooth
 
-import qs.modules.sidebarRight.quickToggles.androidStyle
-
 Rectangle {
     id: root
     radius: Appearance.rounding.normal
@@ -18,6 +16,17 @@ Rectangle {
     signal openBluetoothDialog()
     signal openNightLightDialog()
     signal openWifiDialog()
+
+    // Long press / menu button of a toggle that has a detail dialog
+    function openMenuFor(type) {
+        switch (type) {
+        case "audio": root.openAudioOutputDialog(); break;
+        case "mic": root.openAudioInputDialog(); break;
+        case "bluetooth": root.openBluetoothDialog(); break;
+        case "nightLight": root.openNightLightDialog(); break;
+        case "network": root.openWifiDialog(); break;
+        }
+    }
 
     property bool editMode: false
     Layout.fillWidth: true
@@ -104,17 +113,14 @@ Rectangle {
                             values: toggleRow?.modelData ?? []
                             objectProp: "type"
                         }
-                        delegate: AndroidToggleDelegateChooser {
+                        delegate: QuickToggle {
+                            id: usedToggle
                             startingIndex: toggleRow.startingIndex
                             editMode: root.editMode
                             baseCellWidth: root.baseCellWidth
                             baseCellHeight: root.baseCellHeight
-                            spacing: root.spacing
-                            onOpenAudioOutputDialog: root.openAudioOutputDialog()
-                            onOpenAudioInputDialog: root.openAudioInputDialog()
-                            onOpenBluetoothDialog: root.openBluetoothDialog()
-                            onOpenNightLightDialog: root.openNightLightDialog()
-                            onOpenWifiDialog: root.openWifiDialog()
+                            cellSpacing: root.spacing
+                            onOpenMenu: root.openMenuFor(usedToggle.modelData.type)
                         }
                     }
                 }
@@ -156,12 +162,12 @@ Rectangle {
                                 values: unusedToggleRow?.modelData ?? []
                                 objectProp: "type"
                             }
-                            delegate: AndroidToggleDelegateChooser {
+                            delegate: QuickToggle {
                                 startingIndex: -1
                                 editMode: root.editMode
                                 baseCellWidth: root.baseCellWidth
                                 baseCellHeight: root.baseCellHeight
-                                spacing: root.spacing
+                                cellSpacing: root.spacing
                             }
                         }
                     }

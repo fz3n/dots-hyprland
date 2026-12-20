@@ -83,7 +83,7 @@ Item {
                 sourceComponent: QuickSliders {}
             }
 
-            AndroidQuickPanel {
+            QuickTogglePanel {
                 Layout.alignment: Qt.AlignHCenter
                 editMode: root.editMode
                 onOpenAudioOutputDialog: root.showAudioOutputDialog = true
