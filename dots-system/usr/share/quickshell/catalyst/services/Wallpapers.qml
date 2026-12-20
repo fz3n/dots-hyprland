@@ -119,26 +119,24 @@ Singleton {
         root.select(filePath, darkMode);
     }
 
+    // Opens a folder, or the folder that contains a file. Other paths are ignored.
     Process {
         id: validateDirProc
         property string nicePath: ""
         function setDirectoryIfValid(path) {
             validateDirProc.nicePath = FileUtils.trimFileProtocol(path).replace(/\/+$/, "")
             if (/^\/*$/.test(validateDirProc.nicePath)) validateDirProc.nicePath = "/";
-            validateDirProc.exec([
-                "/usr/bin/bash", "-c",
-                `if [ -d "${validateDirProc.nicePath}" ]; then echo dir; elif [ -f "${validateDirProc.nicePath}" ]; then echo file; else echo invalid; fi`
-            ])
+            if (!validateDirProc.nicePath.startsWith("/")) return;
+            // The path is always absolute, so find can't read it as an option. %y is "d" or "f".
+            validateDirProc.exec(["/usr/bin/find", "-L", validateDirProc.nicePath, "-maxdepth", "0", "-printf", "%y"])
         }
         stdout: StdioCollector {
             onStreamFinished: {
+                const type = text.trim()
+                if (type === "d") {
                     root.directory = Qt.resolvedUrl(validateDirProc.nicePath)
-                const result = text.trim()
-                if (result === "dir") {
-                } else if (result === "file") {
+                } else if (type === "f") {
                     root.directory = Qt.resolvedUrl(FileUtils.parentDirectory(validateDirProc.nicePath))
-                } else {
-                    // Ignore
                 }
             }
         }

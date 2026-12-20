@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 import qs
 import qs.services
 import qs.modules.common
-import qs.modules.common.functions
 import qs.modules.common.panels.lock
 import QtQuick
 import Quickshell
@@ -19,17 +18,15 @@ LockScreen {
         interval: 150
         repeat: false
         onTriggered: {
-            var batch = ""
-            for (var j = 0; j < Quickshell.screens.length; ++j) {
-                var monName = Quickshell.screens[j].name
-                var wsId = root.savedWorkspaces[monName]
-                if (wsId !== undefined) {
-                    batch += `/usr/bin/hyprctl dispatch 'hl.dsp.focus({monitor="${monName}"})'; /usr/bin/hyprctl dispatch 'hl.dsp.focus({workspace=${wsId}})';`
-                }
+            let dispatchers = [];
+            for (const monitor of Hyprland.monitors.values) {
+                const wsId = root.savedWorkspaces[monitor.name];
+                if (wsId === undefined)
+                    continue;
+                dispatchers.push(`hl.dsp.focus({monitor="${monitor.name}"})`);
+                dispatchers.push(`hl.dsp.focus({workspace=${wsId}})`);
             }
-            if (batch.length > 0) {
-                Quickshell.execDetached(["/usr/bin/bash", "-c", batch])
-            }
+            HyprlandIpc.dispatchBatch(dispatchers);
         }
     }
 
@@ -37,41 +34,27 @@ LockScreen {
         context: root.context
     }
 
-    // Single batch for lock and unlock so we don't race multiple hyprctl calls
+    // One ordered batch each for lock and unlock, so the per-monitor focus changes don't race
     Connections {
         target: GlobalStates
         function onScreenLockedChanged() {
-            if (GlobalStates.screenLocked) {
-                // Lock: save workspace per monitor and move all to temp workspace in one batch
-                var next = {}
-                var batch = "keyword animation workspaces,1,7,menu_decel,slidevert; "
-                for (var i = 0; i < Quickshell.screens.length; ++i) {
-                    var mon = Quickshell.screens[i].name
-                    var mData = HyprlandData.monitors.find(m => m.name === mon)
-                    if (mData?.activeWorkspace == undefined) {
-                        return;
-                    }
-                    var ws = (mData?.activeWorkspace?.id ?? 1)
-                    next[mon] = ws
-                    batch += `/usr/bin/hyprctl dispatch 'hl.dsp.focus({monitor="${mon}"})'; /usr/bin/hyprctl dispatch 'hl.dsp.focus({workspace=${2147483647 - ws}})';`
-                }
-                root.savedWorkspaces = next
-                Quickshell.execDetached(["/usr/bin/bash", "-c", batch])
-            } else {
-                restoreTimer.start()
+            if (!GlobalStates.screenLocked) {
+                restoreTimer.start();
+                return;
             }
-        }
-    }
-
-    // Push everything down (visual only; workspace switch is in Connections above)
-    Variants {
-        model: Quickshell.screens
-        delegate: Scope {
-            required property ShellScreen modelData
-            property bool shouldPush: GlobalStates.screenLocked
-            property string targetMonitorName: modelData.name
-            property int verticalMovementDistance: modelData.height
-            property int horizontalSqueeze: modelData.width * 0.2
+            // Lock: save each monitor's workspace and move it to an empty temporary one
+            let saved = {};
+            let dispatchers = [];
+            for (const monitor of Hyprland.monitors.values) {
+                const wsId = monitor.activeWorkspace?.id;
+                if (wsId === undefined)
+                    return;
+                saved[monitor.name] = wsId;
+                dispatchers.push(`hl.dsp.focus({monitor="${monitor.name}"})`);
+                dispatchers.push(`hl.dsp.focus({workspace=${2147483647 - wsId}})`);
+            }
+            root.savedWorkspaces = saved;
+            HyprlandIpc.dispatchBatch(dispatchers);
         }
     }
 }
