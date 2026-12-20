@@ -112,9 +112,10 @@ The fixed apps that keybinds and the shell launch. Change them in `~/.config/hyp
 
 ## illogical-impulse-python
 The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
-- `python-numpy`, `python-opencv`
-  - Used in `scripts/images/*.py` and `scripts/colors/scheme_for_image.py`.
-- `python-pillow`, `python-materialyoucolor` (vendored)
+- `python-numpy`, `python-pillow`
+  - Used in `scripts/images/least_busy_region.py` and `scripts/colors/scheme_for_image.py`; Pillow also in `scripts/colors/generate_colors_material.py`.
+  - Also dependencies of `kde-material-you-colors`.
+- `python-materialyoucolor` (vendored)
   - Used in `scripts/colors/generate_colors_material.py`.
 - `kde-material-you-colors` (vendored)
   - Used by the matugen KDE wrapper to theme Qt apps.

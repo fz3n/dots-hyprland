@@ -1,45 +1,45 @@
 #!/usr/bin/python3
 """Pick a Material scheme for a wallpaper: neutral for dull images, tonal-spot otherwise."""
 import sys
-import cv2
+
 import numpy as np
+from PIL import Image
 
-def image_colorfulness(image):
-    # Based on Hasler and Süsstrunk's colorfulness metric
-    (B, G, R) = cv2.split(image.astype("float"))
-    rg = np.absolute(R - G)
-    yb = np.absolute(0.5 * (R + G) - B)
-    std_rg = np.std(rg)
-    std_yb = np.std(yb)
-    mean_rg = np.mean(rg)
-    mean_yb = np.mean(yb)
-    colorfulness = np.sqrt(std_rg ** 2 + std_yb ** 2) + (0.3 * np.sqrt(mean_rg ** 2 + mean_yb ** 2))
-    return colorfulness
 
-# Dull images get scheme-neutral, everything else scheme-tonal-spot
-def pick_scheme(colorfulness):
-    if colorfulness < 40:
-        return "scheme-neutral"
-    else:
-        return "scheme-tonal-spot"
+def image_colorfulness(rgb: np.ndarray) -> float:
+    # Hasler and Süsstrunk's colorfulness metric
+    r, g, b = (rgb[..., i].astype(np.float64) for i in range(3))
+    rg = np.absolute(r - g)
+    yb = np.absolute(0.5 * (r + g) - b)
+    return float(np.sqrt(np.std(rg) ** 2 + np.std(yb) ** 2) + 0.3 * np.sqrt(np.mean(rg) ** 2 + np.mean(yb) ** 2))
 
-def load_and_resize_image(img_path, max_dim=128):
-    img = cv2.imread(img_path)
-    if img is None:
+
+def pick_scheme(colorfulness: float) -> str:
+    return "scheme-neutral" if colorfulness < 40 else "scheme-tonal-spot"
+
+
+def load_small(path: str, max_dim: int = 128):
+    """The image as an RGB array, shrunk so its longest side is at most max_dim."""
+    try:
+        img = Image.open(path)
+        img = img.convert("RGB")
+    except OSError:
         return None
-    h, w = img.shape[:2]
-    if max(h, w) > max_dim:
-        scale = max_dim / max(h, w)
-        img = cv2.resize(img, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
-    return img
+    w, h = img.size
+    if max(w, h) > max_dim:
+        scale = max_dim / max(w, h)
+        img = img.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.Resampling.BOX)
+    return np.asarray(img)
+
 
 def main():
     # Prints the scheme for the image at argv[1]; tonal-spot (exit 1) when it can't be read
-    img = load_and_resize_image(sys.argv[1]) if len(sys.argv) > 1 else None
-    if img is None:
+    rgb = load_small(sys.argv[1]) if len(sys.argv) > 1 else None
+    if rgb is None:
         print("scheme-tonal-spot")
         sys.exit(1)
-    print(pick_scheme(image_colorfulness(img)))
+    print(pick_scheme(image_colorfulness(rgb)))
+
 
 if __name__ == "__main__":
     main()

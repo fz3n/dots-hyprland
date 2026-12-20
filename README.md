@@ -38,6 +38,9 @@ problems with this fork upstream.
   `quickshell-git`.
 - The Python scripts run with `/usr/bin/python3` and pacman packages. There is no uv venv
   and no pip downloads.
+- No OpenCV, PyGObject or gnome-desktop: wallpaper thumbnails are made by ImageMagick
+  (`scripts/thumbnails/thumbgen.sh`), the image scripts use Pillow and numpy, and the region
+  selector's content (image) detection is removed. It still snaps to windows and layers.
 - The meta packages list only what the dotfiles use. Removed MicroTeX, fuzzel, wtype,
   systemsettings, polkit-kde-agent, plasma-nm, bc, the Rubik font, qt6-translations and
   unused Qt modules and build tools. Added
