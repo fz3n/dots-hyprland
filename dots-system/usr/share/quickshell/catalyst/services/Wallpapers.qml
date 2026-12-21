@@ -63,12 +63,15 @@ Singleton {
 
     // Runs switchwall.sh with these arguments. Runs are queued so two never overlap;
     // if several are requested while one runs, only the latest runs next.
+    // The scheme type is passed along because config.json is saved with a short delay, so
+    // the script could still read the previous type there.
     function runSwitchwall(args) {
         if (switchwallProc.running) {
             switchwallProc.pendingArgs = args;
             return;
         }
-        switchwallProc.exec([Directories.wallpaperSwitchScriptPath, ...args]);
+        const typeArgs = Config.ready ? ["--type", Config.options.appearance.palette.type] : [];
+        switchwallProc.exec([Directories.wallpaperSwitchScriptPath, ...typeArgs, ...args]);
     }
 
     // switchwall.sh doesn't write config.json. It prints "@set<TAB>key<TAB>value" lines
