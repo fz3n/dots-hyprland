@@ -13,8 +13,9 @@ ColumnLayout {
     property bool isVertical: Config.options.background.widgets.clock.digital.vertical
     property color colText: Appearance.colors.colOnSecondaryContainer
     property var textHorizontalAlignment: Text.AlignHCenter
-    // Tertiary accent at the opposite lightness of the text, so one of the two always stands out from the wallpaper
-    property color colOutline: ColorUtils.colorWithLightness(Appearance.colors.colTertiary, colText.hslLightness > 0.5 ? 0.12 : 0.8)
+    // Tertiary accent at the opposite lightness of the text, so one of the two always stands out from the wallpaper.
+    // Partly transparent so it stays soft on mid-tone wallpapers.
+    property color colOutline: ColorUtils.transparentize(ColorUtils.colorWithLightness(Appearance.colors.colTertiary, colText.hslLightness > 0.5 ? 0.12 : 0.8), 0.45)
 
     component OutlinedClockText: ClockText {
         color: clockColumn.colText
