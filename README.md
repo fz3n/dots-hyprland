@@ -145,6 +145,8 @@ Everything that follows is a summary of changes prompted from Claude:
   animated the last dot instead of the one at the cursor. ([#40])
 - Wallpapers with upper-case extensions such as `.JPG` or `.WEBM` got no thumbnail, and AVIF
   and BMP files were listed but never thumbnailed. ([#42])
+- Picking a color theme in Settings often applied the previously selected one, because the
+  color script read the config file before the new choice was saved.
 
 **Scripts**
 - The EasyEffects toggle never turned EasyEffects off (`pkill` never matched). The hyprlock
