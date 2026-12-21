@@ -16,8 +16,7 @@ QuickToggleButton {
     expandedSize: modelData.size > 1
     cellSize: modelData.size
 
-    // Toggle type -> model. The type of a delegate never changes (the model keys on it),
-    // so the model is created once.
+    // Toggle type -> model
     readonly property var modelComponents: ({
         "audio": audioModel,
         "bluetooth": bluetoothModel,
@@ -33,7 +32,22 @@ QuickToggleButton {
         "powerProfile": powerProfileModel,
         "screenSnip": screenSnipModel
     })
-    Component.onCompleted: toggleModel = modelComponents[modelData.type]?.createObject(root) ?? null
+
+    // When a toggle in the middle of a row is added or removed, ScriptModel can hand the
+    // following buttons a different entry instead of recreating them, so the model has to
+    // follow the type. Otherwise those buttons keep showing their previous toggle's icon.
+    readonly property string toggleType: modelData.type
+    onToggleTypeChanged: updateToggleModel()
+    Component.onCompleted: updateToggleModel()
+
+    property string loadedType: ""
+    function updateToggleModel() {
+        if (toggleType === loadedType) return;
+        loadedType = toggleType;
+        const previousModel = toggleModel;
+        toggleModel = modelComponents[toggleType]?.createObject(root) ?? null;
+        previousModel?.destroy();
+    }
 
     Component { id: audioModel; AudioToggle {} }
     Component { id: bluetoothModel; BluetoothToggle {} }
