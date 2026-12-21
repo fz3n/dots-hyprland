@@ -149,6 +149,8 @@ Everything that follows is a summary of changes prompted from Claude:
   color script read the config file before the new choice was saved.
 - The sidebar calendar kept highlighting an old day after midnight. It now follows the
   date, including across a month or year change and after a suspend. ([#46])
+- Adding or removing a quick toggle in edit mode left other toggles showing the wrong icon,
+  often a duplicate of another one.
 
 **Scripts**
 - The EasyEffects toggle never turned EasyEffects off (`pkill` never matched). The hyprlock
