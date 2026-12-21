@@ -158,9 +158,11 @@ Scope {
 
     GlobalShortcut {
         name: "searchToggle"
-        description: "Toggles search on press"
+        description: "Toggles search on release"
 
-        onPressed: {
+        // The Super tap keybind is a release bind, and Hyprland passes a
+        // release bind to a global shortcut as a release, not a press.
+        onReleased: {
             GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
         }
     }
