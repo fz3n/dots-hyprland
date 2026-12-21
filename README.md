@@ -1,22 +1,42 @@
 # modified-dots
 
-A personal fork of [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland), the
-"illogical-impulse" Hyprland and Quickshell desktop by end_4 and its contributors.
+Hi. This is a personal fork of [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland), a 
+Hyprland and Quickshell environment. I'm a big fan of the design choices from the 
+project. It just feels too bloated for my purposes, and it keeps growing.
 
-The fork removes features to make the desktop simpler and to keep the shell from connecting
-to the Internet. It also installs everything that runs as code root-owned under `/usr/share`,
-so the home folder holds only settings and generated files. It runs on Arch Linux only.
+The fork, called 'catalyst' or 'catalyst-shell' in the install directory, removes a 
+significant number of features from illogical-impulse that I strongly feel do not 
+belong in a graphical shell, such as apps that interact with the Internet, timers, 
+note taking tools, AI assistants, image searchers, or anything else that would be 
+better suited in some other bubblewrapped application due to the potential security 
+risks or the need for something more feature filled.
 
-The fork's shell is called Catalyst. Its packages, install folders and settings folder use
-the `catalyst` name so they don't get mixed up with upstream illogical-impulse installs.
+There are also several performance improvements, bug fixes, and layout changes I've made
+over more than a year of using the shell. 
 
-All credit for the original design and code goes to the upstream project. Don't report
-problems with this fork upstream.
+Code, such as the QML, python, and shell scripts for this project, are placed in 
+`/usr/share` by the installer, to prevent a userland application from modifying the code
+without root privileges. The `~/.config` folder still holds user setting overrides. 
+
+Installer support has been stripped for anything but Arch Linux, mostly because these 
+dotfiles are for personal use, and I don't use the other distributions.
+
+Nearly every change in this repo has come from prompting Claude Opus 5.5, including the 
+summary that follows in this README, so take that with a grain of salt. The earliest 
+changes are feature removals in huge PRs to remove several thousand lines and dozens of files
+of unwanted code at a time. The later ones are bug fixes that are more surgical that I
+tested myself. I shared my old modiied QML with Claude to carry over my changes to 
+a newer version of illogical-impulse. I've read through each change: mostly the use of an 
+agent is to speed a process up that used to take me ages in comparison. 
+
+If you don't like the code here, I'm probably not going to respond to any raised issues.
+Fork it and take it up with an agent. This is a brave new world where we can all safely 
+run custom software on our computers, and ask our computer to change it. It all feels very
+cyberpunk.
+
+Everything that follows is a summary of changes prompted from Claude:
 
 ## Changes from upstream
-
-Each item links the pull request that made it. They're grouped by kind: security,
-removed features, bug fixes, efficiency, reorganization, and other changes.
 
 ### Security
 
