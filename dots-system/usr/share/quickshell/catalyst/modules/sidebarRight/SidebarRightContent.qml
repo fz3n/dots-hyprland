@@ -104,6 +104,7 @@ Item {
                 Layout.fillHeight: false
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
+                maxHeight: root.height / 2
             }
         }
     }
