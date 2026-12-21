@@ -11,6 +11,7 @@ ColumnLayout {
     spacing: 4
 
     property bool isVertical: Config.options.background.widgets.clock.digital.vertical
+    property bool outlined: Config.options.background.widgets.clock.digital.outline
     property color colText: Appearance.colors.colOnSecondaryContainer
     property var textHorizontalAlignment: Text.AlignHCenter
     // Tertiary accent at the opposite lightness of the text, so one of the two always stands out from the wallpaper.
@@ -19,8 +20,8 @@ ColumnLayout {
 
     component OutlinedClockText: ClockText {
         color: clockColumn.colText
-        style: Text.Outline
-        styleColor: clockColumn.colOutline
+        style: clockColumn.outlined ? Text.Outline : Text.Raised
+        styleColor: clockColumn.outlined ? clockColumn.colOutline : Appearance.colors.colShadow
     }
 
     // Time
