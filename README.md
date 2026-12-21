@@ -166,6 +166,8 @@ removed features, bug fixes, efficiency, reorganization, and other changes.
 - `switchwall.sh` reads its settings with one `jq` call, and `applycolor.sh` fills each
   template with one `sed` run. ([#24])
 - `least_busy_region.py` scores every region at once with numpy. ([#29])
+- The screen snip opens faster: its frozen-screen capture skips PNG compression, which
+  was most of the wait before the selector appeared.
 - Dropping OpenCV, PyGObject and gnome-desktop saves about 640 MB of packages. ([#31], [#32])
 
 ### Reorganization
