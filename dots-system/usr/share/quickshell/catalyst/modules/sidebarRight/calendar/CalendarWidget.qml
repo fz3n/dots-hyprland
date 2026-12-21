@@ -1,3 +1,4 @@
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -9,10 +10,33 @@ Item {
     // Layout.topMargin: 10
     anchors.topMargin: 10
     property int monthShift: 0
-    property var viewingDate: CalendarLayout.getDateInXMonthsTime(monthShift)
+    property date today: new Date()
+    property var viewingDate: CalendarLayout.getDateInXMonthsTime(today, monthShift)
     property var calendarLayout: CalendarLayout.getCalendarLayout(viewingDate, monthShift === 0)
     width: calendarColumn.width
     implicitHeight: calendarColumn.height + 10 * 2
+
+    // Only reassign when the day changes, so the grid isn't rebuilt every clock tick
+    function updateToday(now) {
+        if (now.toDateString() !== today.toDateString())
+            today = now;
+    }
+
+    Connections {
+        target: DateTime.clock
+        function onDateChanged() {
+            updateToday(DateTime.clock.date);
+        }
+    }
+
+    // The clock can lag behind after a suspend, so also check on open
+    Connections {
+        target: GlobalStates
+        function onSidebarRightOpenChanged() {
+            if (GlobalStates.sidebarRightOpen)
+                updateToday(new Date());
+        }
+    }
 
     Keys.onPressed: (event) => {
         if ((event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp)
