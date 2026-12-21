@@ -7,15 +7,20 @@ import QtQuick
 import QtQuick.Layouts
 
 Item {
-    // Layout.topMargin: 10
-    anchors.topMargin: 10
+    id: root
+    property real headerLeftInset: 0 // Room for a button beside the month name
+    readonly property real cellSpacing: 5
+    readonly property real cellWidth: Math.max(0, Math.floor((width - cellSpacing * 6) / 7))
+    // Square, unless that would make the calendar taller than maxHeight
+    property real maxHeight: Infinity
+    readonly property real topRowsHeight: headerRow.implicitHeight + weekDaysRow.implicitHeight + cellSpacing * 7
+    readonly property real cellHeight: Math.max(0, Math.min(cellWidth, Math.floor((maxHeight - topRowsHeight) / 6)))
     property int monthShift: 0
     readonly property int firstDayOfWeek: Config.options.calendar.firstDayOfWeek
     property date today: new Date()
     property var viewingDate: CalendarLayout.getDateInXMonthsTime(today, monthShift)
     property var calendarLayout: CalendarLayout.getCalendarLayout(viewingDate, monthShift === 0, firstDayOfWeek)
-    width: calendarColumn.width
-    implicitHeight: calendarColumn.height + 10 * 2
+    implicitHeight: calendarColumn.implicitHeight
 
     // Only reassign when the day changes, so the grid isn't rebuilt every clock tick
     function updateToday(now) {
@@ -63,12 +68,18 @@ Item {
 
     ColumnLayout {
         id: calendarColumn
-        anchors.centerIn: parent
-        spacing: 5
+        anchors {
+            left: parent.left
+            right: parent.right
+            top: parent.top
+        }
+        spacing: root.cellSpacing
 
         // Calendar header
         RowLayout {
+            id: headerRow
             Layout.fillWidth: true
+            Layout.leftMargin: root.headerLeftInset
             spacing: 5
             CalendarHeaderButton {
                 clip: true
@@ -113,10 +124,12 @@ Item {
             id: weekDaysRow
             Layout.alignment: Qt.AlignHCenter
             Layout.fillHeight: false
-            spacing: 5
+            spacing: root.cellSpacing
             Repeater {
                 model: CalendarLayout.getWeekDays(firstDayOfWeek)
                 delegate: CalendarDayButton {
+                    implicitWidth: root.cellWidth
+                    implicitHeight: 30
                     day: modelData.day
                     isToday: modelData.today
                     bold: true
@@ -133,10 +146,12 @@ Item {
             delegate: RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillHeight: false
-                spacing: 5
+                spacing: root.cellSpacing
                 Repeater {
                     model: Array(7).fill(modelData)
                     delegate: CalendarDayButton {
+                        implicitWidth: root.cellWidth
+                        implicitHeight: root.cellHeight
                         day: calendarLayout[modelData][index].day
                         isToday: calendarLayout[modelData][index].today
                     }

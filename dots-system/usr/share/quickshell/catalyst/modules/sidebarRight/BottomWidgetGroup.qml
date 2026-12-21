@@ -11,10 +11,15 @@ Rectangle {
     radius: Appearance.rounding.normal
     color: Appearance.colors.colLayer1
     clip: true
-    implicitHeight: collapsed ? collapsedBottomWidgetGroupRow.implicitHeight : 350
+    implicitHeight: collapsed ? collapsedBottomWidgetGroupRow.implicitHeight : calendar.implicitHeight + contentMargin * 2
+    readonly property real contentMargin: 10
+    property real maxHeight: Infinity
     property bool collapsed: Persistent.states.sidebar.bottomGroup.collapsed
 
+    // Off until the first toggle, so the initial layout doesn't slide in
+    property bool animateHeight: false
     Behavior on implicitHeight {
+        enabled: root.animateHeight
         NumberAnimation {
             duration: Appearance.animation.elementMove.duration
             easing.type: Appearance.animation.elementMove.type
@@ -23,9 +28,10 @@ Rectangle {
     }
 
     function setCollapsed(state) {
+        animateHeight = true;
         Persistent.states.sidebar.bottomGroup.collapsed = state;
         if (collapsed) {
-            bottomWidgetGroupRow.opacity = 0;
+            expandedContent.opacity = 0;
         } else {
             collapsedBottomWidgetGroupRow.opacity = 0;
         }
@@ -40,7 +46,7 @@ Rectangle {
             if (collapsed)
                 collapsedBottomWidgetGroupRow.opacity = 1;
             else
-                bottomWidgetGroupRow.opacity = 1;
+                expandedContent.opacity = 1;
         }
     }
 
@@ -85,14 +91,13 @@ Rectangle {
     }
 
     // The thing when expanded
-    RowLayout {
-        id: bottomWidgetGroupRow
+    Item {
+        id: expandedContent
 
         opacity: collapsed ? 0 : 1
         visible: opacity > 0
         Behavior on opacity {
             NumberAnimation {
-                id: bottomWidgetGroupRowFade
                 duration: Appearance.animation.elementMove.duration / 2
                 easing.type: Appearance.animation.elementMove.type
                 easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
@@ -100,40 +105,35 @@ Rectangle {
         }
 
         anchors.fill: parent
-        // implicitHeight: tabStack.implicitHeight
-        spacing: 20
 
-        // Collapse button
-        Item {
-            Layout.fillHeight: true
-            Layout.fillWidth: false
-            Layout.leftMargin: 10
-            Layout.topMargin: 10
-            implicitWidth: collapseButton.implicitWidth
-            CalendarHeaderButton {
-                id: collapseButton
-                anchors.left: parent.left
-                anchors.top: parent.top
-                forceCircle: true
-                downAction: () => {
-                    root.setCollapsed(true);
-                }
-                contentItem: MaterialSymbol {
-                    text: "keyboard_arrow_down"
-                    iconSize: Appearance.font.pixelSize.larger
-                    horizontalAlignment: Text.AlignHCenter
-                    color: Appearance.colors.colOnLayer1
-                }
+        CalendarWidget {
+            id: calendar
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                margins: root.contentMargin
             }
+            maxHeight: root.maxHeight - root.contentMargin * 2
+            headerLeftInset: collapseButton.width + 5
         }
 
-        // Content area
-        Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-
-            CalendarWidget {
-                anchors.fill: parent
+        CalendarHeaderButton {
+            id: collapseButton
+            anchors {
+                left: parent.left
+                top: parent.top
+                margins: root.contentMargin
+            }
+            forceCircle: true
+            downAction: () => {
+                root.setCollapsed(true);
+            }
+            contentItem: MaterialSymbol {
+                text: "keyboard_arrow_down"
+                iconSize: Appearance.font.pixelSize.larger
+                horizontalAlignment: Text.AlignHCenter
+                color: Appearance.colors.colOnLayer1
             }
         }
     }
