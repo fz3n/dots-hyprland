@@ -147,6 +147,8 @@ Everything that follows is a summary of changes prompted from Claude:
   and BMP files were listed but never thumbnailed. ([#42])
 - Picking a color theme in Settings often applied the previously selected one, because the
   color script read the config file before the new choice was saved.
+- The sidebar calendar kept highlighting an old day after midnight. It now follows the
+  date, including across a month or year change and after a suspend. ([#46])
 
 **Scripts**
 - The EasyEffects toggle never turned EasyEffects off (`pkill` never matched). The hyprlock
@@ -221,6 +223,10 @@ Everything that follows is a summary of changes prompted from Claude:
 - The battery's charging bolt animates in and out. ([#40])
 - The wallpaper selector lists video wallpapers, with their first frame as the thumbnail and
   a play badge. ([#42])
+- The sidebar calendar fills the width of its card, and Settings > General > Calendar sets
+  whether weeks start on Monday or Sunday. ([#46])
+- The background clock has a thin outline in a contrasting theme color, so it stands out
+  from the wallpaper. A switch in the background settings turns it off. ([#48])
 
 ### Where things are installed
 The local package `catalyst-shell` (`sdata/dist-arch/catalyst-shell`) installs the
@@ -314,3 +320,5 @@ Licensed under the GPL-3.0 (see `LICENSE`). Licenses for code taken from other p
 [#40]: https://github.com/fz3n/modified-dots/pull/40
 [#41]: https://github.com/fz3n/modified-dots/pull/41
 [#42]: https://github.com/fz3n/modified-dots/pull/42
+[#46]: https://github.com/fz3n/modified-dots/pull/46
+[#48]: https://github.com/fz3n/modified-dots/pull/48
