@@ -8,7 +8,9 @@ NestableObject {
     id: root
 
     required property HyprlandMonitor monitor
-    readonly property var liveMonitorData: HyprlandData.monitors.find(m => m.id === monitor.id)
+    // The bar asks Hyprland.monitorFor() for its screen, which gives null while the window has no
+    // screen (a monitor being unplugged or powered off, for example).
+    readonly property var liveMonitorData: monitor ? HyprlandData.monitors.find(m => m.id === monitor.id) : undefined
     readonly property Toplevel activeWindow: ToplevelManager.activeToplevel
     readonly property int activeWorkspace: monitor?.activeWorkspace?.id ?? 1
     readonly property bool currentWorkspaceNotFake: activeWindow?.activated ?? false // Active empty workspace = fake. At least, that's how I like to call it.
