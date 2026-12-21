@@ -124,6 +124,32 @@ ContentPage {
     }
 
     ContentSection {
+        icon: "calendar_month"
+        title: "Calendar"
+
+        ContentSubsection {
+            title: "Week"
+
+            ConfigSelectionArray {
+                currentValue: Config.options.calendar.firstDayOfWeek
+                onSelected: newValue => {
+                    Config.options.calendar.firstDayOfWeek = newValue;
+                }
+                options: [
+                    {
+                        displayName: "Mon-Sun",
+                        value: 1
+                    },
+                    {
+                        displayName: "Sun-Sat",
+                        value: 0
+                    },
+                ]
+            }
+        }
+    }
+
+    ContentSection {
         icon: "notification_sound"
         title: "Sounds"
         ConfigRow {

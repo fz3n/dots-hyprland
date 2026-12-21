@@ -1,12 +1,17 @@
-const weekDays = [ // MONDAY IS THE FIRST DAY OF THE WEEK :HESRIGHTYOUKNOW:
+const weekDays = [ // Same order as Date.getDay()
+    { day: 'Su', today: 0 },
     { day: 'Mo', today: 0 },
     { day: 'Tu', today: 0 },
     { day: 'We', today: 0 },
     { day: 'Th', today: 0 },
     { day: 'Fr', today: 0 },
     { day: 'Sa', today: 0 },
-    { day: 'Su', today: 0 },
 ]
+
+// firstDayOfWeek: 0 for Sunday, 1 for Monday
+function getWeekDays(firstDayOfWeek) {
+    return weekDays.map((_, i) => weekDays[(i + firstDayOfWeek) % 7]);
+}
 
 function checkLeapYear(year) {
     return (
@@ -59,9 +64,9 @@ function getDateInXMonthsTime(currentDate, x) {
     return targetDate;
 }
 
-function getCalendarLayout(dateObject, highlight) {
+function getCalendarLayout(dateObject, highlight, firstDayOfWeek) {
     if (!dateObject) dateObject = new Date();
-    const weekday = (dateObject.getDay() + 6) % 7; // MONDAY IS THE FIRST DAY OF THE WEEK
+    const weekday = (dateObject.getDay() - firstDayOfWeek + 7) % 7;
     const day = dateObject.getDate();
     const month = dateObject.getMonth() + 1;
     const year = dateObject.getFullYear();

@@ -238,6 +238,7 @@ Singleton {
 
             property JsonObject calendar: JsonObject {
                 property string locale: "en-GB"
+                property int firstDayOfWeek: 1 // 0: Sunday | 1: Monday
             }
 
             property JsonObject cheatsheet: JsonObject {
