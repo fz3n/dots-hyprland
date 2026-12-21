@@ -154,6 +154,18 @@ ContentPage {
                 }
             }
 
+            ConfigSwitch {
+                buttonIcon: "border_outer"
+                text: "Outline"
+                checked: Config.options.background.widgets.clock.digital.outline
+                onCheckedChanged: {
+                    Config.options.background.widgets.clock.digital.outline = checked;
+                }
+                StyledToolTip {
+                    text: "Draws a thin outline around the text in a contrasting theme color. When off, the text has a faint shadow instead."
+                }
+            }
+
             MaterialTextArea {
                 Layout.fillWidth: true
                 placeholderText: "Font family"
