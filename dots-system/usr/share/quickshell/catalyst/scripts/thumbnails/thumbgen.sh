@@ -1,6 +1,7 @@
 #!/usr/bin/bash
-# Create freedesktop thumbnails (~/.cache/thumbnails/<size>) for the images in a folder,
-# with ImageMagick. https://specifications.freedesktop.org/thumbnail-spec/latest/
+# Create freedesktop thumbnails (~/.cache/thumbnails/<size>) for the images and videos in a
+# folder, with ImageMagick. A video's thumbnail is its first frame, decoded by ffmpeg.
+# https://specifications.freedesktop.org/thumbnail-spec/latest/
 #
 # Usage: thumbgen.sh --size normal|large|x-large|xx-large --dir <folder>
 #
@@ -50,14 +51,38 @@ file_uri() {
     printf 'file://%s' "$out"
 }
 
-# The image types the wallpaper selector shows as thumbnails (Images.qml)
+# The types the wallpaper selector shows as thumbnails (Images.qml), in any letter case
+is_video() {
+    case "${1,,}" in
+        *.mp4|*.webm|*.mkv|*.avi|*.mov) return 0 ;;
+        *) return 1 ;;
+    esac
+}
 files=()
 for f in "${dir%/}"/*; do
     [[ -f "$f" ]] || continue
-    case "$f" in
-        *.jpg|*.jpeg|*.png|*.webp|*.tif|*.tiff|*.svg) files+=("$f") ;;
+    case "${f,,}" in
+        *.jpg|*.jpeg|*.png|*.webp|*.avif|*.bmp|*.tif|*.tiff|*.svg) files+=("$f") ;;
+        *) is_video "$f" && files+=("$f") ;;
     esac
 done
+
+# Writes the first frame of a video (or of an image ImageMagick can't read, like AVIF
+# without libheif) to stdout as PNG
+first_frame_png() {
+    /usr/bin/ffmpeg -nostdin -v error -i "$1" -frames:v 1 -an -sn -f image2pipe -c:v png -
+}
+
+# Writes the thumbnail of $1 to $2. [0]: first frame or page only. ">": shrink large
+# images, never enlarge small ones. -set expands % escapes, so the URI's % signs are doubled.
+make_thumbnail() {
+    local src="$1" out="$2"
+    local opts=(-auto-orient -thumbnail "${px}x${px}>" -set Thumb::URI "${uri//%/%%}" -set Thumb::MTime "$mtime")
+    if ! is_video "$src" && /usr/bin/magick "${src}[0]" "${opts[@]}" "png:$out" 2>/dev/null; then
+        return 0
+    fi
+    first_frame_png "$src" | /usr/bin/magick png:- "${opts[@]}" "png:$out"
+}
 
 done_count=0
 for f in "${files[@]}"; do
@@ -68,10 +93,7 @@ for f in "${files[@]}"; do
     # Skip when a thumbnail for this version of the file exists
     if [[ ! -f "$thumb" ]] || [[ "$(/usr/bin/magick identify -format '%[Thumb::MTime]' "$thumb" 2>/dev/null)" != "$mtime" ]]; then
         tmp="$cache_dir/.${hash%% *}.$$.png"
-        # [0]: first frame or page only. ">": shrink large images, never enlarge small ones.
-        # -set expands % escapes, so the URI's % signs are doubled.
-        if /usr/bin/magick "${f}[0]" -auto-orient -thumbnail "${px}x${px}>" \
-                -set Thumb::URI "${uri//%/%%}" -set Thumb::MTime "$mtime" "png:$tmp"; then
+        if make_thumbnail "$f" "$tmp"; then
             /usr/bin/mv -f -- "$tmp" "$thumb"
         else
             /usr/bin/rm -f -- "$tmp"

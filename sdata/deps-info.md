@@ -170,7 +170,9 @@ The shell's Python scripts run with `/usr/bin/python3`; there is no venv.
   - [source](https://github.com/GhostNaN/mpvpaper)
   - Plays video wallpapers.
 - `ffmpeg`
-  - Used in `scripts/colors/switchwall.sh` to grab the first frame of a video wallpaper.
+  - Grabs the first frame of a video wallpaper: `scripts/colors/switchwall.sh` uses it for colors,
+    `scripts/thumbnails/thumbgen.sh` for the wallpaper selector's thumbnail (and for AVIF images
+    when ImageMagick has no libheif).
 
 # Actual packages
 ## catalyst-quickshell

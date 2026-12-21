@@ -24,11 +24,9 @@ Singleton {
     // not at startup. Null until then; call ensureFolderModel() to create it.
     property FolderListModelWithHistory folderModel: null
     property string searchQuery: ""
-    readonly property list<string> extensions: [ // TODO: add videos
-        "jpg", "jpeg", "png", "webp", "avif", "bmp", "svg"
-    ]
-    // The current wallpaper as an image: video wallpapers use their thumbnail
-    readonly property bool currentIsVideo: /\.(mp4|webm|mkv|avi|mov)$/i.test(Config.options.background.wallpaperPath)
+    readonly property list<string> extensions: [...Images.validImageExtensions, ...Images.validVideoExtensions]
+    // The current wallpaper as an image: video wallpapers use their first frame
+    readonly property bool currentIsVideo: Images.isValidVideoByName(Config.options.background.wallpaperPath)
     readonly property string currentImagePath: currentIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath
     readonly property bool thumbnailGenerationRunning: thumbgenProc.running
     property real thumbnailGenerationProgress: 0
